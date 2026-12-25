@@ -1,0 +1,20 @@
+{%- comment -%} For shoes that are not on sale yet. Sends to the shop's own inbox through Shopify's contact form. {%- endcomment -%}
+<dialog id="reserve" class="drawer" aria-labelledby="reserve-title">
+  <div class="bag-in">
+    <header><h2 id="reserve-title">{%- assign h = 'reserve.title' | t -%}{% render 'lettering', text: h %}</h2><button type="button" class="x" data-close>{{ 'general.close' | t }}</button></header>
+    {%- form 'contact', id: 'reserve-form', class: 'fields' -%}
+      {%- if form.posted_successfully? -%}<p class="ok" data-posted role="status">{{ 'reserve.thanks' | t }}</p>{%- endif -%}
+      {%- if form.errors -%}<div role="alert" data-posted>{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label>{{ 'reserve.shoe' | t }}<input name="contact[Shoe]" data-reserve-shoe readonly></label>
+      <fieldset><legend>{{ 'reserve.size' | t }}</legend><div class="sizes">
+        {%- assign list = settings.reserve_sizes | split: ',' -%}
+        {%- for z in list -%}{%- assign z = z | strip -%}<label><input type="radio" name="contact[UK size]" value="{{ z }}" required><span>{{ z }}</span></label>{%- endfor -%}
+      </div></fieldset>
+      <label>{{ 'reserve.name' | t }}<input name="contact[name]" autocomplete="name" required></label>
+      <label>{{ 'reserve.email' | t }}<input type="email" name="contact[email]" autocomplete="email" required></label>
+      <input type="hidden" name="contact[body]" value="Reservation from the website">
+      <button class="btn">{{ 'reserve.send' | t }}</button>
+      <p class="tip">{{ settings.reserve_note }}</p>
+    {%- endform -%}
+  </div>
+</dialog>

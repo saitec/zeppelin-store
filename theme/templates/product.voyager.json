@@ -1,0 +1,111 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "b1": {
+          "type": "title",
+          "settings": {}
+        },
+        "b2": {
+          "type": "price",
+          "settings": {}
+        },
+        "b3": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "b4": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Men’s sizing: go one down from your usual. <a href=\"/#fit\">Find your size</a></p>"
+          }
+        },
+        "b5": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity": false,
+            "show_dynamic_checkout": false
+          }
+        },
+        "b6": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Free prepaid delivery in 8 to 12 days. 7-day returns, collected from your door.</p>"
+          }
+        },
+        "b7": {
+          "type": "description",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7"
+      ],
+      "settings": {}
+    },
+    "more": {
+      "type": "shoe-tiles",
+      "settings": {
+        "exclude_current": true
+      }
+    },
+    "help": {
+      "type": "faq",
+      "blocks": {
+        "b1": {
+          "type": "item",
+          "settings": {
+            "question": "Delivery",
+            "answer": "<p>Free on every prepaid order. 8 to 12 days, anywhere in India. We don’t ship abroad yet.</p>",
+            "open": true
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "question": "Returns",
+            "answer": "<p>You have 7 days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p>",
+            "open": false
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "question": "Cleaning white leather",
+            "answer": "<p>Brush off dry dirt. Clean with a little Zeppelin Clean in water. Let the pair dry in the air, away from direct sun. The cleaning kit has 100 ml of cleaner, a wooden brush and a microfibre cloth.</p>",
+            "open": false
+          }
+        },
+        "b4": {
+          "type": "item",
+          "settings": {
+            "question": "When the Altitude arrives",
+            "answer": "<p>The Altitude isn’t on sale yet. Choose your colour and size and reserve a pair. You pay nothing now.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "heading": "Before you buy"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "more",
+    "help"
+  ]
+}

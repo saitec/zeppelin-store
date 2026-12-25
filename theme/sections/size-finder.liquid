@@ -1,0 +1,17 @@
+{%- assign men = section.settings.men -%}{%- assign women = section.settings.women -%}
+<section class="fit" id="fit" data-fit-finder>
+  <h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
+  <div class="fit-in">
+    <div class="lights" role="group" aria-label="Fit"><button type="button" data-fit="men" aria-pressed="true">{{ section.settings.men_label }}</button><button type="button" data-fit="women" aria-pressed="false">{{ section.settings.women_label }}</button></div>
+    <label for="usual">{{ section.settings.question }}</label>
+    <input id="usual" type="range" min="7" max="13" value="8" step="1">
+    <div class="fit-out" aria-live="polite"><p>{{ section.settings.usual_label }} <b data-usual></b></p><p>{{ section.settings.order_label }} <b data-order></b></p></div>
+    <p data-note="men">{{ section.settings.men_note }}</p><p data-note="women" hidden>{{ section.settings.women_note }}</p>
+    {%- if men != blank -%}<button type="button" class="btn" data-fit-add="men">{{ 'shoe.add_size_html' | t: size: '<span data-fit-size>7</span>' }}</button>{%- endif -%}
+    {%- if women != blank -%}<a class="btn" data-fit-add="women" href="{{ women.url }}" hidden>{{ 'shoe.see' | t }}</a>{%- endif -%}
+  </div>
+  <script type="application/json" data-fit-variants>{%- if men != blank -%}{ {%- for v in men.variants -%}"{{ v.title | remove: 'UK ' | strip }}":[{{ v.id }},{{ v.available }}]{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }{%- else -%}{}{%- endif -%}</script>
+</section>
+{% schema %}
+{"name":"Size finder","settings":[{"type":"text","id":"heading","label":"Heading","default":"Find your Voyager size"},{"type":"product","id":"men","label":"Men’s product"},{"type":"product","id":"women","label":"Women’s product"},{"type":"text","id":"question","label":"Question","default":"The UK size you usually wear"},{"type":"text","id":"usual_label","label":"First label","default":"Usually"},{"type":"text","id":"order_label","label":"Second label","default":"Order"},{"type":"text","id":"men_label","label":"Men’s button","default":"Men’s"},{"type":"text","id":"women_label","label":"Women’s button","default":"Women’s"},{"type":"text","id":"men_note","label":"Men’s advice","default":"The men’s Voyager runs roomy and a little wide. Go one size down."},{"type":"text","id":"women_note","label":"Women’s advice","default":"The women’s Voyager is true to size."}],"presets":[{"name":"Size finder"}],"limit":1}
+{% endschema %}

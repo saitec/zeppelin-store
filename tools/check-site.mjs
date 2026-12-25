@@ -1,0 +1,103 @@
+// Opens the built site like a visitor would and fails with one plain sentence per problem.
+// Run after a build. The build knows its own address, so this also covers the one GitHub Pages uses.
+import { chromium } from 'playwright';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { serve } from './server.mjs';
+
+const { url, close } = await serve(), fails = [], notes = [];
+const fail = (m) => { fails.push(m); console.log('FAIL  ' + m); }, ok = (m) => console.log('ok    ' + m), want = (yes, good, bad) => (yes ? ok(good) : fail(bad));
+const PAGES = ['/', '/products/voyager/', '/products/voyager-women/', '/products/altitude-mustard-rust/', '/products/altitude-forest-olive/', '/products/zeppelin-clean-sneaker-cleaning-kit/', '/collections/all/', '/collections/', '/search/', '/cart/', '/pages/contact/', '/nope/'];
+const browser = await chromium.launch({ ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+// Shop photos live on thezeppelin.in, so they are swapped for a dot: the check should not depend on another site.
+async function open(path, opts = {}, init) {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...opts }), p = await c.newPage(); p.sent = []; p.problems = [];
+  await c.route((u) => u.origin !== new URL(url).origin, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ contentType: 'image/png', body: DOT }) : r.abort()));
+  p.on('pageerror', (e) => p.problems.push(e.message));
+  p.on('response', (r) => { if (r.status() >= 400 && !(path === '/nope/' && r.url().endsWith('/nope/'))) p.problems.push(`${r.status()} for ${r.url()}`); r.request().sizes().then((s) => p.sent.push([r.url(), s.responseBodySize, r.request().resourceType()])).catch(() => {}); });
+  if (init) await p.addInitScript(init);
+  await p.goto(url + path); await p.waitForLoadState('load'); return p;
+}
+const done = (p) => p.context().close();
+const jobs = [];
+const job = (name, f) => jobs.push(async () => { try { await f(); } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); } });
+
+const links = new Set();
+for (const path of PAGES) job(path, async () => {
+  const p = await open(path, { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const r = await p.evaluate(() => {
+    const seen = (e) => e.checkVisibility?.() ?? true, say = (e) => e.textContent.trim().slice(0, 30);
+    const scrolls = (e) => { for (; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
+    return { over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('h1,h2,h3,p,a,b,span,label,button,li,dt,dd,input,.wd')].filter((e) => seen(e) && !e.closest('.footword,.sr,.skip,dialog:not([open])') && e.getBoundingClientRect().width > 1 && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1) && !scrolls(e)).map(say), h1: document.querySelectorAll('h1').length,
+      tiny: [...document.querySelectorAll('p,a,span,label,button,li,dt,dd')].filter((e) => seen(e) && e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map(say),
+      small: [...document.querySelectorAll('button,.btn,.sizes label')].filter((e) => seen(e) && e.getBoundingClientRect().height && e.getBoundingClientRect().height < 36).map(say),
+      noalt: [...document.images].filter((i) => !i.hasAttribute('alt')).length, unnamed: [...document.querySelectorAll('button,a')].filter((e) => seen(e) && !e.textContent.trim() && !e.getAttribute('aria-label')).length,
+      liquid: /\{\{|\{%|Liquid error|No words for/.test(document.documentElement.outerHTML), links: [...document.querySelectorAll('a[href]')].map((a) => a.href) };
+  });
+  r.links.forEach((l) => l.startsWith(url) && !l.includes('/nope/') && links.add(l.split('#')[0].split('?')[0]));
+  const bad = [r.cut.length && `is cut off at the edge of a phone: ${r.cut[0] || 'a headline'}`, r.over > 0 && `scrolls sideways by ${r.over}px on a phone`, r.h1 !== 1 && `has ${r.h1} main headings`, r.tiny.length && `has text under 12px: ${r.tiny[0]}`, r.small.length && `has a button too small to tap: ${r.small[0]}`, r.noalt && `has ${r.noalt} images with no alt`, r.unnamed && `has ${r.unnamed} buttons or links with no name`, r.liquid && 'shows raw Liquid', p.problems.length && `broke: ${p.problems[0]}`].filter(Boolean);
+  bad.length ? bad.forEach((b) => fail(`${path} ${b}`)) : ok(`${path} is sound on a phone`); await done(p);
+});
+
+job('speed', async () => {
+  const p = await open('/', { viewport: { width: 390, height: 844 } }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
+  const early = await p.evaluate(() => performance.timing.loadEventEnd - performance.timing.navigationStart);
+  const ours = (s) => s.filter(([u]) => !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
+  await p.waitForSelector('.viewer.live', { timeout: 40000 }); const cls = await p.evaluate(() => window.__cls), lcp = await p.evaluate(() => window.__lcp);
+  const first = ours(p.sent), js = sum(first.filter(([, , t]) => t === 'script')), all = sum(first);
+  notes.push(`home page on a phone: ${all.toFixed(0)} KB before the 3D, ${js.toFixed(1)} KB of it script; loaded in ${early} ms here; layout shift ${cls.toFixed(3)}; largest item ${lcp[1] || lcp[2]}`);
+  want(all < 260, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 260 KB limit`);
+  want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
+  want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
+  want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`); await done(p);
+});
+
+job('buying', async () => {
+  const p = await open('/products/voyager/'); await p.click('[data-submit]');
+  want(!(await p.$eval('#bag', (d) => d.open)), 'no size, no sale', 'the bag opened without a size being chosen');
+  await p.click('label:has([data-option][value="UK 8"])'); want(/Add to bag/.test(await p.textContent('[data-submit]')), 'choosing a size readies the button', 'choosing a size did not change the button');
+  want(p.url().includes('variant=46779789967617'), 'the address remembers the size', 'the chosen size is not in the address');
+  await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li');
+  want(/₹5,500/.test(await p.textContent('#bag .total')), 'the bag shows ₹5,500', 'the bag total is wrong');
+  await p.click('#bag [data-to="2"]'); await p.waitForFunction(() => /11,000/.test(document.querySelector('#bag .total')?.textContent)); ok('two pairs come to ₹11,000');
+  let went = ''; p.on('request', (r) => { if (r.isNavigationRequest()) went = r.url(); }); await p.click('#bag [name=checkout]').catch(() => {}); await p.waitForTimeout(500);
+  want(went === 'https://thezeppelin.in/cart/46779789967617:2', 'checkout goes to the real shop with 2 × UK 8', `checkout went to ${went || 'nowhere'}`); await done(p);
+});
+job('bag', async () => {
+  const p = await open('/'); await p.click('.tile [data-add="46779789934849"]'); await p.waitForSelector('#bag[open] li'); await p.click('#bag [data-to="0"]'); await p.waitForSelector('#bag .empty'); ok('sizes on the home page add, and the bag empties'); await done(p);
+});
+job('women', async () => {
+  const p = await open('/products/voyager-women/'); await p.click('label:has([value="White"])'); await p.click('label:has([value="UK 5"])');
+  want((await p.inputValue('form[data-buy] [name=id]')) === '50934160326913', 'two options pick the right pair', 'colour and size picked the wrong pair'); await done(p);
+});
+job('size finder', async () => {
+  const p = await open('/'); await p.fill('#usual', '10'); await p.waitForFunction(() => document.querySelector('[data-fit-size]').textContent !== '7'); await p.click('[data-fit-add=men]'); await p.waitForSelector('#bag[open] li');
+  want(/UK 9/.test(await p.textContent('#bag li')), 'usually UK 10 adds a UK 9', 'the size finder added the wrong size'); await done(p);
+});
+job('reserving', async () => {
+  const p = await open('/'); await p.click('.tile [data-reserve][data-size="9"]'); const v = await p.evaluate(() => [document.querySelector('#reserve').open, document.querySelector('[data-reserve-shoe]').value, document.querySelector('#reserve input[type=radio]:checked')?.value]);
+  want(v[0] && v[1] === 'Altitude, Mustard + Rust' && v[2] === '9', 'reserving fills in the shoe and size', `the reserve form opened with ${v}`); await done(p);
+});
+job('switching shoes', async () => {
+  const p = await open('/', { reducedMotion: 'no-preference' }); await p.click('[data-pick="3"]'); await p.waitForTimeout(300);
+  want(await p.evaluate(() => !document.querySelector('.word[data-for="3"]').hidden && getComputedStyle(document.documentElement).getPropertyValue('--field') === '#93bad6'), 'choosing the Voyager turns the page blue', 'the page did not follow the chosen shoe'); await done(p);
+});
+job('no 3D', async () => {
+  const p = await open('/', {}, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.waitForTimeout(2500);
+  want(await p.evaluate(() => { const i = document.querySelector('.stage .flat'); return i.naturalWidth > 0 && getComputedStyle(i).visibility === 'visible' && document.querySelector('.no-3d'); }) && !p.problems.length && !p.sent.some(([u]) => /viewer\.js/.test(u)), 'without 3D you see the photo', 'without 3D support the shoe is missing'); await done(p);
+});
+job('no script', async () => {
+  const p = await open('/products/voyager/', { javaScriptEnabled: false }); want(await p.isVisible('noscript select, form select[name=id]') && await p.isVisible('.stage .flat'), 'without script you can still choose and buy', 'without script there is no way to choose a size'); await done(p);
+});
+job('pictures', async () => {
+  const p = await open('/'); for (const i of await p.$$('.tile img, .macro .ma')) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); } ok('every shoe picture loads'); await done(p);
+});
+
+const queue = [...jobs]; await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await queue.shift()(); }));
+const dead = []; for (const l of links) { const r = await fetch(l); if (!r.ok) dead.push(l.slice(url.length)); }
+want(!dead.length, `${links.size} links on the site all work`, `dead links: ${dead.join(', ')}`);
+const words = ['theme/sections', 'theme/snippets', 'theme/locales', 'theme/templates'].flatMap((d) => readdirSync(d).filter((f) => f !== 'lettering.liquid').map((f) => [f, readFileSync(`${d}/${f}`, 'utf8')])).filter(([, s]) => s.includes('—')).map(([f]) => f);
+want(!words.length, 'no em dashes', `em dash in ${words.join(', ')}`);
+await browser.close(); close(); notes.forEach((n) => console.log('note  ' + n));
+console.log(fails.length ? `\n${fails.length} problem(s)` : '\nAll good'); process.exit(fails.length ? 1 : 0);

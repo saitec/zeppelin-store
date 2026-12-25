@@ -1,0 +1,36 @@
+name: Check and publish
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "publish-${{ github.ref }}", cancel-in-progress: false }
+permissions: { contents: write }
+env:
+  ORIGIN: https://saitec.github.io
+  BASE: /zeppelin-store
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - name: Publish the preview and the Shopify theme
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/publish.mjs
+      - name: Open the live address
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          for i in $(seq 1 40); do
+            curl -fsSL "$ORIGIN$BASE/?$i" | grep -q "content=\"$GITHUB_SHA\"" && echo "Live at $ORIGIN$BASE/" && exit 0
+            sleep 10
+          done
+          echo "The live site is still the old one after 7 minutes"; exit 1

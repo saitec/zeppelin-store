@@ -1,0 +1,43 @@
+# For agents
+
+A Shopify theme (Online Store 2.0) and a static preview of it. One source, two outputs.
+
+## Commands
+
+- `npm run dev`: build, serve on 4173, rebuild on save
+- `npm run check`: build, Shopify theme check, browser checks. Must pass before you push
+- `npm run shots`: retake `docs/screens`. `npm run shots -- all bag,home` for some
+- `BASE=/zeppelin-store npm run check`: the same at the address GitHub Pages uses
+
+## Where things are
+
+- `theme/` is the theme. `src/` is packed into `theme/assets` names inside `dist/`, never inside `theme/`
+- `snippets/shoe-*.liquid` read the Shoe 1 to 4 settings. Everything about a shoe goes through them
+- `src/js/stage.js` decides if and when 3D loads. `viewer.js` is loaded only by it
+- `tools/engine.mjs` imitates Shopify's Liquid. `tools/demo.js` imitates the cart. Neither ships in the theme
+
+## Never
+
+- Commit the Barge Black font, or load it as a web font. Only drawn words, through `tools/lettering.mjs`
+- Edit `theme/snippets/lettering.liquid` by hand
+- Put a price, stock level or size in code. They come from Shopify
+- Invent facts about the shoes: price, dates, materials, reviews
+- Force-push `main`, or push to `gh-pages` or `shopify-theme` by hand. The workflow owns them, and Shopify writes to `shopify-theme`
+- Import `viewer.js` or three.js from `main.js`
+
+## Tricky parts
+
+- A product with the tag `reserve`, a price of 0, or no product at all shows the reserve form in place of buying
+- The photo and the 3D shoe must sit in the same place. If you move one in CSS, move the other
+- The renderer averages many frames. `viewer.live` is set only after a few are drawn
+- Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
+- Shopify escapes values passed to `t` unless the key ends in `_html`
+- `publish.mjs` keeps theme-editor changes. Its commits must start with `Publish `, because it looks for them
+
+## Words
+
+Short, plain, true. No em dashes, no hype. UK sizes, rupees.
+
+## Done means
+
+`npm run check` passes, you looked at the change on a phone and a laptop width, and the docs still say what is true.

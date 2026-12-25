@@ -1,0 +1,110 @@
+{
+  "general": {
+    "skip": "Skip to the shoes",
+    "menu": "Main",
+    "search": "Search",
+    "account": "Account",
+    "close": "Close",
+    "page": "Page {{ current }} of {{ total }}",
+    "next": "Next",
+    "previous": "Previous",
+    "home": "Zeppelin, home"
+  },
+  "shoe": {
+    "at_launch": "Price at launch",
+    "sold_out": "Sold out",
+    "from": "From {{ price }}",
+    "choose_size": "Choose your size, {{ price }}",
+    "reserve": "Reserve your size",
+    "turn": "Drag to turn it",
+    "light": "Lighting",
+    "noon": "Noon",
+    "dusk": "Dusk",
+    "night": "Night",
+    "choose_shoe": "Choose a shoe",
+    "quick_add": "Choose a UK size to add it to your bag",
+    "quick_reserve": "Choose a UK size to reserve a pair",
+    "add_size": "Add UK {{ size }} to bag",
+    "reserve_size": "Reserve UK {{ size }}",
+    "add_size_html": "Add UK {{ size }} to bag",
+    "see": "See it"
+  },
+  "product": {
+    "add": "Add to bag",
+    "pick": "Choose a size",
+    "sold_out": "Sold out in this size",
+    "unavailable": "Not made in this mix",
+    "quantity": "Quantity",
+    "more_photos": "Photos of {{ title }}",
+    "sale": "Was {{ price }}"
+  },
+  "bag": {
+    "title": "Your bag",
+    "label": "Bag",
+    "empty": "Nothing here yet.",
+    "browse": "See the shoes",
+    "total": "Total",
+    "checkout": "Check out",
+    "note": "Taxes included. Delivery worked out at checkout.",
+    "fewer": "One fewer {{ title }}",
+    "more": "One more {{ title }}",
+    "update": "Update bag",
+    "error": "That didn’t work. Try again.",
+    "discount": "Discount"
+  },
+  "reserve": {
+    "title": "Reserve your pair",
+    "name": "Your name",
+    "email": "Your email",
+    "shoe": "Shoe",
+    "size": "UK size",
+    "send": "Reserve it",
+    "thanks": "Got it. We’ll write to you before it goes on sale."
+  },
+  "contact": {
+    "name": "Your name",
+    "email": "Your email",
+    "message": "Message",
+    "send": "Send",
+    "thanks": "Thanks. We’ll write back soon."
+  },
+  "collection": {
+    "sort": "Sort",
+    "filter": "Filter",
+    "apply": "Show",
+    "clear": "Clear all",
+    "empty": "No products match.",
+    "min": "From",
+    "max": "To"
+  },
+  "search": {
+    "title": "Search",
+    "label": "What are you looking for?",
+    "go": "Search",
+    "none": "Nothing found for “{{ terms }}”.",
+    "results": "Results for “{{ terms }}”"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "text": "This page has walked off. The shoes are still here."
+  },
+  "blog": {
+    "read": "Read it",
+    "comments": "Comments"
+  },
+  "password": {
+    "title": "Opening soon",
+    "enter": "Store password",
+    "go": "Go in"
+  },
+  "gift_card": {
+    "title": "Gift card",
+    "left": "{{ amount }} left",
+    "expired": "This card has expired.",
+    "code": "Show or type this code at checkout",
+    "shop": "Go to the shop"
+  },
+  "footer": {
+    "menu": "Footer"
+  }
+}

@@ -1,0 +1,31 @@
+{%- comment -%} The lines in the bag, used by the drawer and the bag page. Accepts: cart {%- endcomment -%}
+<ul>
+{%- for item in cart.items -%}
+  {%- liquid
+    assign tint = ''
+    assign slot = 0
+    for i in (1..4)
+      assign k = 'shoe_' | append: i | append: '_'
+      assign kp = k | append: 'product'
+      if settings[kp] != blank and settings[kp].id == item.product_id
+        assign kf = k | append: 'field'
+        assign kx = k | append: 'ink'
+        assign slot = i
+        assign tint = '--field:' | append: settings[kf] | append: ';--ink:' | append: settings[kx]
+      endif
+    endfor
+  -%}
+  <li style="{{ tint | default: '--field:#f1eee7;--ink:#14241a' }}">
+    {%- if slot > 0 -%}{% render 'shoe-image', i: slot, sizes: '104px', alt: '' %}
+    {%- elsif item.image -%}{{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+    <div><a href="{{ item.url }}"><b>{{ item.product.title }}</b></a>
+      {%- unless item.product.has_only_default_variant -%}<span>{{ item.variant.title }}</span>{%- endunless -%}
+      {%- for p in item.properties -%}{%- assign first = p.first | slice: 0 -%}{%- unless p.last == blank or first == '_' -%}<span>{{ p.first }}: {{ p.last }}</span>{%- endunless -%}{%- endfor -%}
+      {%- if item.selling_plan_allocation -%}<span>{{ item.selling_plan_allocation.selling_plan.name }}</span>{%- endif -%}
+      <span>{% if item.original_line_price != item.final_line_price %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s> {% endif %}{{ item.final_line_price | money_without_trailing_zeros }}</span>
+      {%- for d in item.line_level_discount_allocations -%}<span>{{ d.discount_application.title }}</span>{%- endfor -%}
+    </div>
+    <div class="qty"><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | minus: 1 }}" aria-label="{{ 'bag.fewer' | t: title: item.title }}">−</a><span>{{ item.quantity }}</span><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | plus: 1 }}" aria-label="{{ 'bag.more' | t: title: item.title }}">+</a></div>
+  </li>
+{%- endfor -%}
+</ul>

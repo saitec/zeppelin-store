@@ -1,0 +1,21 @@
+{%- comment -%} Accepts: product, eager {%- endcomment -%}
+{%- liquid
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+-%}
+<article class="card">
+  <a href="{{ product.url }}">
+    <div class="card-pic{% if product.featured_media.aspect_ratio > 1.6 %} wide{% endif %}">
+    {%- if product.featured_media -%}
+      {{ product.featured_media | image_url: width: 1200 | image_tag: widths: '240, 360, 540, 720, 960, 1200', sizes: '(max-width: 820px) 50vw, 33vw', loading: loading, alt: product.featured_media.alt }}
+      {%- if product.media[1] and product.media[1].media_type == 'image' -%}{{ product.media[1] | image_url: width: 960 | image_tag: widths: '240, 360, 540, 720, 960', sizes: '(max-width: 820px) 50vw, 33vw', loading: 'lazy', class: 'alt', alt: '' }}{%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {%- endif -%}
+    </div>
+    <h3>{{ product.title }}</h3>
+  </a>
+  <p>{% if product.available or product.tags contains 'reserve' %}{% render 'shoe-price', product: product %}{% else %}{{ 'shoe.sold_out' | t }}{% endif %}</p>
+</article>

@@ -1,0 +1,22 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "bar": {
+      "type": "announcement",
+      "settings": {
+        "text": "Free prepaid delivery across India. 7-day returns, collected from your door."
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu"
+      }
+    }
+  },
+  "order": [
+    "bar",
+    "header"
+  ]
+}

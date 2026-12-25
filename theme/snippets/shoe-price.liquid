@@ -1,0 +1,8 @@
+{%- comment -%} Accepts: product (can be blank) {%- endcomment -%}
+{%- if product == blank or product.price == 0 or product.tags contains 'reserve' -%}
+  {{ 'shoe.at_launch' | t }}
+{%- else -%}
+  {%- if product.compare_at_price > product.price -%}<s><span class="sr">{{ 'product.sale' | t: price: '' }}</span>{{ product.compare_at_price | money_without_trailing_zeros }}</s> {% endif -%}
+  {%- assign p = product.price | money_without_trailing_zeros -%}
+  {%- if product.price_varies -%}{{ 'shoe.from' | t: price: p }}{%- else -%}{{ p }}{%- endif -%}
+{%- endif -%}

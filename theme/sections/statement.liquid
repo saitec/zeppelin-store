@@ -1,0 +1,8 @@
+<section class="say">
+  <h2 class="big" data-reveal>{%- assign lines = section.settings.heading | newline_to_br | strip_newlines | split: '<br />' -%}{%- for l in lines -%}{%- assign line = l | strip -%}{% render 'lettering', text: line %}{%- unless forloop.last -%}<br>{%- endunless -%}{%- endfor -%}</h2>
+  <svg class="stitch" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true" data-reveal><mask id="sew-{{ section.id }}"><path class="sew" pathLength="1" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></mask><path mask="url(#sew-{{ section.id }})" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></svg>
+  <div class="say-text">{{ section.settings.text }}</div>
+</section>
+{% schema %}
+{"name":"Big statement","settings":[{"type":"textarea","id":"heading","label":"Heading","default":"Rooted in India."},{"type":"richtext","id":"text","label":"Text"}],"presets":[{"name":"Big statement"}]}
+{% endschema %}

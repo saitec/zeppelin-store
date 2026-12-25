@@ -1,0 +1,17 @@
+{%- comment -%} One-tap sizes. On sale: adds that size to the bag. Not yet: opens the reserve form. Accepts: product (can be blank), label {%- endcomment -%}
+{%- if product == blank or product.price == 0 or product.tags contains 'reserve' -%}
+  {%- assign list = settings.reserve_sizes | split: ',' -%}
+  <div class="sizes" role="group" aria-label="{{ label | escape }}">
+  {%- for z in list -%}{%- assign z = z | strip -%}
+    <button type="button" data-reserve="{{ label | escape }}" data-size="{{ z }}" aria-label="{{ 'shoe.reserve_size' | t: size: z }}">{{ z }}</button>
+  {%- endfor -%}
+  </div><span class="tap">{{ 'shoe.quick_reserve' | t }}</span>
+{%- elsif product.options.size == 1 and product.variants.size > 1 -%}
+  <div class="sizes" role="group" aria-label="{{ label | escape }}">
+  {%- for v in product.variants -%}{%- assign z = v.title | remove: 'UK ' | remove: 'UK' -%}
+    <button type="button" data-add="{{ v.id }}" aria-label="{{ 'shoe.add_size' | t: size: z }}"{% unless v.available %} disabled{% endunless %}>{{ z }}</button>
+  {%- endfor -%}
+  </div><span class="tap">{{ 'shoe.quick_add' | t }}</span>
+{%- else -%}
+  <a class="btn" href="{{ product.url }}">{{ 'shoe.see' | t }}</a>
+{%- endif -%}

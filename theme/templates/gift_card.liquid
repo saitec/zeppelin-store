@@ -1,0 +1,10 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" style="--field:{{ settings.shoe_1_field }};--ink:{{ settings.shoe_1_ink }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{{ 'gift_card.title' | t }} | {{ shop.name }}</title>
+<link rel="canonical" href="{{ canonical_url }}">{{ 'zeppelin.css' | asset_url | stylesheet_tag }}</head>
+<body><main class="page"><h1>{% render 'lettering', text: 'Gift card' %}</h1>
+{%- assign left = gift_card.balance | money -%}
+<p class="colour">{% if gift_card.enabled == false or gift_card.expired %}{{ 'gift_card.expired' | t }}{% else %}{{ 'gift_card.left' | t: amount: left }}{% endif %}</p>
+<p>{{ 'gift_card.code' | t }}</p><p class="price">{{ gift_card.code | format_code }}</p>
+<p><a class="btn" href="{{ shop.url }}">{{ 'gift_card.shop' | t }}</a></p></main></body></html>

@@ -1,62 +1,170 @@
 # Zeppelin store
 
-A shop front for three sneakers: Altitude in Mustard + Rust, Altitude in Forest Green + Olive, and the white Voyager.
+The website for [Zeppelin](https://thezeppelin.in), sneakers finished by hand in India. It is a real Shopify theme: products, prices, stock, the bag and checkout all come from Shopify. On top of that sits a 3D shoe you can turn, three kinds of light, and a size finder that tells you which size to order.
 
-## Run it
+**See it live: [saitec.github.io/zeppelin-store](https://saitec.github.io/zeppelin-store/)**
 
-    npm install
-    npm run dev            # work on it
-    npm run build          # makes dist/, ready for any static host
-    npm run build:single   # makes one HTML file in dist-single/
+![The home page, with the mustard and rust Altitude](docs/screens/home-laptop.jpg)
 
-## Where things are
+There are many more pictures in [the tour](docs/tour.md).
 
-| To change | Open |
-| --- | --- |
-| Shoes, prices, colours, copy, sizes | `src/data/shoes.js` |
-| Email, delivery, returns, Shopify IDs | `src/config.js` |
-| Home page | `src/views/home.js` |
-| Product page | `src/views/shoe.js` |
-| 3D shoe: lights, camera, motion | `src/viewer.js` (`LIGHTS` is at the top) |
-| 3D shoe: suede, leather and rubber grain | `src/grain.js` |
-| 3D shoe: shape, panels and nap | `src/shoe-mesh.js` |
-| Small animations | `src/motion.js` and `src/styles.css` |
-| Headline lettering | `src/lettering.json`, made by `tools/lettering.mjs` |
+## Start in two commands
 
-## Add a shoe
+You need [Node](https://nodejs.org) 22 or newer.
 
-1. Cut the shoe out of a side-on photo. Save it as a 2000 x 960 transparent WebP, toe to the right, in `src/shoes/`.
-2. Copy an entry in `src/data/shoes.js` and change it. `field` is the page colour and `ink` is the text colour.
+```bash
+npm install
+```
 
-The 3D shoe is made from the photo's outline, so no 3D model is needed. It turns about 28 degrees each way, because the photo shows one side only.
+```bash
+npm run dev
+```
 
-## Headline lettering
+Open http://localhost:4173. Save a file and the site builds again; refresh to see it.
 
-Headlines are set in Barge Black by Typodermic and stored as drawn outlines. The font file is not in this repo, because its free desktop licence does not cover web embedding. Keep it that way, or buy a web licence.
+You don't need a Shopify login for any of this. The site you see is the theme's own files, drawn with a copy of the shop's products.
 
-To add a word, put it in the list in `tools/lettering.mjs`, then run this with your own copy of the font:
+## Two things come out of one source
 
-    npm run lettering -- /path/to/Barge-Black.otf
+| | What it is | Where it goes |
+|---|---|---|
+| **The theme** | Everything in `theme/`, plus the scripts and styles built from `src/` | Shopify, through the `shopify-theme` branch |
+| **The preview** | The same theme turned into plain pages | The live address above, through the `gh-pages` branch |
 
-A word that has not been drawn yet shows in bold Instrument Sans.
+The preview has a pretend bag, because there is no Shopify behind it. When you press Check out, it takes you to the real shop's cart with the same sizes in it. The preview asks search engines to ignore it, so it never competes with the real shop.
 
-## How the 3D shoe gets its look
+## What's in each folder
 
-Each picture is the average of many. The lens, the softbox and the sky move a little for each one, which gives soft shadows, focus and coloured bounce light together. When the shoe stops moving it refines to 160 samples, then stops drawing. With reduced motion set, it does not drop, hop or sway. Without WebGL, the photo shows instead.
+```
+theme/        the Shopify theme
+  layout/     the frame around every page
+  templates/  which sections each page has, and in what order
+  sections/   the blocks a page is made of: hero, shoes, close-up, size finder
+  snippets/   small pieces that sections share
+  config/     the theme settings, including Shoe 1 to Shoe 4
+  locales/    every button and label, in one file
+  assets/     fonts, icon and shoe pictures
+src/          the scripts and styles, before they are packed
+  js/         one file per job: bag, stage, viewer, size finder figures
+  css/        all the styles
+  cutouts/    the shoe pictures at full size
+shop/         a copy of the shop's products, and the Altitude import file
+tools/        build, checks, screenshots, publishing
+docs/         screenshots and the tour
+```
 
-The surface grain, the room reflections and the film curve are adapted from a studio realism kit written after studying the [interactive camera by Fabian Albert](https://demos.eleveight.studio/camera). No files or code from that demo are used.
+## I want to change something
 
-## Replace the Voyager drawing
+| I want to change | Go to |
+|---|---|
+| A headline or paragraph | Shopify's theme editor, or `theme/templates/index.json` |
+| A button or small label | `theme/locales/en.default.json` |
+| A shoe's name, colour, blurb or page colour | Theme settings, Shoe 1 to Shoe 4. In code: `theme/config/settings_data.json` |
+| A price, size, photo or description | Shopify, under Products. Never in the code |
+| Delivery and returns answers | The Questions section, in the theme editor |
+| The menu | Shopify, under Content, Menus |
+| How something looks | `src/css/zeppelin.css` |
+| How the 3D shoe looks | `src/js/viewer.js` for light, `src/js/grain.js` for suede and leather |
+| The order of the home page | Drag sections in the theme editor |
 
-Save a cut-out photo over `src/shoes/voyager.webp`, then remove `drawing: true` from its entry.
+### Adding a shoe
 
-## Connect checkout
+1. Add the product in Shopify as usual.
+2. Get a side-on photo with the background removed: 2000 by 960 pixels, toe to the right, saved as PNG or WebP.
+3. In the theme editor, open **Theme settings**, then the first empty shoe, **Shoe 4**.
+4. Choose the product, type a name and a colour, add the photo, and choose leather or suede.
 
-Paste each size's Shopify variant ID into `VARIANTS` in `src/config.js`. Checkout then opens a filled Shopify cart. Until then the Voyager links to thezeppelin.in and the Altitude opens a reservation email.
+It now appears in the hero, on the home page and on its own page, in 3D. The 3D shape is made from the photo, so there is nothing to model.
 
-## Confirm before launch
+### Changing the big letters
 
-- Altitude: price, suede upper, sizes UK 6 to 12, and that reserving is free
-- Reservation address: operations@thezeppelin.in
-- Women's sizes: the size finder covers them, but the shop lists UK 6 to 12 only
-- Voyager facts, delivery and returns came from search results for thezeppelin.in, not from the pages themselves
+The headline font is Barge Black. Its licence allows drawn lettering but not putting the font on a website, so the theme carries drawings of the words it uses. If you type a word that hasn't been drawn, it shows in bold Instrument Sans, which still looks fine. To draw new words, add them to the list in `tools/lettering.mjs` and run this with your own copy of the font:
+
+```bash
+npm run lettering -- /path/to/Barge-Black.otf
+```
+
+## Putting the theme on your Shopify shop
+
+This part needs your Shopify login. Nobody sees any change until the last step.
+
+1. In Shopify, open **Online Store**, then **Themes**.
+2. Choose **Add theme**, then **Connect from GitHub**.
+3. Pick `saitec/zeppelin-store` and the branch `shopify-theme`.
+4. Open the new theme with **Customize** and check it. Voyager, its women's version and the cleaning kit fill in by themselves, because the theme looks for the names your shop already uses.
+5. When you are happy, press **Publish**.
+
+If you would rather not connect GitHub, run `npm run zip` and upload `dist/zeppelin-theme.zip` under **Add theme**, **Upload zip file**. You then have to upload again after every change.
+
+### The Altitude
+
+The two Altitudes are not in the shop yet, so their buttons say "Reserve your size". Reservations go to the shop's contact email, through Shopify's own contact form.
+
+To give them their own pages, import `shop/altitude.csv` under **Products**, **Import**. They arrive as drafts, with no stock and no price, so nobody can buy one by accident. Add the photos and set them to active. They keep saying "Price at launch" while they carry the tag `reserve`.
+
+On launch day, set the price and stock and remove the tag. The buttons change to "Add to bag" on their own.
+
+## How it goes live
+
+Every push to `main` does this, in [one workflow](.github/workflows/site.yml):
+
+1. Builds the theme and the preview.
+2. Runs Shopify's theme checker, then opens the site in a browser and tries to buy a pair.
+3. If all of that passes, publishes both branches.
+4. Opens the live address and waits until the new version is there.
+
+If a check fails, nothing is published and the live site stays as it was.
+
+**Changes made in Shopify's theme editor are safe.** Shopify saves them to the `shopify-theme` branch. When this repo publishes, it sees which pages and settings were edited there and leaves those files alone. The other side of that: once a page has been edited in Shopify, changes to that page's file here no longer reach it. Edit it in one place.
+
+### To undo something
+
+Find the commit on GitHub, press **Revert**, and merge. The old version is back in a few minutes. In Shopify you can also press **Publish** on any earlier theme.
+
+## Why it's fast
+
+- The home page needs about 170 KB on a phone before anything else happens, and only about 4 KB of that is script.
+- Shopify sends the finished page: words, prices, sizes and the shoe photo are there before any script runs.
+- The 3D arrives after the page is ready and takes over from the photo in the same spot. On data saver, or without 3D support, it is never downloaded.
+- The big letters are drawings with known sizes, so nothing jumps.
+- Adding to the bag is one request. Shopify's answer already contains the new bag.
+- There is no jQuery, no app script and no framework.
+
+Every app you install in Shopify can add its own script. If the shop gets slow one day, look there first.
+
+## What the checks protect
+
+`npm run check` fails with one plain sentence when:
+
+- any page scrolls sideways on a small phone, has tiny text, or has a button too small to tap
+- a link goes nowhere, or a script breaks
+- choosing a size, adding to the bag, changing the quantity or checking out stops working
+- the bag total is wrong
+- the size finder adds the wrong size
+- the page gets too heavy, or jumps while loading
+- the shoe disappears when 3D or scripts are off
+- Shopify's theme checker finds an error
+
+## People and agents
+
+People start with [CONTRIBUTING.md](CONTRIBUTING.md). It includes how to change words in the browser, without installing anything. Coding agents read [AGENTS.md](AGENTS.md). Third-party work is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## Once a month
+
+- Refresh the preview's copy of the products, so prices and sizes match the shop:
+
+  ```bash
+  curl -fsSL https://thezeppelin.in/products.json -o shop/products.json
+  ```
+
+- Run `npm run shots` if the look has changed, and look at the pictures.
+- Order a pair yourself on your phone, up to the payment page.
+
+## What's still not perfect
+
+- The theme passes Shopify's checker and every page has been tried with a copy of the shop's data, but it still has to be tried inside a real Shopify shop.
+- The 3D shoe is made from one side photo. Turn it all the way round and you see the same side mirrored.
+- Speed on real phones hasn't been measured. The numbers above come from a test browser.
+- Search and filters only work in Shopify, not in the preview.
+- The theme has no customer account pages. Shopify's newer accounts live on Shopify's own pages, so it doesn't need them. A shop still on the old accounts would have to switch.
+- The Altitude has no price, launch date or confirmed sizes yet.

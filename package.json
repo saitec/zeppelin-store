@@ -1,1 +1,22 @@
-{"name":"zeppelin-site","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview","build:single":"SINGLE=1 vite build --outDir dist-single","lettering":"node tools/lettering.mjs"},"dependencies":{"@fontsource-variable/instrument-sans":"^6.0.0","three":"^0.188.0"},"devDependencies":{"opentype.js":"^2.0.2","vite":"^8.4.6","vite-plugin-singlefile":"^2.3.4"}}
+{
+  "name": "zeppelin-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "npm run build && node tools/check-theme.mjs && node tools/check-site.mjs",
+    "dev": "node tools/serve.mjs",
+    "shots": "node tools/shots.mjs",
+    "lettering": "node tools/lettering.mjs",
+    "zip": "npm run build && node tools/zip.mjs"
+  },
+  "devDependencies": {
+    "@shopify/theme-check-node": "^4.2.0",
+    "esbuild": "^0.28.2",
+    "liquidjs": "^10.31.1",
+    "opentype.js": "^2.0.2",
+    "playwright": "^1.63.0",
+    "three": "^0.188.0"
+  }
+}
