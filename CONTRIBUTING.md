@@ -37,6 +37,8 @@ The first time, the check may ask for a browser: `npx playwright install chromiu
 
 **Change a shoe picture.** Replace the file in `src/cutouts/` and make the sizes in `theme/assets/` again (240, 700, 1050, 1400 and 2000 pixels wide). Or upload it in theme settings, where Shopify makes the sizes.
 
+**Change a product page photo.** In Shopify, add it to the product under **Media**. The page shows them in that order, two across. For the preview, replace the files in `shop/photos/` (600, 1100 and 1800 pixels wide, 4:5), and set the order in `tools/store.mjs`.
+
 ## Reviewing
 
 Look at the page, not just the code. Check it on a phone. Read new words aloud. If a price, date or material was added, ask where it came from.

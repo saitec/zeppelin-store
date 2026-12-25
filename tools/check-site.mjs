@@ -92,6 +92,13 @@ job('no 3D', async () => {
 job('no script', async () => {
   const p = await open('/products/voyager/', { javaScriptEnabled: false }); want(await p.isVisible('noscript select, form select[name=id]') && await p.isVisible('.stage .flat'), 'without script you can still choose and buy', 'without script there is no way to choose a size'); await done(p);
 });
+for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude-mustard-rust', '.pdp [data-reserve]'], ['altitude-forest-olive', '.pdp [data-reserve]']]) job(`${shoe} photos`, async () => {
+  const p = await open(`/products/${shoe}/`), all = await p.$$('.shot img[src*="/photos/"]');
+  for (const i of all) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); }
+  await p.locator('.shot').nth(2).evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
+  const seen = await p.locator(button).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; });
+  want(all.length >= 4 && seen, `${shoe}: ${all.length} photos load, and the button stays beside them`, `${shoe}: ${all.length} photos, button ${seen ? 'in view' : 'out of view while looking at photos'}`); await done(p);
+});
 job('pictures', async () => {
   const p = await open('/'); for (const i of await p.$$('.tile img, .macro .ma')) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); } ok('every shoe picture loads'); await done(p);
 });

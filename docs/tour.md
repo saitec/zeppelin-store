@@ -70,7 +70,7 @@ Delivery, returns and care.
 
 ## Photos
 
-The shop’s photos, further down.
+Studio photos under the shoe. The buying column stays beside them.
 
 <img src="screens/voyager-photos-laptop.jpg" width="72%" alt="Photos, on a laptop"> <img src="screens/voyager-photos-phone.jpg" width="24%" alt="Photos, on a phone">
 
@@ -79,6 +79,10 @@ The shop’s photos, further down.
 Not on sale yet, so it takes reservations.
 
 <img src="screens/altitude-laptop.jpg" width="72%" alt="Altitude, on a laptop"> <img src="screens/altitude-phone.jpg" width="24%" alt="Altitude, on a phone">
+
+The mustard pair, further down its page.
+
+<img src="screens/mustard-photos-laptop.jpg" width="72%" alt="Mustard photos, on a laptop"> <img src="screens/mustard-photos-phone.jpg" width="24%" alt="Mustard photos, on a phone">
 
 ## Women’s Voyager
 

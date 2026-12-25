@@ -10,6 +10,8 @@
 
 Zeppelin's name, logo, photos and words belong to Zeppelin. This repo has no open licence: you can read it, but ask before reusing it.
 
+The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. No other brand's pictures were used.
+
 ## Inspiration
 
 [Gully Labs](https://global.gullylabs.com) for the energy of an Indian sneaker shop, and [Fabian Albert's camera](https://demos.eleveight.studio/camera) for how an object can sit in the light. The surface grain and film curve in `src/js/grain.js` are adapted from a realism kit written after studying that camera. No files, pictures, models or code came from either.

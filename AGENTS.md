@@ -13,6 +13,7 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 
 - `theme/` is the theme. `src/` is packed into `theme/assets` names inside `dist/`, never inside `theme/`
 - `snippets/shoe-*.liquid` read the Shoe 1 to 4 settings. Everything about a shoe goes through them
+- `shop/photos/` holds the product page photos for the preview and the import file. In Shopify they are product media, so they never go in `theme/assets`
 - `src/js/stage.js` decides if and when 3D loads. `viewer.js` is loaded only by it
 - `tools/engine.mjs` imitates Shopify's Liquid. `tools/demo.js` imitates the cart. Neither ships in the theme
 
@@ -33,6 +34,7 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
 - Shopify escapes values passed to `t` unless the key ends in `_html`
 - `publish.mjs` keeps theme-editor changes. Its commits must start with `Publish `, because it looks for them
+- The studio photos are made with an image model. Compare a new one with `src/cutouts/` at full size before you use it: panels, stitching, tongue tag, sole. Never call them photographs of the real pair
 
 ## Words
 

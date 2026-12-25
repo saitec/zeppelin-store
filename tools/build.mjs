@@ -22,7 +22,7 @@ await Promise.all([
 const files = {}; for (const d of ['layout', 'sections', 'snippets', 'templates', 'config', 'locales']) for (const f of readdirSync(at('theme', d))) files[`${d}/${f}`] = readFileSync(at('theme', d, f), 'utf8');
 const feed = JSON.parse(readFileSync(at('shop/products.json'), 'utf8'));
 const store = makeStore(feed, BASE), engine = createEngine({ files, base: BASE, origin: ORIGIN, store });
-cpSync(at('dist/theme/assets'), at('dist/site/assets'), { recursive: true });
+cpSync(at('dist/theme/assets'), at('dist/site/assets'), { recursive: true }); cpSync(at('shop/photos'), at('dist/site/photos'), { recursive: true });
 const need = ['layout', 'sections/cart-drawer.liquid', 'snippets', 'config', 'locales'];
 await build({ ...js, entryPoints: [at('tools/demo.js')], outfile: at('dist/site/assets/demo.js'), platform: 'browser', plugins: [{ name: 'theme', setup(b) {
   b.onResolve({ filter: /^virtual:theme$/ }, () => ({ path: 'theme', namespace: 'v' }));

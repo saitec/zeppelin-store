@@ -58,6 +58,8 @@ function sizeFinder(root) {
 }
 
 function product(root) {
+  // A buying column taller than the screen scrolls to its end before it stops.
+  const col = root.querySelector('.buy'); if (col) new ResizeObserver(() => col.style.setProperty('--fit', `${innerHeight - col.offsetHeight}px`)).observe(col);
   const form = root.querySelector('form[data-buy]'), id = form?.querySelector('[name=id]'), btn = form?.querySelector('[data-submit]'); if (!btn) return;
   const variants = JSON.parse(root.querySelector('[data-variants]').textContent), picks = [...form.querySelectorAll('[data-option]')], groups = new Set(picks.map((p) => p.dataset.option)).size;
   const update = (first) => {

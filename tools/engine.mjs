@@ -13,7 +13,7 @@ export function createEngine({ files, base = '', origin = '', store }) {
   const asset = (n) => `${base}/assets/${n}`, url = (u) => (/^\/(?!\/)/.test(u) ? base + u : u);
   const parse = (s) => JSON.parse(s.replace(/^\s*\/\*[\s\S]*?\*\//, '')); // Shopify's editor adds a comment on top
   const strings = parse(files['locales/en.default.json']);
-  const imgUrl = (i, w) => { const s = typeof i === 'string' ? i : i?.src || ''; return s.startsWith('http') && w ? `${s}${s.includes('?') ? '&' : '?'}width=${w}` : s; };
+  const imgUrl = (i, w) => { if (i?.sizes && w) return i.src.replace(/-\d+(?=\.webp$)/, '-' + (i.sizes.find((x) => x >= w) || i.sizes.at(-1))); const s = typeof i === 'string' ? i : i?.src || ''; return s.startsWith('http') && w ? `${s}${s.includes('?') ? '&' : '?'}width=${w}` : s; };
 
   const L = new Liquid({ relativeReference: false, dynamicPartials: true, templates: Object.fromEntries(Object.entries(files).filter(([k]) => k.startsWith('snippets/')).map(([k, v]) => [k.slice(9, -7), v.replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/g, '')])) });
   const F = {
@@ -23,7 +23,7 @@ export function createEngine({ files, base = '', origin = '', store }) {
     image_url: (i, ...a) => { const o = named(a); const f = { url: imgUrl(i, o.width), of: typeof i === 'object' ? i : null, toString() { return this.url; } }; return f; },
     image_tag: (u, ...a) => {
       const { widths, preload, ...o } = named(a), i = u.of || {}, w = +(String(u).match(/width=(\d+)/)?.[1] || i.width || 0);
-      const set = widths && String(u).startsWith('http') && String(widths).split(',').map(Number).filter((x) => x <= (i.width || 1e9)).map((x) => `${imgUrl(i, x)} ${x}w`).join(', ');
+      const set = i.sizes ? i.sizes.map((x) => `${imgUrl(i, x)} ${x}w`).join(', ') : widths && String(u).startsWith('http') && String(widths).split(',').map(Number).filter((x) => x <= (i.width || 1e9)).map((x) => `${imgUrl(i, x)} ${x}w`).join(', ');
       return `<img src="${esc(u)}"${attrs({ alt: i.alt || '', srcset: set || undefined, width: w || undefined, height: i.width ? Math.round((w * i.height) / i.width) : undefined, loading: 'lazy', ...o })}>`;
     },
     money: (c) => inr(c, true), money_with_currency: (c) => inr(c, true) + ' INR', money_without_trailing_zeros: (c) => inr(c), money_without_currency: (c) => (c / 100).toFixed(2),

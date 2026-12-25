@@ -35,6 +35,7 @@
     "sold_out": "Sold out in this size",
     "unavailable": "Not made in this mix",
     "quantity": "Quantity",
+    "details": "Details",
     "more_photos": "Photos of {{ title }}",
     "sale": "Was {{ price }}"
   },

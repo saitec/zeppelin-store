@@ -10,7 +10,7 @@ const to = (sel) => async (p) => { await p.locator(sel).first().evaluate((e) => 
 const SHOTS = [
   ['home', '/'], ['home-forest-dusk', '/', click('[data-pick="2"]', '[data-light=Dusk]')], ['home-voyager', '/', click('[data-pick="3"]')], ['home-night', '/', click('[data-pick="2"]', '[data-light=Night]')],
   ['statement', '/', to('.say')], ['shoes', '/', to('.tiles')], ['close-up', '/', async (p) => { await p.click('[data-detail]:nth-child(3)'); await to('.closer')(p); }], ['materials', '/', to('.layers')], ['size', '/', to('.fit')], ['questions', '/', to('.help')],
-  ['voyager', '/products/voyager/', click('label:has([value="UK 8"])')], ['voyager-photos', '/products/voyager/', to('.shots')], ['altitude', '/products/altitude-forest-olive/'], ['women', '/products/voyager-women/'], ['care-kit', '/products/zeppelin-clean-sneaker-cleaning-kit/'],
+  ['voyager', '/products/voyager/', click('label:has([value="UK 8"])')], ['voyager-photos', '/products/voyager/', to('.shots')], ['altitude', '/products/altitude-forest-olive/'], ['mustard-photos', '/products/altitude-mustard-rust/', to('.shots')], ['women', '/products/voyager-women/'], ['care-kit', '/products/zeppelin-clean-sneaker-cleaning-kit/'],
   ['bag', '/products/voyager/', click('label:has([value="UK 8"])', '[data-submit]')], ['reserve', '/', async (p) => { await to('.tiles')(p); await p.click('.tile [data-reserve][data-size="9"]'); }], ['products', '/collections/all/'], ['search', '/search/'], ['not-found', '/nope/'],
 ];
 const IN3D = /^(home|voyager$|altitude)/;

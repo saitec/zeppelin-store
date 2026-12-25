@@ -49,6 +49,7 @@ src/          the scripts and styles, before they are packed
   css/        all the styles
   cutouts/    the shoe pictures at full size
 shop/         a copy of the shop's products, and the Altitude import file
+  photos/     studio photos for the product pages
 tools/        build, checks, screenshots, publishing
 docs/         screenshots and the tour
 ```
@@ -100,7 +101,7 @@ If you would rather not connect GitHub, run `npm run zip` and upload `dist/zeppe
 
 The two Altitudes are not in the shop yet, so their buttons say "Reserve your size". Reservations go to the shop's contact email, through Shopify's own contact form.
 
-To give them their own pages, import `shop/altitude.csv` under **Products**, **Import**. They arrive as drafts, with no stock and no price, so nobody can buy one by accident. Add the photos and set them to active. They keep saying "Price at launch" while they carry the tag `reserve`.
+To give them their own pages, import `shop/altitude.csv` under **Products**, **Import**. They arrive as drafts, with no stock and no price, so nobody can buy one by accident. The studio photos come with them. Set both to active when you are ready. They keep saying "Price at launch" while they carry the tag `reserve`.
 
 On launch day, set the price and stock and remove the tag. The buttons change to "Add to bag" on their own.
 
@@ -164,6 +165,7 @@ People start with [CONTRIBUTING.md](CONTRIBUTING.md). It includes how to change 
 
 - The theme passes Shopify's checker and every page has been tried with a copy of the shop's data, but it still has to be tried inside a real Shopify shop.
 - The 3D shoe is made from one side photo. Turn it all the way round and you see the same side mirrored.
+- The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. They are not photographs. The Altitudes were made from one side view, so check the laces, tongue and toe against a real pair before you sell from them.
 - Speed on real phones hasn't been measured. The numbers above come from a test browser.
 - Search and filters only work in Shopify, not in the preview.
 - The theme has no customer account pages. Shopify's newer accounts live on Shopify's own pages, so it doesn't need them. A shop still on the old accounts would have to switch.
