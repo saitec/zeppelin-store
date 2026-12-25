@@ -92,7 +92,7 @@ job('pictures', async () => {
 });
 
 job('stories', async () => {
-  for (const [shoe, beats] of [['altitude-mustard-rust', 5], ['altitude-forest-olive', 5], ['voyager', 6], ['voyager-women', 0]]) {
+  for (const [shoe, beats] of [['altitude-mustard-rust', 4], ['altitude-forest-olive', 4], ['voyager', 4], ['voyager-women', 0]]) {
     const p = await open(`/products/${shoe}/`), n = await p.locator('.beat').count(), pics = await p.$$('.beat img'); let broken = 0;
     for (const i of pics) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete, i, { timeout: 8000 }); if (!(await i.evaluate((e) => e.naturalWidth))) broken++; }
     want(n === beats && pics.length === beats && !broken, `${shoe}: ${beats ? `its story has all ${beats} pictures` : 'no story, as planned'}`, `${shoe}: the story shows ${n} parts and ${pics.length - broken} pictures, expected ${beats}`); await done(p);

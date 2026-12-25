@@ -49,41 +49,33 @@
         "b1": {
           "type": "beat",
           "settings": {
-            "builtin": "suede-mustard",
-            "line": "Go on, touch it.",
-            "aside": "<p>It’s suede. Stroke it one way and it goes darker. Stroke it back and you’ve lost ten minutes.</p>"
+            "builtin": "pieces-mustard",
+            "line": "Mustard met Rust.",
+            "aside": "<p>Both suede. Both cut in curves, so neither one fitted in right away.</p>"
           }
         },
         "b2": {
           "type": "beat",
           "settings": {
-            "builtin": "pieces-mustard",
-            "line": "Cut into curves.",
-            "aside": "<p>Every piece has to meet the next one. It’s a jigsaw, and you’re going to stand on it.</p>"
+            "builtin": "needle-mustard",
+            "line": "A needle introduced them.",
+            "aside": "<p>Pale thread, all along the edge. You can see every stitch, so every stitch behaved.</p>"
           }
         },
         "b3": {
           "type": "beat",
           "settings": {
-            "builtin": "needle-mustard",
-            "line": "Then, a needle.",
-            "aside": "<p>The thread is pale on purpose. It shows every stitch, so every stitch has to behave.</p>"
+            "builtin": "sole-mustard",
+            "line": "They moved in together.",
+            "aside": "<p>On the ground floor there’s a gum sole, about the colour of chai.</p>"
           }
         },
         "b4": {
           "type": "beat",
           "settings": {
-            "builtin": "tag-mustard",
-            "line": "One piece of leather.",
-            "aside": "<p>Tan, folded over the tongue, stamped with our Z. It’s small, and it knows it’s the favourite.</p>"
-          }
-        },
-        "b5": {
-          "type": "beat",
-          "settings": {
-            "builtin": "sole-mustard",
-            "line": "The sole is gum.",
-            "aside": "<p>Ribbed at the edge, about the colour of chai. Please don’t dip it.</p>"
+            "builtin": "shoe",
+            "line": "They go out a lot.",
+            "aside": "<p>Usually as a pair.</p>"
           }
         }
       },
@@ -91,14 +83,11 @@
         "b1",
         "b2",
         "b3",
-        "b4",
-        "b5"
+        "b4"
       ],
       "settings": {
         "shoe": "1",
-        "heading": "Two suedes walk\ninto a shoe.",
-        "done": "DONE",
-        "end": "<p>Laced up, it looks easy. That was the hard part.</p>"
+        "heading": "A love story, in suede."
       }
     },
     "story2": {
@@ -107,41 +96,33 @@
         "b1": {
           "type": "beat",
           "settings": {
-            "builtin": "suede-forest",
-            "line": "Two kinds of green.",
-            "aside": "<p>Forest and olive, both suede. Stroke it one way and it goes darker, like a lawn.</p>"
+            "builtin": "pieces-forest",
+            "line": "Forest and Olive.",
+            "aside": "<p>Both suede, both green, and both quite sure they were the green one.</p>"
           }
         },
         "b2": {
           "type": "beat",
           "settings": {
-            "builtin": "pieces-forest",
-            "line": "Cut into curves.",
-            "aside": "<p>Leaves don’t do straight lines. Every piece still has to meet the next one.</p>"
+            "builtin": "needle-forest",
+            "line": "So we drew a line.",
+            "aside": "<p>In pale thread, along every edge. Forest on one side, Olive on the other.</p>"
           }
         },
         "b3": {
           "type": "beat",
           "settings": {
-            "builtin": "needle-forest",
-            "line": "Then, a needle.",
-            "aside": "<p>Pale thread on dark suede. There’s nowhere for a bad stitch to hide.</p>"
+            "builtin": "tag-forest",
+            "line": "Tan stayed out of it.",
+            "aside": "<p>It’s the leather tag on the tongue. It has our Z, and no opinion.</p>"
           }
         },
         "b4": {
           "type": "beat",
           "settings": {
-            "builtin": "tag-forest",
-            "line": "One piece of leather.",
-            "aside": "<p>Tan, folded over the tongue, stamped with our Z. The one part that wouldn’t go green.</p>"
-          }
-        },
-        "b5": {
-          "type": "beat",
-          "settings": {
-            "builtin": "sole-forest",
-            "line": "The sole is gum.",
-            "aside": "<p>The same as on the mustard pair. Some things are worth agreeing on.</p>"
+            "builtin": "shoe",
+            "line": "Now they share a shoe.",
+            "aside": "<p>Two shoes, in fact. They still argue about who’s greener.</p>"
           }
         }
       },
@@ -149,14 +130,11 @@
         "b1",
         "b2",
         "b3",
-        "b4",
-        "b5"
+        "b4"
       ],
       "settings": {
         "shoe": "2",
-        "heading": "A small forest,\nfor feet.",
-        "done": "DONE",
-        "end": "<p>Wear it in. Mud is optional, and with suede, a bad idea.</p>"
+        "heading": "Two greens walk into a shoe."
       }
     },
     "more": {

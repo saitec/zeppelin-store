@@ -86,7 +86,7 @@ The mustard pair, further down its page.
 
 ## How it’s made
 
-Each shoe tells its own story, one line and one picture at a time. A thread sews itself down the page as you scroll.
+Each shoe tells its own story, in four parts. Pictures on the left, words on the right.
 
 <img src="screens/mustard-story-laptop.jpg" width="72%" alt="The mustard story, on a laptop"> <img src="screens/mustard-story-phone.jpg" width="24%" alt="The mustard story, on a phone">
 

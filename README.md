@@ -168,7 +168,7 @@ People start with [CONTRIBUTING.md](CONTRIBUTING.md). It includes how to change 
 - The theme passes Shopify's checker and every page has been tried with a copy of the shop's data, but it still has to be tried inside a real Shopify shop.
 - The 3D shoe is made from one side photo. Turn it all the way round and you see the same side mirrored.
 - The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. They are not photographs. The Altitudes were made from one side view, so check the laces, tongue, toe, heel and lining against a real pair before you sell from them.
-- The pictures in the stories on the product pages are made with an image model too, except the Voyager's sole, which is Zeppelin's own photo. The loose panels and the needle are there to tell the story. They don't show the real pattern pieces or a real workbench.
+- The pictures in the stories on the product pages are made with an image model too. The loose panels and the needle are there to tell the story. They don't show the real pattern pieces or a real workbench.
 - Speed on real phones hasn't been measured. The numbers above come from a test browser.
 - Search and filters only work in Shopify, not in the preview.
 - The theme has no customer account pages. Shopify's newer accounts live on Shopify's own pages, so it doesn't need them. A shop still on the old accounts would have to switch.

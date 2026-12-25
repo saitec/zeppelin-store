@@ -56,49 +56,33 @@
         "b1": {
           "type": "beat",
           "settings": {
-            "builtin": "leather",
-            "line": "This is leather.",
-            "aside": "<p>Full grain, from the Netherlands. Full grain means nobody sanded the surface down to make it look perfect. It was already fine.</p>"
+            "builtin": "pieces-voyager",
+            "line": "Here it is as a child.",
+            "aside": "<p>Full-grain leather from the Netherlands, lying around, with no plans.</p>"
           }
         },
         "b2": {
           "type": "beat",
           "settings": {
-            "builtin": "pieces-voyager",
-            "line": "It starts flat.",
-            "aside": "<p>Your foot isn’t. So the leather is cut, stitched and finished by hand, in India, until the two agree.</p>"
+            "builtin": "stitches",
+            "line": "Then it met a needle.",
+            "aside": "<p>In India, by hand. Two rows of stitches, because one looked lonely.</p>"
           }
         },
         "b3": {
           "type": "beat",
           "settings": {
-            "builtin": "stitches",
-            "line": "Two rows of stitches.",
-            "aside": "<p>One row looked lonely.</p>"
+            "builtin": "lining",
+            "line": "It grew up soft inside.",
+            "aside": "<p>The lining is leather too. Nobody will see it. Your foot will know.</p>"
           }
         },
         "b4": {
           "type": "beat",
           "settings": {
-            "builtin": "lining",
-            "line": "Leather inside, too.",
-            "aside": "<p>Soft, tan and Indian. Nobody will see it. Your foot will know.</p>"
-          }
-        },
-        "b5": {
-          "type": "beat",
-          "settings": {
-            "builtin": "eyelets",
-            "line": "No metal in the holes.",
-            "aside": "<p>They’re called blind eyelets. The laces find them anyway.</p>"
-          }
-        },
-        "b6": {
-          "type": "beat",
-          "settings": {
-            "builtin": "herringbone",
-            "line": "Herringbone, underneath.",
-            "aside": "<p>Like a good coat, except you walk on it. Natural rubber, for Indian roads.</p>"
+            "builtin": "shoe",
+            "line": "Now it’s a shoe.",
+            "aside": "<p>White, quiet, with its name on the heel. It would like to go for a walk.</p>"
           }
         }
       },
@@ -106,15 +90,11 @@
         "b1",
         "b2",
         "b3",
-        "b4",
-        "b5",
-        "b6"
+        "b4"
       ],
       "settings": {
         "shoe": "3",
-        "heading": "A white shoe,\nexplained.",
-        "done": "DONE",
-        "end": "<p>The name is on the heel, quite small. That’s all the advertising you’ll be asked to do.</p>"
+        "heading": "It used to be flat."
       }
     },
     "more": {

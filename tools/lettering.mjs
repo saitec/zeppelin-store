@@ -13,7 +13,7 @@ const LINES = [
   'Rooted in India. Designed for the world.', 'Look closer at the Altitude', 'What’s in a Voyager', 'Find your Voyager size', 'Before you buy',
   'Full-grain leather', 'Soft leather', 'Custom EVA', 'Natural rubber',
   'Your bag', 'Reserve your pair', 'All shoes', 'Shoes', 'Products', 'More from Zeppelin', 'Clean Sneaker Cleaning Kit',
-  'Two suedes walk into a shoe.', 'A small forest, for feet.', 'A white shoe, explained.', 'Go on, touch it.', 'Cut into curves.', 'Then, a needle.', 'One piece of leather.', 'The sole is gum.', 'Two kinds of green.', 'This is leather.', 'It starts flat.', 'Two rows of stitches.', 'Leather inside, too.', 'No metal in the holes.', 'Herringbone, underneath.', 'DONE',
+  'A love story, in suede.', 'Mustard met Rust.', 'A needle introduced them.', 'They moved in together.', 'They go out a lot.', 'Two greens walk into a shoe.', 'Forest and Olive.', 'So we drew a line.', 'Tan stayed out of it.', 'Now they share a shoe.', 'It used to be flat.', 'Here it is as a child.', 'Then it met a needle.', 'It grew up soft inside.', 'Now it’s a shoe.',
   'Search', 'Page not found', 'Nothing here', 'News', 'Contact us', 'About us', 'Our story', 'Opening soon', 'Gift card',
   'Shipping policy', 'Refund policy', 'Privacy policy', 'Terms of service', 'Men Women Sneakers Collections',
 ];
