@@ -43,6 +43,122 @@
       ],
       "settings": {}
     },
+    "story1": {
+      "type": "craft-story",
+      "blocks": {
+        "b1": {
+          "type": "beat",
+          "settings": {
+            "builtin": "suede-mustard",
+            "line": "Go on, touch it.",
+            "aside": "<p>It’s suede. Stroke it one way and it goes darker. Stroke it back and you’ve lost ten minutes.</p>"
+          }
+        },
+        "b2": {
+          "type": "beat",
+          "settings": {
+            "builtin": "pieces-mustard",
+            "line": "Cut into curves.",
+            "aside": "<p>Every piece has to meet the next one. It’s a jigsaw, and you’re going to stand on it.</p>"
+          }
+        },
+        "b3": {
+          "type": "beat",
+          "settings": {
+            "builtin": "needle-mustard",
+            "line": "Then, a needle.",
+            "aside": "<p>The thread is pale on purpose. It shows every stitch, so every stitch has to behave.</p>"
+          }
+        },
+        "b4": {
+          "type": "beat",
+          "settings": {
+            "builtin": "tag-mustard",
+            "line": "One piece of leather.",
+            "aside": "<p>Tan, folded over the tongue, stamped with our Z. It’s small, and it knows it’s the favourite.</p>"
+          }
+        },
+        "b5": {
+          "type": "beat",
+          "settings": {
+            "builtin": "sole-mustard",
+            "line": "The sole is gum.",
+            "aside": "<p>Ribbed at the edge, about the colour of chai. Please don’t dip it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "shoe": "1",
+        "heading": "Two suedes walk\ninto a shoe.",
+        "done": "DONE",
+        "end": "<p>Laced up, it looks easy. That was the hard part.</p>"
+      }
+    },
+    "story2": {
+      "type": "craft-story",
+      "blocks": {
+        "b1": {
+          "type": "beat",
+          "settings": {
+            "builtin": "suede-forest",
+            "line": "Two kinds of green.",
+            "aside": "<p>Forest and olive, both suede. Stroke it one way and it goes darker, like a lawn.</p>"
+          }
+        },
+        "b2": {
+          "type": "beat",
+          "settings": {
+            "builtin": "pieces-forest",
+            "line": "Cut into curves.",
+            "aside": "<p>Leaves don’t do straight lines. Every piece still has to meet the next one.</p>"
+          }
+        },
+        "b3": {
+          "type": "beat",
+          "settings": {
+            "builtin": "needle-forest",
+            "line": "Then, a needle.",
+            "aside": "<p>Pale thread on dark suede. There’s nowhere for a bad stitch to hide.</p>"
+          }
+        },
+        "b4": {
+          "type": "beat",
+          "settings": {
+            "builtin": "tag-forest",
+            "line": "One piece of leather.",
+            "aside": "<p>Tan, folded over the tongue, stamped with our Z. The one part that wouldn’t go green.</p>"
+          }
+        },
+        "b5": {
+          "type": "beat",
+          "settings": {
+            "builtin": "sole-forest",
+            "line": "The sole is gum.",
+            "aside": "<p>The same as on the mustard pair. Some things are worth agreeing on.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "shoe": "2",
+        "heading": "A small forest,\nfor feet.",
+        "done": "DONE",
+        "end": "<p>Wear it in. Mud is optional, and with suede, a bad idea.</p>"
+      }
+    },
     "more": {
       "type": "shoe-tiles",
       "settings": {
@@ -98,6 +214,8 @@
   },
   "order": [
     "main",
+    "story1",
+    "story2",
     "more",
     "help"
   ]

@@ -20,7 +20,7 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 ## Never
 
 - Commit the Barge Black font, or load it as a web font. Only drawn words, through `tools/lettering.mjs`
-- Edit `theme/snippets/lettering.liquid` by hand
+- Edit `theme/snippets/lettering.liquid` or `letters-*.liquid` by hand
 - Put a price, stock level or size in code. They come from Shopify
 - Invent facts about the shoes: price, dates, materials, reviews
 - Force-push `main`, or push to `gh-pages` or `shopify-theme` by hand. The workflow owns them, and Shopify writes to `shopify-theme`
@@ -36,6 +36,7 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
 - Shopify escapes values passed to `t` unless the key ends in `_html`
 - `publish.mjs` keeps theme-editor changes. Its commits must start with `Publish `, because it looks for them
+- The stories (`craft-story.liquid`) say only what Zeppelin has said about each shoe. The Voyager is made by hand in India with Dutch leather; nobody has said that about the Altitude, so its story doesn't either
 - The studio photos are made with an image model. Compare a new one with `src/cutouts/` at full size before you use it: panels, stitching, tongue tag, sole. Never call them photographs of the real pair
 
 ## Words

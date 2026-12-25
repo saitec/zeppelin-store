@@ -1,0 +1,36 @@
+{%- comment -%}
+  How a shoe is made, told one line and one picture at a time. Shows only on the product
+  page of the shoe chosen in its settings, so one template can hold a story for each.
+{%- endcomment -%}
+{%- liquid
+  assign k = 'shoe_' | append: section.settings.shoe | append: '_'
+  assign kp = k | append: 'product'
+-%}
+{%- if settings[kp] != blank and settings[kp].id == product.id or request.design_mode -%}
+<section class="story">
+  <h2 class="big" data-reveal>{%- assign lines = section.settings.heading | newline_to_br | strip_newlines | split: '<br />' -%}{%- for l in lines -%}{%- assign line = l | strip -%}{% render 'lettering', text: line %}{%- unless forloop.last -%}<br>{%- endunless -%}{%- endfor -%}</h2>
+  <div class="beats">
+    <svg class="thread" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><mask id="thread-{{ section.id }}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="1020"><path class="sew" pathLength="1" d="M50 0C50 60 24 60 24 110S76 210 76 300 24 400 24 500 76 600 76 700 24 800 24 890 50 950 50 1000"/></mask><path mask="url(#thread-{{ section.id }})" d="M50 0C50 60 24 60 24 110S76 210 76 300 24 400 24 500 76 600 76 700 24 800 24 890 50 950 50 1000"/></svg>
+    {%- for block in section.blocks -%}
+    <div class="beat" data-reveal {{ block.shopify_attributes }}>
+      {%- if block.settings.image != blank or block.settings.builtin != blank -%}
+      <div class="paper"><div>
+        {%- if block.settings.image != blank -%}{{ block.settings.image | image_url: width: 1400 | image_tag: widths: '500, 700, 1050, 1400', sizes: '(max-width: 820px) 92vw, 54vw', loading: 'lazy' }}
+        {%- else -%}{%- assign f = 'craft-' | append: block.settings.builtin -%}{%- assign s = f | append: '-700.webp' -%}{%- assign m = f | append: '-1400.webp' -%}
+        <img src="{{ s | asset_url }}" srcset="{{ s | asset_url }} 700w, {{ m | asset_url }} 1400w" sizes="(max-width: 820px) 92vw, 54vw" width="1400" height="1120" alt="" loading="lazy" decoding="async">{%- endif -%}
+      </div></div>
+      {%- endif -%}
+      <div class="tell"><h3>{% render 'lettering', text: block.settings.line %}</h3>{{ block.settings.aside }}</div>
+    </div>
+    {%- endfor -%}
+  </div>
+  <div class="done" data-reveal>
+    <p class="done-word" aria-hidden="true">{% render 'lettering', text: section.settings.done %}</p>
+    {% render 'shoe-image', i: section.settings.shoe, sizes: '(max-width: 820px) 96vw, 70vw', alt: product.title %}
+    <div class="done-text">{{ section.settings.end }}</div>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{"name":"How it’s made","settings":[{"type":"select","id":"shoe","label":"Show on the page of","options":[{"value":"1","label":"Shoe 1"},{"value":"2","label":"Shoe 2"},{"value":"3","label":"Shoe 3"},{"value":"4","label":"Shoe 4"}],"default":"1","info":"The shoes are set in theme settings."},{"type":"textarea","id":"heading","label":"Heading","default":"How it’s made."},{"type":"text","id":"done","label":"Word behind the shoe","default":"DONE"},{"type":"richtext","id":"end","label":"Last line"}],"blocks":[{"type":"beat","name":"Line and picture","settings":[{"type":"image_picker","id":"image","label":"Picture","info":"5 by 4 looks best."},{"type":"text","id":"builtin","label":"Built-in picture","info":"Used when no picture is chosen."},{"type":"text","id":"line","label":"Line"},{"type":"richtext","id":"aside","label":"What it means"}]}],"presets":[{"name":"How it’s made","blocks":[{"type":"beat"}]}],"enabled_on":{"templates":["product"]}}
+{% endschema %}

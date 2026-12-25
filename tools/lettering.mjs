@@ -1,5 +1,5 @@
 // Turns headline words into outline artwork (one shape per letter) and writes them into
-// theme/snippets/lettering.liquid. The font is never shipped: Barge Black's desktop licence
+// theme/snippets/letters-*.liquid. The font is never shipped: Barge Black's desktop licence
 // allows finished outlined lettering but not embedding the font in a website.
 //
 //   npm run lettering -- /path/to/Barge-Black.otf
@@ -13,6 +13,7 @@ const LINES = [
   'Rooted in India. Designed for the world.', 'Look closer at the Altitude', 'What’s in a Voyager', 'Find your Voyager size', 'Before you buy',
   'Full-grain leather', 'Soft leather', 'Custom EVA', 'Natural rubber',
   'Your bag', 'Reserve your pair', 'All shoes', 'Shoes', 'Products', 'More from Zeppelin', 'Clean Sneaker Cleaning Kit',
+  'Two suedes walk into a shoe.', 'A small forest, for feet.', 'A white shoe, explained.', 'Go on, touch it.', 'Cut into curves.', 'Then, a needle.', 'One piece of leather.', 'The sole is gum.', 'Two kinds of green.', 'This is leather.', 'It starts flat.', 'Two rows of stitches.', 'Leather inside, too.', 'No metal in the holes.', 'Herringbone, underneath.', 'DONE',
   'Search', 'Page not found', 'Nothing here', 'News', 'Contact us', 'About us', 'Our story', 'Opening soon', 'Gift card',
   'Shipping policy', 'Refund policy', 'Privacy policy', 'Terms of service', 'Men Women Sneakers Collections',
 ];
@@ -26,8 +27,15 @@ for (const word of new Set(LINES.join(' ').split(/\s+/))) {
     letters.push(g.getPath(x * k, 0, 1000).toPathData(0));
     x += g.advanceWidth + (glyphs[i + 1] ? font.getKerningValue(g, glyphs[i + 1]) : 0);
   });
-  whens.push(`    {%- when '${word}' -%}{%- assign w = ${Math.round(x * k)} -%}{%- assign d = '${letters.join('|')}' -%}`);
+  whens.push(`  {%- when '${word}' -%}${Math.round(x * k)}|${letters.join('|')}`);
 }
+// Shopify limits how big and how branched one file may be, so the words are spread over a few.
+const PARTS = ['a', 'b', 'c'], size = Math.ceil(whens.length / PARTS.length);
+PARTS.forEach((part, i) => writeFileSync(new URL(`../theme/snippets/letters-${part}.liquid`, import.meta.url), `{%- comment -%} Made by tools/lettering.mjs. Do not edit by hand. Width, then the shape of each letter. Accepts: word {%- endcomment -%}
+{%- case word -%}
+${whens.slice(i * size, (i + 1) * size).join('\n')}
+{%- endcase -%}
+`));
 writeFileSync(new URL('../theme/snippets/lettering.liquid', import.meta.url), `{%- comment -%}
   Made by tools/lettering.mjs. Do not edit by hand.
   Headline text as drawn block letters, one path per letter so each can move.
@@ -37,15 +45,13 @@ writeFileSync(new URL('../theme/snippets/lettering.liquid', import.meta.url), `{
 {%- assign words = text | strip | replace: "'", '’' | split: ' ' -%}
 <span class="lt"><span class="sr">{{ text | escape }}</span><span aria-hidden="true">
 {%- for word in words -%}
-  {%- assign d = '' -%}
-  {%- case word -%}
-${whens.join('\n')}
-  {%- endcase -%}
+  {%- capture d -%}${PARTS.map((p) => `{% render 'letters-${p}', word: word %}`).join('')}{%- endcapture -%}
+  {%- assign d = d | strip -%}
   {%- if d == '' -%}<span class="wd plain">{{ word | escape }}</span>
   {%- else -%}
     {%- assign shapes = d | split: '|' -%}
-    <svg class="wd" viewBox="0 -760 {{ w }} 960" style="--w:{{ w | divided_by: 1000.0 }}">
-    {%- for p in shapes -%}<path style="--n:{{ n }}" d="{{ p }}"/>{%- assign n = n | plus: 1 -%}{%- endfor -%}
+    <svg class="wd" viewBox="0 -760 {{ shapes.first }} 960" style="--w:{{ shapes.first | divided_by: 1000.0 }}">
+    {%- for p in shapes offset: 1 -%}<path style="--n:{{ n }}" d="{{ p }}"/>{%- assign n = n | plus: 1 -%}{%- endfor -%}
     </svg>
   {%- endif -%}{{ ' ' }}
 {%- endfor -%}

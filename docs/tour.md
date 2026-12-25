@@ -84,6 +84,16 @@ The mustard pair, further down its page.
 
 <img src="screens/mustard-photos-laptop.jpg" width="72%" alt="Mustard photos, on a laptop"> <img src="screens/mustard-photos-phone.jpg" width="24%" alt="Mustard photos, on a phone">
 
+## How it’s made
+
+Each shoe tells its own story, one line and one picture at a time. A thread sews itself down the page as you scroll.
+
+<img src="screens/mustard-story-laptop.jpg" width="72%" alt="The mustard story, on a laptop"> <img src="screens/mustard-story-phone.jpg" width="24%" alt="The mustard story, on a phone">
+
+<img src="screens/voyager-story-laptop.jpg" width="72%" alt="The Voyager story, on a laptop"> <img src="screens/voyager-story-phone.jpg" width="24%" alt="The Voyager story, on a phone">
+
+<img src="screens/forest-done-laptop.jpg" width="72%" alt="The end of the forest story, on a laptop"> <img src="screens/forest-done-phone.jpg" width="24%" alt="The end of the forest story, on a phone">
+
 ## Women’s Voyager
 
 Two colours, sizes 3 to 8.

@@ -11,11 +11,12 @@ const browser = await chromium.launch({ ...(existsSync('/opt/pw-browsers/chromiu
 const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 // Shop photos live on thezeppelin.in, so they are swapped for a dot: the check should not depend on another site.
-// Pass still: true when the job is not about 3D. Several 3D shoes at once starve a slow machine.
-async function open(path, { still, ...opts } = {}, init) {
+// Only a page opened with live: true gets 3D, and that job runs last, alone. Without a graphics
+// card, several 3D shoes at once starve the machine and everything else times out.
+async function open(path, { live, ...opts } = {}, init) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...opts }), p = await c.newPage(); p.sent = []; p.problems = [];
   await c.route((u) => u.origin !== new URL(url).origin, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ contentType: 'image/png', body: DOT }) : r.abort()));
-  if (still) await p.route('**/viewer.js', (r) => r.abort());
+  if (!live) await p.route('**/viewer.js', (r) => r.abort());
   p.on('pageerror', (e) => p.problems.push(e.message));
   p.on('response', (r) => { if (r.status() >= 400 && !(path === '/nope/' && r.url().endsWith('/nope/'))) p.problems.push(`${r.status()} for ${r.url()}`); r.request().sizes().then((s) => p.sent.push([r.url(), s.responseBodySize, r.request().resourceType()])).catch(() => {}); });
   if (init) await p.addInitScript(init);
@@ -40,21 +41,6 @@ for (const path of PAGES) job(path, async () => {
   r.links.forEach((l) => l.startsWith(url) && !l.includes('/nope/') && links.add(l.split('#')[0].split('?')[0]));
   const bad = [r.cut.length && `is cut off at the edge of a phone: ${r.cut[0] || 'a headline'}`, r.over > 0 && `scrolls sideways by ${r.over}px on a phone`, r.h1 !== 1 && `has ${r.h1} main headings`, r.tiny.length && `has text under 12px: ${r.tiny[0]}`, r.small.length && `has a button too small to tap: ${r.small[0]}`, r.noalt && `has ${r.noalt} images with no alt`, r.unnamed && `has ${r.unnamed} buttons or links with no name`, r.liquid && 'shows raw Liquid', p.problems.length && `broke: ${p.problems[0]}`].filter(Boolean);
   bad.length ? bad.forEach((b) => fail(`${path} ${b}`)) : ok(`${path} is sound on a phone`); await done(p);
-});
-
-job('speed', async () => {
-  const p = await open('/', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
-  const early = await p.evaluate(() => performance.timing.loadEventEnd - performance.timing.navigationStart);
-  // Pictures further down load when the browser likes, so only what the first view needs is counted.
-  const later = await p.evaluate(() => { const now = new Set([...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.currentSrc)); return [...document.images].filter((i) => i.loading === 'lazy' && !now.has(i.currentSrc)).map((i) => i.currentSrc); });
-  const ours = (s) => s.filter(([u]) => !later.includes(u) && !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
-  await p.waitForSelector('.viewer.live', { timeout: 40000 }); const cls = await p.evaluate(() => window.__cls), lcp = await p.evaluate(() => window.__lcp);
-  const first = ours(p.sent), js = sum(first.filter(([, , t]) => t === 'script')), all = sum(first);
-  notes.push(`home page on a phone: ${all.toFixed(0)} KB before the 3D, ${js.toFixed(1)} KB of it script; loaded in ${early} ms here; layout shift ${cls.toFixed(3)}; largest item ${lcp[1] || lcp[2]}`);
-  want(all < 190, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 190 KB limit`);
-  want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
-  want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
-  want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`); await done(p);
 });
 
 job('buying', async () => {
@@ -95,7 +81,7 @@ job('no script', async () => {
   const p = await open('/products/voyager/', { javaScriptEnabled: false }); want(await p.isVisible('noscript select, form select[name=id]') && await p.isVisible('.stage .flat'), 'without script you can still choose and buy', 'without script there is no way to choose a size'); await done(p);
 });
 for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude-mustard-rust', '.pdp [data-reserve]'], ['altitude-forest-olive', '.pdp [data-reserve]']]) job(`${shoe} photos`, async () => {
-  const p = await open(`/products/${shoe}/`, { still: true }), all = await p.$$('.shot img[src*="/photos/"]');
+  const p = await open(`/products/${shoe}/`, {}), all = await p.$$('.shot img[src*="/photos/"]');
   for (const i of all) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); }
   await p.locator('.shot').nth(2).evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
   const seen = await p.locator(button).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; });
@@ -105,10 +91,34 @@ job('pictures', async () => {
   const p = await open('/'); for (const i of await p.$$('.tile img, .macro .ma')) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); } ok('every shoe picture loads'); await done(p);
 });
 
+job('stories', async () => {
+  for (const [shoe, beats] of [['altitude-mustard-rust', 5], ['altitude-forest-olive', 5], ['voyager', 6], ['voyager-women', 0]]) {
+    const p = await open(`/products/${shoe}/`), n = await p.locator('.beat').count(), pics = await p.$$('.beat img'); let broken = 0;
+    for (const i of pics) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete, i, { timeout: 8000 }); if (!(await i.evaluate((e) => e.naturalWidth))) broken++; }
+    want(n === beats && pics.length === beats && !broken, `${shoe}: ${beats ? `its story has all ${beats} pictures` : 'no story, as planned'}`, `${shoe}: the story shows ${n} parts and ${pics.length - broken} pictures, expected ${beats}`); await done(p);
+  }
+});
+
+const speed = async () => {
+  const p = await open('/', { live: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
+  const early = await p.evaluate(() => performance.timing.loadEventEnd - performance.timing.navigationStart);
+  // Pictures further down load when the browser likes, so only what the first view needs is counted.
+  const later = await p.evaluate(() => { const now = new Set([...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.currentSrc)); return [...document.images].filter((i) => i.loading === 'lazy' && !now.has(i.currentSrc)).map((i) => i.currentSrc); });
+  const ours = (s) => s.filter(([u]) => !later.includes(u) && !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
+  await p.waitForSelector('.viewer.live', { timeout: 40000 }); const cls = await p.evaluate(() => window.__cls), lcp = await p.evaluate(() => window.__lcp);
+  const first = ours(p.sent), js = sum(first.filter(([, , t]) => t === 'script')), all = sum(first);
+  notes.push(`home page on a phone: ${all.toFixed(0)} KB before the 3D, ${js.toFixed(1)} KB of it script; loaded in ${early} ms here; layout shift ${cls.toFixed(3)}; largest item ${lcp[1] || lcp[2]}`);
+  want(all < 190, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 190 KB limit`);
+  want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
+  want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
+  want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`); await done(p);
+};
+
 const queue = [...jobs]; await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await queue.shift()(); }));
+await speed().catch((e) => fail(`3D and speed: ${e.message.split('\n')[0]}`));
 const dead = []; for (const l of links) { const r = await fetch(l); if (!r.ok) dead.push(l.slice(url.length)); }
 want(!dead.length, `${links.size} links on the site all work`, `dead links: ${dead.join(', ')}`);
-const words = ['theme/sections', 'theme/snippets', 'theme/locales', 'theme/templates'].flatMap((d) => readdirSync(d).filter((f) => f !== 'lettering.liquid').map((f) => [f, readFileSync(`${d}/${f}`, 'utf8')])).filter(([, s]) => s.includes('—')).map(([f]) => f);
+const words = ['theme/sections', 'theme/snippets', 'theme/locales', 'theme/templates'].flatMap((d) => readdirSync(d).filter((f) => !f.startsWith('letter')).map((f) => [f, readFileSync(`${d}/${f}`, 'utf8')])).filter(([, s]) => s.includes('—')).map(([f]) => f);
 want(!words.length, 'no em dashes', `em dash in ${words.join(', ')}`);
 await browser.close(); close(); notes.forEach((n) => console.log('note  ' + n));
 console.log(fails.length ? `\n${fails.length} problem(s)` : '\nAll good'); process.exit(fails.length ? 1 : 0);
