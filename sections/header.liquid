@@ -1,0 +1,11 @@
+{%- assign links = section.settings.menu.links -%}
+<header class="top"><nav aria-label="{{ 'general.menu' | t }}">
+{%- for link in links -%}<a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>{%- endfor -%}
+</nav>
+<a class="logo" href="{{ routes.root_url }}" aria-label="{{ 'general.home' | t }}">{% render 'mark' %}{% render 'lettering', text: 'ZEPPELIN' %}</a>
+<div class="top-end"><a href="{{ routes.search_url }}">{{ 'general.search' | t }}</a>
+{%- if section.settings.show_account and shop.customer_accounts_enabled -%}<a href="{{ routes.account_url }}">{{ 'general.account' | t }}</a>{%- endif -%}
+<a class="bagbtn" href="{{ routes.cart_url }}" data-bag>{{ 'bag.label' | t }} <span data-count>{{ cart.item_count }}</span></a></div></header>
+{% schema %}
+{"name":"Header","settings":[{"type":"link_list","id":"menu","label":"Menu","default":"main-menu","info":"Three to five links work best."},{"type":"checkbox","id":"show_account","label":"Show account link","default":false}],"enabled_on":{"groups":["header"]}}
+{% endschema %}

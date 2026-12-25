@@ -1,0 +1,40 @@
+{%- liquid
+  assign n = 0
+  for i in (1..4)
+    assign k = 'shoe_' | append: i | append: '_'
+    assign kn = k | append: 'name'
+    assign kp = k | append: 'product'
+    if settings[kn] != blank
+      unless section.settings.exclude_current and settings[kp] != blank and product.id == settings[kp].id
+        assign n = n | plus: 1
+      endunless
+    endif
+  endfor
+-%}
+<section id="shoes" class="tiles" style="--cols:{{ n }}" aria-label="{{ 'shoe.choose_shoe' | t }}">
+{%- for i in (1..4) -%}
+  {%- liquid
+    assign k = 'shoe_' | append: i | append: '_'
+    assign kn = k | append: 'name'
+    assign kc = k | append: 'colour'
+    assign kp = k | append: 'product'
+    assign kf = k | append: 'field'
+    assign kx = k | append: 'ink'
+    assign p = settings[kp]
+    if settings[kn] == blank
+      continue
+    endif
+    if section.settings.exclude_current and p != blank and product.id == p.id
+      continue
+    endif
+    assign label = settings[kn] | capitalize | append: ', ' | append: settings[kc]
+  -%}
+  <article class="tile" data-reveal style="--field:{{ settings[kf] }};--ink:{{ settings[kx] }}">
+    <a{% if p != blank %} href="{{ p.url }}"{% endif %} aria-label="{{ label | escape }}"><h2>{% render 'lettering', text: settings[kn] %}</h2>{% render 'shoe-image', i: i, sizes: '(max-width: 820px) 100vw, 50vw', alt: label %}</a>
+    <div class="tile-meta"><p><b>{{ settings[kc] }}</b><span>{% render 'shoe-price', product: p %}</span></p>{% render 'shoe-sizes', product: p, label: label %}</div>
+  </article>
+{%- endfor -%}
+</section>
+{% schema %}
+{"name":"Shoes side by side","settings":[{"type":"paragraph","content":"The shoes come from Theme settings, Shoe 1 to Shoe 4."},{"type":"checkbox","id":"exclude_current","label":"Leave out the shoe on this page","default":false}],"presets":[{"name":"Shoes side by side"}],"limit":1}
+{% endschema %}

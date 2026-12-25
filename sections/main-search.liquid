@@ -1,0 +1,10 @@
+<section class="page"><h1>{% render 'lettering', text: 'Search' %}</h1>
+<form class="find" action="{{ routes.search_url }}" role="search"><label for="q">{{ 'search.label' | t }}</label><input id="q" type="search" name="q" value="{{ search.terms | escape }}"><input type="hidden" name="type" value="product,page,article"><button class="btn">{{ 'search.go' | t }}</button></form>
+{%- if search.performed -%}
+  {%- if search.results_count == 0 -%}<p role="status">{{ 'search.none' | t: terms: search.terms }}</p>
+  {%- else -%}<p role="status">{{ 'search.results' | t: terms: search.terms }}</p>
+  {%- paginate search.results by 24 -%}<div class="cards">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'product-card', product: r %}{%- else -%}<article class="card"><a href="{{ r.url }}"><h3>{{ r.title }}</h3></a><p>{{ r.content | strip_html | truncatewords: 24 }}</p></article>{%- endif -%}{%- endfor -%}</div>{% render 'pagination', paginate: paginate %}{%- endpaginate -%}{%- endif -%}
+{%- endif -%}</section>
+{% schema %}
+{"name":"Search","settings":[],"enabled_on":{"templates":["search"]}}
+{% endschema %}

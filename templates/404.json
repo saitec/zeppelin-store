@@ -1,0 +1,18 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-404",
+      "settings": {}
+    },
+    "shoes": {
+      "type": "shoe-tiles",
+      "settings": {
+        "exclude_current": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "shoes"
+  ]
+}

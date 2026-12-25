@@ -1,0 +1,25 @@
+<section class="page">
+  <h1>{% render 'lettering', text: collection.title %}</h1>
+  {%- if collection.description != blank -%}<div class="rte">{{ collection.description }}</div>{%- endif -%}
+  {%- if section.settings.show_filters and collection.all_products_count > 6 -%}
+  <form class="facets" data-auto>
+    {%- for filter in collection.filters -%}
+      <details><summary>{{ filter.label }}</summary><div>
+      {%- case filter.type -%}
+        {%- when 'price_range' -%}<label>{{ 'collection.min' | t }} <input type="number" name="{{ filter.min_value.param_name }}" min="0" value="{% if filter.min_value.value %}{{ filter.min_value.value | divided_by: 100 }}{% endif %}"></label><label>{{ 'collection.max' | t }} <input type="number" name="{{ filter.max_value.param_name }}" min="0" value="{% if filter.max_value.value %}{{ filter.max_value.value | divided_by: 100 }}{% endif %}"></label>
+        {%- else -%}{%- for v in filter.values -%}<label><input type="checkbox" name="{{ v.param_name }}" value="{{ v.value }}"{% if v.active %} checked{% endif %}{% if v.count == 0 and v.active == false %} disabled{% endif %}> {{ v.label }} ({{ v.count }})</label>{%- endfor -%}
+      {%- endcase -%}</div></details>
+    {%- endfor -%}
+    <label>{{ 'collection.sort' | t }} <select name="sort_by">{%- assign sort = collection.sort_by | default: collection.default_sort_by -%}{%- for o in collection.sort_options -%}<option value="{{ o.value }}"{% if o.value == sort %} selected{% endif %}>{{ o.name }}</option>{%- endfor -%}</select></label>
+    <button class="btn line">{{ 'collection.apply' | t }}</button>
+  </form>
+  {%- endif -%}
+  {%- paginate collection.products by section.settings.per_page -%}
+    {%- if collection.products.size > 0 -%}<div class="cards">{%- for product in collection.products -%}{%- assign eager = false -%}{%- if forloop.index < 4 -%}{%- assign eager = true -%}{%- endif -%}{% render 'product-card', product: product, eager: eager %}{%- endfor -%}</div>
+    {%- else -%}<p>{{ 'collection.empty' | t }}</p>{%- endif -%}
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</section>
+{% schema %}
+{"name":"Collection","settings":[{"type":"range","id":"per_page","label":"Products per page","min":6,"max":48,"step":6,"default":24},{"type":"checkbox","id":"show_filters","label":"Show filters and sorting","default":true}],"enabled_on":{"templates":["collection"]}}
+{% endschema %}

@@ -1,0 +1,434 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Zeppelin",
+    "theme_version": "1.0.0",
+    "theme_author": "Zeppelin",
+    "theme_documentation_url": "https://github.com/saitec/zeppelin-store",
+    "theme_support_url": "https://github.com/saitec/zeppelin-store/issues"
+  },
+  {
+    "name": "Shoe 1",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "One shoe in the 3D show. Every page reads from here. Leave the name empty to switch this one off."
+      },
+      {
+        "type": "product",
+        "id": "shoe_1_product",
+        "label": "Product",
+        "info": "Price, sizes and stock come from this product. Until one is chosen, buyers can reserve a pair instead."
+      },
+      {
+        "type": "text",
+        "id": "shoe_1_name",
+        "label": "Name in big letters"
+      },
+      {
+        "type": "text",
+        "id": "shoe_1_colour",
+        "label": "Colour"
+      },
+      {
+        "type": "textarea",
+        "id": "shoe_1_blurb",
+        "label": "One line about it"
+      },
+      {
+        "type": "image_picker",
+        "id": "shoe_1_image",
+        "label": "Side-on cut-out",
+        "info": "2000 x 960 px, see-through background, toe to the right. The 3D shoe is made from it."
+      },
+      {
+        "type": "select",
+        "id": "shoe_1_builtin",
+        "label": "Or use a built-in cut-out",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "altitude-mustard",
+            "label": "Altitude, Mustard + Rust"
+          },
+          {
+            "value": "altitude-forest",
+            "label": "Altitude, Forest Green + Olive"
+          },
+          {
+            "value": "voyager",
+            "label": "Voyager, White"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "shoe_1_material",
+        "label": "Material",
+        "default": "leather",
+        "options": [
+          {
+            "value": "leather",
+            "label": "Leather"
+          },
+          {
+            "value": "suede",
+            "label": "Suede"
+          }
+        ]
+      },
+      {
+        "type": "color",
+        "id": "shoe_1_field",
+        "label": "Page colour",
+        "default": "#f0c65a"
+      },
+      {
+        "type": "color",
+        "id": "shoe_1_ink",
+        "label": "Text colour",
+        "default": "#5c1c0a"
+      }
+    ]
+  },
+  {
+    "name": "Shoe 2",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "One shoe in the 3D show. Every page reads from here. Leave the name empty to switch this one off."
+      },
+      {
+        "type": "product",
+        "id": "shoe_2_product",
+        "label": "Product",
+        "info": "Price, sizes and stock come from this product. Until one is chosen, buyers can reserve a pair instead."
+      },
+      {
+        "type": "text",
+        "id": "shoe_2_name",
+        "label": "Name in big letters"
+      },
+      {
+        "type": "text",
+        "id": "shoe_2_colour",
+        "label": "Colour"
+      },
+      {
+        "type": "textarea",
+        "id": "shoe_2_blurb",
+        "label": "One line about it"
+      },
+      {
+        "type": "image_picker",
+        "id": "shoe_2_image",
+        "label": "Side-on cut-out",
+        "info": "2000 x 960 px, see-through background, toe to the right. The 3D shoe is made from it."
+      },
+      {
+        "type": "select",
+        "id": "shoe_2_builtin",
+        "label": "Or use a built-in cut-out",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "altitude-mustard",
+            "label": "Altitude, Mustard + Rust"
+          },
+          {
+            "value": "altitude-forest",
+            "label": "Altitude, Forest Green + Olive"
+          },
+          {
+            "value": "voyager",
+            "label": "Voyager, White"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "shoe_2_material",
+        "label": "Material",
+        "default": "leather",
+        "options": [
+          {
+            "value": "leather",
+            "label": "Leather"
+          },
+          {
+            "value": "suede",
+            "label": "Suede"
+          }
+        ]
+      },
+      {
+        "type": "color",
+        "id": "shoe_2_field",
+        "label": "Page colour",
+        "default": "#b3c290"
+      },
+      {
+        "type": "color",
+        "id": "shoe_2_ink",
+        "label": "Text colour",
+        "default": "#14241a"
+      }
+    ]
+  },
+  {
+    "name": "Shoe 3",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "One shoe in the 3D show. Every page reads from here. Leave the name empty to switch this one off."
+      },
+      {
+        "type": "product",
+        "id": "shoe_3_product",
+        "label": "Product",
+        "info": "Price, sizes and stock come from this product. Until one is chosen, buyers can reserve a pair instead."
+      },
+      {
+        "type": "text",
+        "id": "shoe_3_name",
+        "label": "Name in big letters"
+      },
+      {
+        "type": "text",
+        "id": "shoe_3_colour",
+        "label": "Colour"
+      },
+      {
+        "type": "textarea",
+        "id": "shoe_3_blurb",
+        "label": "One line about it"
+      },
+      {
+        "type": "image_picker",
+        "id": "shoe_3_image",
+        "label": "Side-on cut-out",
+        "info": "2000 x 960 px, see-through background, toe to the right. The 3D shoe is made from it."
+      },
+      {
+        "type": "select",
+        "id": "shoe_3_builtin",
+        "label": "Or use a built-in cut-out",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "altitude-mustard",
+            "label": "Altitude, Mustard + Rust"
+          },
+          {
+            "value": "altitude-forest",
+            "label": "Altitude, Forest Green + Olive"
+          },
+          {
+            "value": "voyager",
+            "label": "Voyager, White"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "shoe_3_material",
+        "label": "Material",
+        "default": "leather",
+        "options": [
+          {
+            "value": "leather",
+            "label": "Leather"
+          },
+          {
+            "value": "suede",
+            "label": "Suede"
+          }
+        ]
+      },
+      {
+        "type": "color",
+        "id": "shoe_3_field",
+        "label": "Page colour",
+        "default": "#93bad6"
+      },
+      {
+        "type": "color",
+        "id": "shoe_3_ink",
+        "label": "Text colour",
+        "default": "#0e2638"
+      }
+    ]
+  },
+  {
+    "name": "Shoe 4",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "One shoe in the 3D show. Every page reads from here. Leave the name empty to switch this one off."
+      },
+      {
+        "type": "product",
+        "id": "shoe_4_product",
+        "label": "Product",
+        "info": "Price, sizes and stock come from this product. Until one is chosen, buyers can reserve a pair instead."
+      },
+      {
+        "type": "text",
+        "id": "shoe_4_name",
+        "label": "Name in big letters"
+      },
+      {
+        "type": "text",
+        "id": "shoe_4_colour",
+        "label": "Colour"
+      },
+      {
+        "type": "textarea",
+        "id": "shoe_4_blurb",
+        "label": "One line about it"
+      },
+      {
+        "type": "image_picker",
+        "id": "shoe_4_image",
+        "label": "Side-on cut-out",
+        "info": "2000 x 960 px, see-through background, toe to the right. The 3D shoe is made from it."
+      },
+      {
+        "type": "select",
+        "id": "shoe_4_builtin",
+        "label": "Or use a built-in cut-out",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "altitude-mustard",
+            "label": "Altitude, Mustard + Rust"
+          },
+          {
+            "value": "altitude-forest",
+            "label": "Altitude, Forest Green + Olive"
+          },
+          {
+            "value": "voyager",
+            "label": "Voyager, White"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "shoe_4_material",
+        "label": "Material",
+        "default": "leather",
+        "options": [
+          {
+            "value": "leather",
+            "label": "Leather"
+          },
+          {
+            "value": "suede",
+            "label": "Suede"
+          }
+        ]
+      },
+      {
+        "type": "color",
+        "id": "shoe_4_field",
+        "label": "Page colour",
+        "default": "#f4efe6"
+      },
+      {
+        "type": "color",
+        "id": "shoe_4_ink",
+        "label": "Text colour",
+        "default": "#14241a"
+      }
+    ]
+  },
+  {
+    "name": "Other pages",
+    "settings": [
+      {
+        "type": "color",
+        "id": "field",
+        "label": "Page colour",
+        "default": "#fbfaf7"
+      },
+      {
+        "type": "color",
+        "id": "ink",
+        "label": "Text colour",
+        "default": "#14241a"
+      }
+    ]
+  },
+  {
+    "name": "3D and motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_3d",
+        "label": "Show shoes in 3D",
+        "default": true,
+        "info": "Loads after the page is ready. Buyers on data saver, or without 3D support, see the photo."
+      }
+    ]
+  },
+  {
+    "name": "Reserving",
+    "settings": [
+      {
+        "type": "text",
+        "id": "reserve_sizes",
+        "label": "Sizes to reserve",
+        "default": "6,7,8,9,10,11,12",
+        "info": "For shoes that are not on sale yet. Comma between each."
+      },
+      {
+        "type": "text",
+        "id": "reserve_note",
+        "label": "Note under the form",
+        "default": "Reserving is free. You pay nothing until launch."
+      }
+    ]
+  },
+  {
+    "name": "Icons and sharing",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      },
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Image for shared links"
+      },
+      {
+        "type": "url",
+        "id": "instagram",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "youtube",
+        "label": "YouTube"
+      }
+    ]
+  }
+]

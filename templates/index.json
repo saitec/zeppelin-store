@@ -1,0 +1,199 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {}
+    },
+    "say": {
+      "type": "statement",
+      "settings": {
+        "heading": "Rooted in India.\nDesigned for the world.",
+        "text": "<p>Zeppelin makes sneakers finished by hand in India. There are three of them. One is white leather and goes with everything. Two are suede and don’t try to.</p>"
+      }
+    },
+    "shoes": {
+      "type": "shoe-tiles",
+      "settings": {
+        "exclude_current": false
+      }
+    },
+    "craft": {
+      "type": "close-up",
+      "blocks": {
+        "b1": {
+          "type": "detail",
+          "settings": {
+            "title": "The panels",
+            "text": "Two tones, cut in long curves that lock together from heel to toe.",
+            "x": 50,
+            "y": 60,
+            "zoom": 14
+          }
+        },
+        "b2": {
+          "type": "detail",
+          "settings": {
+            "title": "The thread",
+            "text": "Pale stitching follows every edge, so the curves read from across the street.",
+            "x": 25,
+            "y": 47,
+            "zoom": 21
+          }
+        },
+        "b3": {
+          "type": "detail",
+          "settings": {
+            "title": "The tag",
+            "text": "Tan leather on the tongue, with the Z stamped in. The only logo on this side.",
+            "x": 46,
+            "y": 20,
+            "zoom": 22
+          }
+        },
+        "b4": {
+          "type": "detail",
+          "settings": {
+            "title": "The laces",
+            "text": "Flat and off-white, wide enough to sit neatly over the tongue.",
+            "x": 62,
+            "y": 36,
+            "zoom": 20
+          }
+        },
+        "b5": {
+          "type": "detail",
+          "settings": {
+            "title": "The sole",
+            "text": "Gum, textured along the wall and ribbed at the edge where it meets the road.",
+            "x": 36,
+            "y": 86,
+            "zoom": 19
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "heading": "Look closer at the Altitude",
+        "shoe_a": "2",
+        "shoe_b": "1"
+      }
+    },
+    "layers": {
+      "type": "layers",
+      "blocks": {
+        "b1": {
+          "type": "layer",
+          "settings": {
+            "part": "Upper",
+            "material": "Full-grain leather",
+            "origin": "Netherlands"
+          }
+        },
+        "b2": {
+          "type": "layer",
+          "settings": {
+            "part": "Lining",
+            "material": "Soft leather",
+            "origin": "India"
+          }
+        },
+        "b3": {
+          "type": "layer",
+          "settings": {
+            "part": "Footbed",
+            "material": "Custom EVA",
+            "origin": ""
+          }
+        },
+        "b4": {
+          "type": "layer",
+          "settings": {
+            "part": "Outsole",
+            "material": "Natural rubber",
+            "origin": ""
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "heading": "What’s in a Voyager",
+        "text": "<p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top audit grade. The hides keep their full grain, so the upper creases and softens to the way you walk.</p>",
+        "product": "voyager"
+      }
+    },
+    "fit": {
+      "type": "size-finder",
+      "settings": {
+        "heading": "Find your Voyager size",
+        "men": "voyager",
+        "women": "voyager-women"
+      }
+    },
+    "help": {
+      "type": "faq",
+      "blocks": {
+        "b1": {
+          "type": "item",
+          "settings": {
+            "question": "Delivery",
+            "answer": "<p>Free on every prepaid order. 8 to 12 days, anywhere in India. We don’t ship abroad yet.</p>",
+            "open": true
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "question": "Returns",
+            "answer": "<p>You have 7 days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p>",
+            "open": false
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "question": "Cleaning white leather",
+            "answer": "<p>Brush off dry dirt. Clean with a little Zeppelin Clean in water. Let the pair dry in the air, away from direct sun. The cleaning kit has 100 ml of cleaner, a wooden brush and a microfibre cloth.</p>",
+            "open": false
+          }
+        },
+        "b4": {
+          "type": "item",
+          "settings": {
+            "question": "When the Altitude arrives",
+            "answer": "<p>The Altitude isn’t on sale yet. Choose your colour and size and reserve a pair. You pay nothing now.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "heading": "Before you buy"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "say",
+    "shoes",
+    "craft",
+    "layers",
+    "fit",
+    "help"
+  ]
+}

@@ -1,0 +1,20 @@
+{%- comment -%} What the 3D viewer needs to know about shoe number i. Accepts: i {%- endcomment -%}
+{%- liquid
+  assign k = 'shoe_' | append: i | append: '_'
+  assign ki = k | append: 'image'
+  assign kb = k | append: 'builtin'
+  assign kn = k | append: 'name'
+  assign kc = k | append: 'colour'
+  assign km = k | append: 'material'
+  assign kf = k | append: 'field'
+  assign kx = k | append: 'ink'
+  assign src = ''
+  if settings[ki] != blank
+    assign src = settings[ki] | image_url: width: 2000
+  elsif settings[kb] != 'none' and settings[kb] != blank
+    assign src = 'shoe-' | append: settings[kb] | append: '-2000.webp' | asset_url
+  endif
+  assign alt = settings[kn] | capitalize | append: ', ' | append: settings[kc]
+-%}
+{%- capture data -%}{"id":"{{ i }}","image":{{ src | json }},"alt":{{ alt | json }},"material":{{ settings[km] | json }},"field":"{{ settings[kf] }}","ink":"{{ settings[kx] }}"}{%- endcapture -%}
+{{- data | escape -}}

@@ -1,0 +1,13 @@
+<section class="page">
+{%- form 'contact', class: 'fields' -%}
+  {%- if form.posted_successfully? -%}<p class="ok" role="status">{{ 'contact.thanks' | t }}</p>{%- endif -%}
+  {%- if form.errors -%}<div role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+  <label>{{ 'contact.name' | t }}<input name="contact[name]" autocomplete="name"></label>
+  <label>{{ 'contact.email' | t }}<input type="email" name="contact[email]" autocomplete="email" required></label>
+  <label>{{ 'contact.message' | t }}<textarea name="contact[body]" rows="6" required></textarea></label>
+  <button class="btn">{{ 'contact.send' | t }}</button>
+{%- endform -%}
+</section>
+{% schema %}
+{"name":"Contact form","settings":[],"presets":[{"name":"Contact form"}]}
+{% endschema %}
