@@ -24,6 +24,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ page_title }}{% if current_tags %} – {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 and current_page %} – {{ current_page }}{% endif %}{% unless page_title contains shop.name %} | {{ shop.name }}{% endunless %}</title>
 <link rel="canonical" href="{{ canonical_url }}">
+{%- comment -%} The page colours belong to the shoe: ask browsers and dark-mode add-ons not to repaint them. {%- endcomment -%}
+<meta name="color-scheme" content="only light"><meta name="darkreader-lock">
 <meta name="theme-color" content="{{ field }}">
 {% render 'head-meta' %}
 {{ 'instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}

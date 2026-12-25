@@ -111,6 +111,7 @@ const speed = async () => {
   want(all < 190, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 190 KB limit`);
   want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
   want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
+  want(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme.includes('only')), 'forced dark mode leaves the colours alone', 'browsers with forced dark mode would repaint the page around the shoe: keep color-scheme "only light"');
   want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`);
   // A shoe that isn't built yet shows as its photo, never as the shoe before it.
   await p.locator('[data-pick="3"]').evaluate((e) => e.click()); 

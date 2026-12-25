@@ -1,20 +1,19 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { buildGeometry, caster, skin, reliefTexture, buildNap, SHOE_LENGTH as L, SOLE } from './shoe-mesh.js';
+import { buildGeometry, caster, skin, reliefTexture, buildNap, SHOE_LENGTH as L, soleLine } from './shoe-mesh.js';
 import { dress, warmGrain } from './grain.js';
+import { Shade } from './shade.js';
 import { Pace } from './pace.js';
 
-// The realism comes from one honest method: draw the shoe many times, each time with the
-// lens, the lamp and the sky moved a little, and average the results. Soft shadows, focus,
-// light bounced off the coloured page and clean edges all come out of that one average.
-// While the shoe moves it draws smaller, with a fixed few samples a frame (pace.js picks how
-// many). Once still it hands over to full size and refines, waits while you scroll, then
-// stops drawing altogether, so it costs nothing when nothing changes.
-const MAX_YAW = 0.5, MAX_PITCH = 0.22, STILL = 160, SKY = 0.5; // SKY: share of ambient that casts shadow
+// One steady light: the shoe looks the same moving and still. The soft shadow on the page is
+// the real one, added up from many fixed lamp and sky positions, all drawn in one go (shade.js).
+// Once the shoe is still, a few more pictures, each moved by a fraction of a pixel, sharpen the
+// edges. Nothing about the light changes then. After that it stops drawing altogether.
+const MAX_YAW = 0.42, MAX_PITCH = 0.22, STILL = 16;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Lets the browser draw and answer taps between two heavy steps.
 const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
-const V = THREE.Vector3, C = (s) => new THREE.Color(s), smooth = THREE.MathUtils.smoothstep;
+const V = THREE.Vector3, C = (s) => new THREE.Color(s);
 
 // key: a big soft lamp (size 1 = 1.3 by 0.9 shoe lengths). sky / floor: light from above, and bounced off the page.
 export const LIGHTS = {
@@ -23,10 +22,9 @@ export const LIGHTS = {
   Night: { key: 2.5, keyC: '#dfe8ff', pos: [3.8, 6, 2.6], size: 0.34, sky: '#8ea2da', amb: 0.44, floor: 0.4, rim: 3.4, rimC: '#ffb765', shade: 0.8, expo: 1.12 },
 };
 
-// An even spread of sample points; every use walks it in a different order.
+// An even spread of points.
 const R = Array.from({ length: 8 }, (_, d) => { let g = 2; for (let i = 0; i < 30; i++) g = (1 + g) ** (1 / 9); return g ** -(d + 1); });
 const rnd = (i, d) => (0.5 + R[d] * ((i * [1, 7, 11, 13, 17, 19, 23, 29][d]) % 4096)) % 1;
-const disc = (a, b, r) => { const q = Math.sqrt(a) * r, t = b * Math.PI * 2; return [Math.cos(t) * q, Math.sin(t) * q]; };
 
 const quad = (uniforms, fragmentShader, extra) => new FullScreenQuad(new THREE.ShaderMaterial({
   uniforms, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false,
@@ -45,7 +43,6 @@ export class Viewer {
     this.field = C('#f0c65a'); this.tField = C('#f0c65a'); this.page = C('#000'); // page: how bright the lit page is, for reflections
     try { this.r = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: true }); } catch { this.canvas.remove(); return; }
     this.r.autoClear = false; this.r.setClearColor(0, 0); this.r.toneMapping = THREE.NoToneMapping;
-    this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.setup(); this.setLight('Noon', true);
     this.canvas.addEventListener('webglcontextlost', () => this.quit('the graphics card let go'));
     new ResizeObserver(() => this.resize()).observe(this.el);
@@ -56,27 +53,11 @@ export class Viewer {
 
   setup() {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(20, 1, 0.5, 60);
-    const lamp = (near, far) => {
-      const l = new THREE.DirectionalLight(), s = l.shadow; l.castShadow = true; l.target.position.set(0, 0.6, 0);
-      s.mapSize.set(1024, 1024); s.radius = 2.5; s.bias = -0.0006; s.normalBias = 0.025;
-      Object.assign(s.camera, { left: -3.1, right: 3.1, top: 3.1, bottom: -3.1, near, far }); this.scene.add(l, l.target); return l;
-    };
-    this.key = lamp(1, 18); this.sky = lamp(1, 18);
+    this.key = new THREE.DirectionalLight(); this.key.target.position.set(0, 0.6, 0); this.scene.add(this.key, this.key.target);
     this.fill = new THREE.HemisphereLight(); this.rim = new THREE.DirectionalLight(); this.rim.position.set(-3, 3.4, -4);
     this.scene.add(this.fill, this.rim);
 
-    // The page itself is the ground: this plane shows only the light the shoe takes away.
-    this.ground = { full: { value: 1 }, mean: { value: 1 }, tint: { value: C('#000') } };
-    const m = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false });
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.ground);
-      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vG; void main() { vG = position.xy;');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float full, mean; uniform vec3 tint; varying vec2 vG; void main() {')
-        .replace('#include <opaque_fragment>', `float lit = dot(reflectedLight.directDiffuse, vec3(.3333));
-          float edge = 1. - smoothstep(.55, 1., length(vG / vec2(3.5, 2.6)));
-          gl_FragColor = vec4(tint, max(0., (full - lit) / mean) * edge);`);
-    };
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), m); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; this.scene.add(g);
+    this.shade = new Shade(); this.scene.add(this.shade.ground);
 
     // The room, seen only in reflections: dark, with a few feathered cards. Shape comes
     // from the dark gaps between them.
@@ -158,15 +139,10 @@ export class Viewer {
   // A place to draw one sample, and one to add them up in.
   rig(old, W, H, float) {
     old?.shot.dispose(); old?.sum.dispose(); const f = float ? THREE.NearestFilter : THREE.LinearFilter;
-    return { W, H, shot: new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType }), sum: new THREE.WebGLRenderTarget(W, H, { type: float ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false, minFilter: f, magFilter: f }) };
+    return { W, H, shot: new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), sum: new THREE.WebGLRenderTarget(W, H, { type: float ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false, minFilter: f, magFilter: f }) };
   }
   moveRig() { const s = Math.min(1, Math.sqrt(this.pace.pixels / (this.W * this.H))); return this.rig(this.move, Math.round(this.W * s), Math.round(this.H * s)); }
-  // Swaps between the two, carrying the picture so far across, so nothing jumps.
-  use(rig) {
-    const from = this.on3d; if (from === rig) return; this.on3d = rig;
-    if (!from || !this.weight) { this.weight = 0; return; }
-    this.add.material.uniforms.t.value = from.sum.texture; this.add.material.blendAlpha = 1; this.r.setRenderTarget(rig.sum); this.r.clear(); this.add.render(this.r); this.weight = Math.min(this.weight, 3);
-  }
+  use(rig) { if (this.on3d !== rig) { this.on3d = rig; this.weight = 0; } }
 
   setLight(name, instant) { this.light = LIGHTS[name]; if (instant || !this.now) this.now = { ...this.light, keyC: C(this.light.keyC), sky: C(this.light.sky), rimC: C(this.light.rimC), pos: new V(...this.light.pos) }; this.lit = 0; this.kick(); }
   // The page's colour, so the shoe can pick up its bounce.
@@ -177,14 +153,13 @@ export class Viewer {
     for (const f of ['key', 'size', 'amb', 'floor', 'rim', 'shade', 'expo']) n[f] += (l[f] - n[f]) * k;
     for (const f of ['keyC', 'sky', 'rimC']) n[f].lerp(C(l[f]), k);
     n.pos.lerp(new V(...l.pos), k); this.field.lerp(this.tField, k); this.lit = (this.lit || 0) + k;
-    const share = 1 - SKY;
-    this.fill.color.copy(n.sky); this.fill.groundColor.copy(this.field).multiplyScalar(n.floor); this.fill.intensity = n.amb * Math.PI * share;
+    this.fill.color.copy(n.sky); this.fill.groundColor.copy(this.field).multiplyScalar(n.floor); this.fill.intensity = n.amb * Math.PI;
     this.rim.color.copy(n.rimC); this.rim.intensity = n.rim;
-    this.ground.tint.value.copy(this.field).multiplyScalar(0.07);
-    const kd = n.pos.clone().normalize();
+    const kd = n.pos.clone().normalize(); this.kd = kd;
+    this.key.position.copy(kd).multiplyScalar(9).add(this.key.target.position); this.key.color.copy(n.keyC); this.key.intensity = n.key;
+    this.shade.light(n, kd, this.field);
     this.out.material.uniforms.expo.value = n.expo;
     this.page.copy(this.field).multiplyScalar(n.floor * ((n.key * kd.y) / Math.PI + n.amb));
-    this.ground.mean.value = ((n.key * kd.y * lum(n.keyC)) / Math.PI + n.amb * SKY * lum(n.sky)) / n.shade;
   }
 
   // early: made ahead of time, so it stands aside whenever the shoe on show is moving.
@@ -200,13 +175,11 @@ export class Viewer {
       const mat = new THREE.MeshPhysicalMaterial({
         side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, map, bumpMap: relief, bumpScale: leather ? 1.2 : 3,
         roughness: leather ? 0.46 : 0.9, envMapIntensity: leather ? 0.6 : 0.4,
-        sheen: leather ? 0 : 0.1, sheenRoughness: 0.55, sheenColor: C(shoe.field),
       });
-      dress(mat, leather, this.page, SOLE);
-      await pause(); const geo = await buildGeometry(img, pause); await pause(); const m = new THREE.Mesh(geo, mat); m.receiveShadow = true;
-      m.add(caster(geo)); // a light stand-in casts the shadow; nobody can tell from a soft shadow
+      dress(mat, leather, this.page, soleLine(leather));
+      await pause(); const geo = await buildGeometry(img, pause); await pause(); const m = new THREE.Mesh(geo, mat); m.userData.caster = caster(geo); // a light stand-in casts the shadow; nobody can tell from a soft shadow
       if (leather) mat.color.setScalar(0.94); else m.add(await buildNap(geo, cv, pause));
-      const g = new THREE.Group(); g.add(m);
+      const g = new THREE.Group(); g.add(m); g.userData.caster = m.userData.caster;
       // Send it to the graphics card in pieces too, rather than all in its first frame.
       await pause(); this.r.initTexture(map); await pause(); this.r.initTexture(relief); await pause();
       this.r.setRenderTarget(this.rest?.shot || null); 
@@ -275,26 +248,14 @@ export class Viewer {
     return busy;
   }
 
-  sample() {
-    const { W, H, shot, sum } = this.on3d, i = this.i++, n = this.now, cam = this.cam, yaw = this.yaw + this.sway;
-    // Lens: the eye moves over the aperture, the plane of focus stays put.
-    const D = this.dist, cy = 0.8, cx = -Math.sin(yaw) * 0.28, [lx, ly] = disc(rnd(i, 0), rnd(i, 1), 0.07);
+  // One picture. nudge: the fraction of a pixel it is moved by, to smooth edges once still.
+  sample(nudge) {
+    const { W, H, shot, sum } = this.on3d, cam = this.cam, yaw = this.yaw + this.sway, D = this.dist, cy = 0.8, cx = -Math.sin(yaw) * 0.28;
     cam.updateProjectionMatrix(); cam.position.set(cx, cy + Math.sin(this.pitch) * D, Math.cos(this.pitch) * D); cam.lookAt(cx, cy, 0);
-    cam.translateX(lx); cam.translateY(ly);
-    const e = cam.projectionMatrix.elements, focus = D - 0.45;
-    e[8] += (-e[0] * lx) / focus + ((rnd(i, 2) - 0.5) * 2.2) / W; e[9] += (-e[5] * ly) / focus + ((rnd(i, 3) - 0.5) * 2.2) / H;
-    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    // Key: a point somewhere on a rectangular softbox.
-    const kd = n.pos.clone().normalize(), a = new V(0, 1, 0).cross(kd).normalize(), b = kd.clone().cross(a), u = (rnd(i, 4) - 0.5) * 0.54 * n.size, v = (rnd(i, 5) - 0.5) * 0.38 * n.size;
-    kd.addScaledVector(a, u).addScaledVector(b, v).normalize();
-    this.key.position.copy(kd).multiplyScalar(9).add(this.key.target.position); this.key.color.copy(n.keyC); this.key.intensity = n.key;
-    // Sky: one direction out of all of them. Below the horizon it is the page's colour.
-    const z = rnd(i, 6) * 2 - 1, t = rnd(i, 7) * Math.PI * 2, q = Math.sqrt(1 - z * z), sd = new V(Math.cos(t) * q, z, Math.sin(t) * q);
-    this.sky.position.copy(sd).multiplyScalar(9).add(this.sky.target.position);
-    this.sky.color.copy(this.field).multiplyScalar(n.floor).lerp(n.sky, smooth(z, -0.12, 0.2)); this.sky.intensity = n.amb * 4 * Math.PI * SKY;
-    this.ground.full.value = (n.key * Math.max(0, kd.y) * lum(n.keyC) + this.sky.intensity * Math.max(0, z) * lum(this.sky.color)) / Math.PI;
-    this.mesh?.traverse((o) => { const f = o.material?.uniforms?.keyDir; if (f) { f.value.copy(kd); o.material.uniforms.keyL.value.copy(n.keyC).multiplyScalar(n.key / Math.PI); o.material.uniforms.up.value.copy(n.sky).multiplyScalar(n.amb); o.material.uniforms.dn.value.copy(this.field).multiplyScalar(n.floor * n.amb); o.material.uniforms.seed.value = i % 64; o.material.uniforms.fine.value = W / this.W; } });
-    const r = this.r;
+    if (nudge) { const e = cam.projectionMatrix.elements; e[8] += ((rnd(this.weight, 0) - 0.5) * 2) / W; e[9] += ((rnd(this.weight, 1) - 0.5) * 2) / H; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+    const n = this.now, r = this.r;
+    this.mesh?.traverse((o) => { const f = o.material?.uniforms?.keyDir; if (f) { const u = o.material.uniforms; f.value.copy(this.kd); u.keyL.value.copy(n.keyC).multiplyScalar(n.key / Math.PI); u.up.value.copy(n.sky).multiplyScalar(n.amb); u.dn.value.copy(this.field).multiplyScalar(n.floor * n.amb); u.fine.value = W / this.W; } });
+    if (!nudge || !this.weight) this.shade.render(r, [this.mesh, ...this.leaving].filter(Boolean));
     r.setRenderTarget(shot); r.clear(); r.render(this.scene, cam);
     this.add.material.uniforms.t.value = shot.texture; this.add.material.blendAlpha = 1 / ++this.weight;
     r.setRenderTarget(sum); if (this.weight === 1) r.clear(); this.add.render(r);
@@ -312,25 +273,18 @@ export class Viewer {
     if (moving) {
       if (this.still !== 0 && this.pace.begin()) this.move = this.moveRig();
       if (gap && this.pace.frame(gap)) { this.move = this.moveRig(); this.on3d = null; }
-      this.use(this.move);
-      // Old samples fade out over a few frames, which reads as motion blur. On a slow device
-      // frames are too far apart for that and would ghost, so each starts fresh.
-      const n = gap > 40 ? Math.max(2, this.pace.samples) : this.pace.samples;
-      this.weight = gap > 40 ? 0 : Math.min(this.weight, n * 2); this.still = 0; for (let j = 0; j < n; j++) this.sample();
+      this.use(this.move); this.weight = 0; this.still = 0; this.sample(); // each frame stands alone: no smearing
     } else {
       if (this.pace.low && !this.eased) { this.eased = true; this.resize(); }
       if (this.weight && performance.now() - this.scrolled < 150) return this.on ? again() : undefined; // scrolling comes first
-      if (!this.still) { this.use(this.rest); this.still = 1; this.spent = 0; }
-      this.spent += gap;
-      for (let j = this.pace.refine(this.W * this.H); j > 0; j--) this.sample();
+      if (!this.still) { this.use(this.rest); this.weight = 0; this.still = 1; }
+      this.sample(true);
     }
     if (this.dead) return;
     this.r.setRenderTarget(null); this.r.clear(); this.out.material.uniforms.t.value = this.on3d.sum.texture; this.out.render(this.r);
     // The photo steps aside only once there is a real picture to take its place.
     if (!this.ready && this.mesh && (this.shown = (this.shown || 0) + 1) > 2) { if (!this.drawn()) return this.quit('nothing was drawn'); this.ready = true; this.el.classList.add('live'); }
-    // Good enough after four seconds of drawing: a slow device has better things to do.
-    const done = this.weight >= STILL || (this.spent > 4000 && this.weight >= 12);
+    const done = this.weight >= STILL;
     if ((moving || !done) && this.on) again(); else { this.settled = true; this.el.classList.add('settled'); }
   }
 }
-const lum = (c) => (c.r + c.g + c.b) / 3;

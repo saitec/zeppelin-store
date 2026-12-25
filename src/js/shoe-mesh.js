@@ -1,9 +1,14 @@
 import * as THREE from 'three';
+import { COPIES } from './shade.js';
 
 // Turns one side-on cut-out into a solid you can turn. The outline of the photo
 // gives the profile, a sneaker-last footprint gives the width, and the photo is
 // the skin. No 3D model needed, so any new cut-out works straight away.
 export const SHOE_LENGTH = 4, SOLE = 0.44; // in scene units
+// Where the rubber stops and the upper starts, read off the photos at nine even steps from heel
+// to toe. It dips in the middle. New cut-out with another sole? Measure it again.
+export const soleLine = (leather) => (leather ? [0.41, 0.41, 0.405, 0.392, 0.365, 0.345, 0.345, 0.37, 0.44] : [0.405, 0.355, 0.342, 0.325, 0.289, 0.252, 0.248, 0.292, 0.44]);
+const soleAt = (x, line) => { const p = Math.min(7.999, Math.max(0, (x / SHOE_LENGTH + 0.5) * 8)), i = Math.floor(p); return line[i] + (line[i + 1] - line[i]) * (p - i); };
 const L = SHOE_LENGTH;
 
 const footprint = (u) => {
@@ -74,16 +79,15 @@ export async function buildGeometry(img, pause) {
   return g;
 }
 
-// The same shoe with about a twentieth of the triangles, seen only by the two lamps. It
+// The same shoe with about a twentieth of the triangles, used only for the shadow on the ground. It
 // borrows the full shoe's points and skips most of them.
 export function caster(full) {
   const { NX, NY } = full.userData, idx = [], X = 4, Y = 5, off = (NX + 1) * (NY + 1);
   for (const s of [0, off]) for (let i = 0; i < NX; i += X) for (let j = 0; j < NY; j += Y) {
     const p = s + i * (NY + 1) + j, q = p + X * (NY + 1); idx.push(p, q, p + Y, q, q + Y, p + Y);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', full.attributes.position); g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
-  m.castShadow = true; return m;
+  const g = new THREE.InstancedBufferGeometry(); g.instanceCount = COPIES; g.setAttribute('position', full.attributes.position); g.setIndex(idx);
+  const m = new THREE.Mesh(g); m.frustumCulled = false; return m;
 }
 
 // Spread the photo's edge colours outwards, so no dark fringe shows at the outline.
@@ -127,18 +131,17 @@ export async function reliefTexture(img, leather, pause) {
 
 // Suede is never a clean edge: it carries a short nap. These are loose fibres standing off
 // the surface, coloured from the photo underneath. They skip the sole, laces and stitching.
-// Each is thinner than a pixel, so it is drawn a pixel wide and dropped at random; averaged
-// over the samples that comes out as the right softness.
+// Each is thinner than a pixel, so it is drawn a pixel wide and mostly see-through.
 export async function buildNap(geo, canvas, pause, count = 46000) {
   const px = canvas.getContext('2d').getImageData(0, 0, 2000, 960).data, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
-  const pos = [], nor = [], col = [], tip = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), c = new THREE.Color();
+  const line = soleLine(false), pos = [], nor = [], col = [], tip = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), c = new THREE.Color();
   for (let tries = 0; tries < count * 3 && tip.length < count * 2; tries++) {
     if (tries % 12000 === 11999) await pause();
     const f = ((Math.random() * I.count) / 3 | 0) * 3, ids = [I.getX(f), I.getX(f + 1), I.getX(f + 2)];
     let a = Math.random(), b = Math.random(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
     ids.forEach((k, j) => v[j].fromBufferAttribute(P, k));
     const p = v[0].clone().multiplyScalar(1 - a - b).addScaledVector(v[1], a).addScaledVector(v[2], b);
-    if (p.y < SOLE * 1.25) continue;
+    if (p.y < soleAt(p.x, line) + 0.03) continue;
     const x = U.getX(ids[0]) * 1999 | 0, y = (1 - U.getY(ids[0])) * 959 | 0, q = (y * 2000 + x) * 4, hi = Math.max(px[q], px[q + 1], px[q + 2]), lo = Math.min(px[q], px[q + 1], px[q + 2]);
     if (px[q + 3] < 200 || (hi - lo) / (hi || 1) < 0.24 || hi < 26) continue;
     n.fromBufferAttribute(N, ids[0]);
@@ -150,12 +153,12 @@ export async function buildNap(geo, canvas, pause, count = 46000) {
   const g = new THREE.BufferGeometry(), at = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s));
   at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('tip', tip, 1);
   const m = new THREE.ShaderMaterial({
-    uniforms: { keyDir: { value: new THREE.Vector3(0, 1, 0) }, keyL: { value: new THREE.Color() }, up: { value: new THREE.Color() }, dn: { value: new THREE.Color() }, seed: { value: 0 }, fine: { value: 1 } },
+    uniforms: { keyDir: { value: new THREE.Vector3(0, 1, 0) }, keyL: { value: new THREE.Color() }, up: { value: new THREE.Color() }, dn: { value: new THREE.Color() }, fine: { value: 1 } },
     vertexShader: `attribute vec3 color; attribute float tip; uniform vec3 keyDir, keyL, up, dn; varying vec3 c; varying float a;
-      void main(){ vec3 n = normalize(mat3(modelMatrix) * normal); float k = clamp((dot(n, keyDir) + .25) / 1.25, 0., 1.);
+      void main(){ vec3 n = normalize(mat3(modelMatrix) * normal + vec3(0., 1e-4, 0.)); float k = clamp((dot(n, keyDir) + .25) / 1.25, 0., 1.);
         c = pow(color, vec3(1.12)) * (keyL * k + mix(dn, up, n.y * .5 + .5) * .75) * (.85 + .2 * tip); a = mix(.5, .06, tip); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform float seed, fine; varying vec3 c; varying float a;
-      void main(){ if (fract(sin(dot(gl_FragCoord.xy + seed * 7.13, vec2(12.9898, 78.233))) * 43758.5453) > a * fine) discard; gl_FragColor = vec4(c, 1.); }`,
+    transparent: true, depthWrite: false,
+    fragmentShader: 'uniform float fine; varying vec3 c; varying float a; void main(){ gl_FragColor = vec4(clamp(c, 0., 4.), clamp(a * fine, 0., 1.)); }',
   });
   return new THREE.LineSegments(g, m);
 }

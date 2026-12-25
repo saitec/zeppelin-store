@@ -41,7 +41,7 @@ let B, P; const blastTex = () => (B ||= blast(512)), pebbleTex = () => P;
 let making; export async function warmGrain(leather, pause) { blastTex(); if (leather) { await pause(); P = await (making ||= pebble(512, pause)); } }
 
 const PARS = `
-uniform mat3 normalMatrix; uniform sampler2D kitBlast, kitSkin; uniform vec3 kitPage; uniform float kitSole;
+uniform mat3 normalMatrix; uniform sampler2D kitBlast, kitSkin; uniform vec3 kitPage; uniform float kitSole[9];
 varying vec3 vRest, vRestN, vWorldP; vec3 kitW; float kitPx, kitLost = 0.;
 // Projected from three sides of the shoe at rest, so it needs no unwrapping and never slides.
 // Grain too fine for the screen blurs away; the tilt that is lost comes back as roughness.
@@ -68,13 +68,14 @@ export function dress(mat, leather, page, sole) {
     let f = swap(s.fragmentShader, '#include <common>', '#include <common>\n' + PARS);
     f = swap(f, '#include <map_fragment>', `#include <map_fragment>
       float hi = max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), sat = 1.-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))/max(hi,1e-3);
-      float soleM = 1.-smoothstep(kitSole*.98,kitSole*1.12,vRest.y), skinM = (1.-soleM)*${leather ? '1.' : 'smoothstep(.3,.55,sat)'};
-      ${leather ? '' : 'diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.08));'}`);
+      float along = clamp((vRest.x/4.+.5)*8.,0.,7.999); int step9 = int(along); float edge = mix(kitSole[step9],kitSole[step9+1],fract(along));
+      float soleM = 1.-smoothstep(edge-.012,edge+.012,vRest.y), skinM = (1.-soleM)*${leather ? '1.' : 'max(smoothstep(.3,.55,sat),1.-smoothstep(.01,.05,hi))'};
+      ${leather ? '' : 'diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.08)) + .006*skinM*(1.-smoothstep(.0,.06,hi));'}`);
     f = swap(f, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 rn = normalize(vRestN); kitW = pow(abs(rn),vec3(6.)); kitW /= kitW.x+kitW.y+kitW.z; kitPx = max(length(dFdx(vRest)),length(dFdy(vRest)));
         vec3 slope = vec3(0.), tint = vec3(1.); float rough = 0.; vec4 g;
         ${leather ? LEATHER : SUEDE}${RUBBER}
-        slope -= rn*dot(rn,slope); normal = normalize(normal+normalMatrix*slope); diffuseColor.rgb *= tint;
+        slope -= rn*dot(rn,slope); if (!(dot(normal,normal) > .5)) normal = nonPerturbedNormal; normal = normalize(normal+normalMatrix*slope); diffuseColor.rgb *= tint;
         roughnessFactor = clamp(sqrt(max(0.,(roughnessFactor+rough)*(roughnessFactor+rough)+kitLost)),.05,1.); }`);
     // The room is a sphere around the shoe, not infinitely far away, so reflections slide as it turns.
     f = swap(f, '#include <envmap_physical_pars_fragment>', swap(THREE.ShaderChunk.envmap_physical_pars_fragment, 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );',
@@ -84,7 +85,12 @@ export function dress(mat, leather, page, sole) {
     // reflects downwards sees the page, darker close to the shoe.
     f = swap(f, '#include <lights_fragment_maps>', swap(THREE.ShaderChunk.lights_fragment_maps, 'irradiance += getIBLIrradiance( geometryNormal );', '') + `
       { vec3 R = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix); float cone = mix(.04,.95,material.roughness*material.roughness);
-        float reach = vWorldP.y/max(.05,-R.y); radiance = mix(radiance, kitPage*mix(.12,1.,smoothstep(0.,2.2,reach)), .85*smoothstep(cone*.5+.02,-cone*.5-.02,R.y)); }`);
+        float reach = vWorldP.y/max(.05,-R.y);
+        // Close to the ground, little light gets under the sole.
+        float under = clamp(-transformDirectionByInverseViewMatrix(normal,viewMatrix).y*1.4,0.,1.);
+        irradiance *= mix(.6,1.,smoothstep(0.,.16,vWorldP.y))*mix(1.,smoothstep(.0,.9,vWorldP.y),under);
+        float below = 1.-smoothstep(.15,.6,-normalize(vRestN).y); reflectedLight.directDiffuse *= below; reflectedLight.directSpecular *= below; // the lamps never reach the underside radiance = mix(radiance, kitPage*mix(.12,1.,smoothstep(0.,2.2,reach)), .85*smoothstep(cone*.5+.02,-cone*.5-.02,R.y));
+        ${leather ? '' : '// Suede drinks light: a room reflected in it reads as a pale haze that slides as it turns.\n        radiance *= .08+.92*soleM; reflectedLight.directSpecular *= .2+.8*soleM;'} }`);
     s.fragmentShader = f;
   };
   mat.customProgramCacheKey = () => 'zeppelin' + leather;

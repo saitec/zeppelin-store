@@ -1,4 +1,4 @@
-:root{--night:#101c14;--lace:#f4efe6;
+:root{color-scheme:only light;--night:#101c14;--lace:#f4efe6;
 --body:'Instrument Sans Variable',system-ui,sans-serif;--pad:clamp(16px,2.4vw,40px);--ease:cubic-bezier(.2,.8,.2,1);--spring:linear(0,.32 9%,.88 21%,1.09 30%,1.1 36%,1.01 50%,.985 60%,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}

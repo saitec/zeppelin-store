@@ -32,7 +32,9 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - The photo and the 3D shoe must sit in the same place. If you move one in CSS, move the other
 - `pace.js` decides how much the 3D shoe draws while it moves, and `npm run check` tests it on six made-up devices. Never raise the work until frames drop: that is the stutter
 - Heavy work in `viewer.js` stops for `pause()` between steps. Keep each step under about 50 ms
-- The renderer averages many frames. `viewer.live` is set only after a few are drawn
+- The shoe must look the same moving and still. Every frame stands alone and its light never changes: no averaging over time while it moves. The soft shadow comes from `shade.js`, 40 fixed directions in one go. `viewer.live` is set only after a few frames
+- Suede barely reflects. If a pale haze slides over it, a lamp card or the page is being reflected. `soleLine` in `shoe-mesh.js` says where rubber stops: measure it again for a shoe with another sole
+- `color-scheme: only light` and `darkreader-lock` stop forced dark modes from repainting the page around the shoe
 - Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
 - Shopify escapes values passed to `t` unless the key ends in `_html`
 - `publish.mjs` keeps theme-editor changes. Its commits must start with `Publish `, because it looks for them

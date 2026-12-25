@@ -12,7 +12,7 @@ for (const [name, hz, speed, fixed, full] of DEVICES) {
     pace.begin();
     for (let t = 0; t < 1500; t += gap) {
       const was = gap; pace.frame(gap);
-      const work = pace.samples * (Math.min(full, pace.pixels / 1e6) / speed + fixed) * wobble() + 1;
+      const work = (Math.min(full, pace.pixels / 1e6) / speed + fixed * 2) * wobble() + 1;
       gap = Math.max(1, Math.ceil(work / beat)) * beat; if (pace.half) gap = Math.max(gap, 1000 / 60);
       if (drag > 1) { count++; total += gap; if (Math.abs(gap - was) > 2) uneven++; }
     }
