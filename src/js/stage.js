@@ -14,6 +14,9 @@ const webgl = () => { try { return !!document.createElement('canvas').getContext
 const quiet = () => new Promise((ok) => { const go = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(ok, { timeout: 1500 }); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); });
 const near = (el) => new Promise((ok) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { rootMargin: '200px' }); io.observe(el); });
 
+// The home page has other shoes to pick from: have them ready.
+const prepare = (v) => v.prepare([...document.querySelectorAll('[data-pick]')].map((b) => JSON.parse(b.dataset.shoe)).filter((s) => s.id !== shown.id && s.image));
+
 export function mountStage(host) {
   shown = JSON.parse(host.dataset.stage); viewer = null; time = 'Noon';
   const flat = host.querySelector('.flat'), lite = !CONFIG.show3d || navigator.connection?.saveData || !shown.image || !webgl();
@@ -22,7 +25,7 @@ export function mountStage(host) {
     await near(host); await quiet();
     const { Viewer } = await import(CONFIG.viewer);
     const v = new Viewer(flat); if (!v.r) return;
-    v.setField(shown.field); v.mount(host); viewer = v; const s = shown; await v.show(s, true); if (time !== 'Noon') v.setLight(time); colours();
+    v.setField(shown.field); v.mount(host); viewer = v; const s = shown; await v.show(s, true); prepare(v); if (time !== 'Noon') v.setLight(time); colours();
   })().catch((e) => { viewer = null; console.warn('3D off:', e.message); host.closest('section,article').classList.add('no-3d'); });
 }
 export function showShoe(shoe, photo) {

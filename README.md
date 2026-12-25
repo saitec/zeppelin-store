@@ -127,6 +127,7 @@ Find the commit on GitHub, press **Revert**, and merge. The old version is back 
 - The home page needs about 155 KB on a sharp phone screen before anything else happens, and only about 4 KB of that is script.
 - Shopify sends the finished page: words, prices, sizes and the shoe photo are there before any script runs.
 - The 3D arrives after the page is ready and takes over from the photo in the same spot. On data saver, or without 3D support, it is never downloaded.
+- While you turn the 3D shoe it draws smaller and holds one steady level, chosen for the device. When you let go it sharpens, and it waits while you scroll. The rule is in `src/js/pace.js`.
 - The big letters are drawings with known sizes, so nothing jumps.
 - Adding to the bag is one request. Shopify's answer already contains the new bag.
 - There is no jQuery, no app script and no framework.
@@ -139,6 +140,7 @@ Every app you install in Shopify can add its own script. If the shop gets slow o
 
 - any page scrolls sideways on a small phone, has tiny text, or has a button too small to tap
 - a link goes nowhere, or a script breaks
+- the 3D shoe would move unevenly
 - choosing a size, adding to the bag, changing the quantity or checking out stops working
 - the bag total is wrong
 - the size finder adds the wrong size
@@ -165,7 +167,7 @@ People start with [CONTRIBUTING.md](CONTRIBUTING.md). It includes how to change 
 
 - The theme passes Shopify's checker and every page has been tried with a copy of the shop's data, but it still has to be tried inside a real Shopify shop.
 - The 3D shoe is made from one side photo. Turn it all the way round and you see the same side mirrored.
-- The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. They are not photographs. The Altitudes were made from one side view, so check the laces, tongue and toe against a real pair before you sell from them.
+- The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. They are not photographs. The Altitudes were made from one side view, so check the laces, tongue, toe, heel and lining against a real pair before you sell from them.
 - Speed on real phones hasn't been measured. The numbers above come from a test browser.
 - Search and filters only work in Shopify, not in the preview.
 - The theme has no customer account pages. Shopify's newer accounts live on Shopify's own pages, so it doesn't need them. A shop still on the old accounts would have to switch.

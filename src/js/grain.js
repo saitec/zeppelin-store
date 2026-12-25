@@ -27,16 +27,18 @@ function blast(size) {
   return relief(size, h, 2.4);
 }
 // Uneven pebbles: leather.
-function pebble(size, cells = 34) {
+async function pebble(size, pause, cells = 34) {
   const r = rng(5), h = new Float32Array(size * size), step = size / cells, pts = Array.from({ length: cells * cells }, () => [r(), r(), r()]);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  for (let y = 0; y < size; y++) { if (y % 64 === 63) await pause(); for (let x = 0; x < size; x++) {
     const gx = Math.floor(x / step), gy = Math.floor(y / step); let a = 9, b = 9, tone = 0;
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const p = pts[((gy + j + cells) % cells) * cells + ((gx + i + cells) % cells)], d = Math.hypot(gx + i + p[0] - x / step, gy + j + p[1] - y / step); if (d < a) { b = a; a = d; tone = p[2]; } else if (d < b) b = d; }
     h[y * size + x] = smooth(0.02, 0.42, b - a) * (0.75 + 0.25 * tone) - 0.18 * a * a;
-  }
+  } }
   return relief(size, h, 3.2);
 }
-let B, P; const blastTex = () => (B ||= blast(512)), pebbleTex = () => (P ||= pebble(512));
+let B, P; const blastTex = () => (B ||= blast(512)), pebbleTex = () => P;
+// Made before the first material asks for them.
+let making; export async function warmGrain(leather, pause) { blastTex(); if (leather) { await pause(); P = await (making ||= pebble(512, pause)); } }
 
 const PARS = `
 uniform mat3 normalMatrix; uniform sampler2D kitBlast, kitSkin; uniform vec3 kitPage; uniform float kitSole;

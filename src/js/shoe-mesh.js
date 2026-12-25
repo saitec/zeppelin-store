@@ -16,7 +16,7 @@ const footprint = (u) => {
   return w * end(u, 0.1) * end(1 - u, 0.17) * L;
 };
 
-export function buildGeometry(img) {
+export async function buildGeometry(img, pause) {
   const W = 2000, H = 960, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d', { willReadFrequently: true });
@@ -30,6 +30,7 @@ export function buildGeometry(img) {
   // Where the heel or toe curves in, the skin uses the nearest solid pixel in that row.
   const rowL = new Int16Array(H).fill(-1), rowR = new Int16Array(H);
   for (let j = 0; j < H; j++) for (let i = x0; i <= x1; i++) if (a[(j * W + i) * 4 + 3] > 200) { if (rowL[j] < 0) rowL[j] = i; rowR[j] = i; }
+  await pause();
   // Pull the outline a few pixels inside the photo, then smooth it. The mesh itself
   // is the shoe's edge, so it stays crisp at any angle.
   const pass = (arr, R, f) => { const o = arr.slice(); for (let i = x0; i <= x1; i++) o[i] = f(arr.subarray(Math.max(x0, i - R), Math.min(x1, i + R) + 1)); return o; };
@@ -42,7 +43,7 @@ export function buildGeometry(img) {
   let base = 0; for (let i = x0; i <= x1; i++) base = Math.max(base, bot[i]);
   const pos = [], uv = [], idx = [], soleH = SOLE;
   for (const side of [1, -1]) {
-    const off = pos.length / 3;
+    await pause(); const off = pos.length / 3;
     for (let i = 0; i <= NX; i++) {
       // More columns at the heel and toe, where the shape turns fastest.
       const v = i / NX, u = v * 0.35 + (0.5 - 0.5 * Math.cos(Math.PI * v)) * 0.65, px = x0 + (x1 - x0) * u;
@@ -69,8 +70,20 @@ export function buildGeometry(img) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx); g.computeVertexNormals();
+  await pause(); g.setIndex(idx); g.computeVertexNormals(); g.userData = { NX, NY };
   return g;
+}
+
+// The same shoe with about a twentieth of the triangles, seen only by the two lamps. It
+// borrows the full shoe's points and skips most of them.
+export function caster(full) {
+  const { NX, NY } = full.userData, idx = [], X = 4, Y = 5, off = (NX + 1) * (NY + 1);
+  for (const s of [0, off]) for (let i = 0; i < NX; i += X) for (let j = 0; j < NY; j += Y) {
+    const p = s + i * (NY + 1) + j, q = p + X * (NY + 1); idx.push(p, q, p + Y, q, q + Y, p + Y);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', full.attributes.position); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
+  m.castShadow = true; return m;
 }
 
 // Spread the photo's edge colours outwards, so no dark fringe shows at the outline.
@@ -82,13 +95,13 @@ export function skin(img) {
 
 // Panels have thickness. The two suedes are told apart by colour, and the height drops into
 // a groove wherever one meets the other, so every panel gets a rounded edge.
-function panels(img) {
+async function panels(img, pause) {
   const c = document.createElement('canvas'); c.width = 1000; c.height = 480; const x = c.getContext('2d', { willReadFrequently: true }), n = 480000;
   x.filter = 'blur(2px)'; x.drawImage(img, 0, 0, 1000, 480); const id = x.getImageData(0, 0, 1000, 480), d = id.data, own = d.slice();
   const suede = (i) => { const hi = Math.max(d[i], d[i + 1], d[i + 2]); return d[i + 3] > 240 && (hi - Math.min(d[i], d[i + 1], d[i + 2])) / (hi || 1) > 0.3; };
   let A = [255, 200, 90], B = [20, 10, 5];
   for (let k = 0; k < 6; k++) { const s = [0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < n * 4; i += 44) if (suede(i)) { const o = near(d, i, A, B) ? 0 : 4; s[o] += d[i]; s[o + 1] += d[i + 1]; s[o + 2] += d[i + 2]; s[o + 3]++; } A = [0, 1, 2].map((q) => s[q] / (s[3] || 1)); B = [4, 5, 6].map((q) => s[q] / (s[7] || 1)); }
-  for (let i = 0; i < n * 4; i += 4) { const v = near(own, i, A, B) ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  await pause(); for (let i = 0; i < n * 4; i += 4) { const v = near(own, i, A, B) ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
   x.filter = 'none'; x.putImageData(id, 0, 0); x.filter = 'blur(5px)'; x.drawImage(c, 0, 0); const e = x.getImageData(0, 0, 1000, 480).data, out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = Math.min(1, Math.abs(e[i * 4] / 127.5 - 1) * 1.15) * 30 - 24;
   return out;
@@ -96,13 +109,13 @@ function panels(img) {
 const near = (d, i, A, B) => (d[i] - A[0]) ** 2 + (d[i + 1] - A[1]) ** 2 + (d[i + 2] - A[2]) ** 2 < (d[i] - B[0]) ** 2 + (d[i + 1] - B[1]) ** 2 + (d[i + 2] - B[2]) ** 2;
 
 // Local contrast only, so stitches and nap catch the light but colour blocks don't.
-export function reliefTexture(img, leather) {
+export async function reliefTexture(img, leather, pause) {
   const c = document.createElement('canvas'); c.width = 1000; c.height = 480;
   const x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(img, 0, 0, 1000, 480); const a = x.getImageData(0, 0, 1000, 480);
   x.clearRect(0, 0, 1000, 480); x.filter = 'blur(5px)'; x.drawImage(img, 0, 0, 1000, 480); x.filter = 'none';
   const b = x.getImageData(0, 0, 1000, 480).data, d = a.data;
-  const puff = leather ? null : panels(img);
+  await pause(); const puff = leather ? null : await panels(img, pause); await pause();
   for (let i = 0; i < d.length; i += 4) {
     const v = d[i + 3] < 200 || b[i + 3] < 240 ? 128 : 128 + ((d[i] + d[i + 1] + d[i + 2]) - (b[i] + b[i + 1] + b[i + 2])) / 3 + (puff ? puff[i / 4] : 0);
     d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
@@ -116,10 +129,11 @@ export function reliefTexture(img, leather) {
 // the surface, coloured from the photo underneath. They skip the sole, laces and stitching.
 // Each is thinner than a pixel, so it is drawn a pixel wide and dropped at random; averaged
 // over the samples that comes out as the right softness.
-export function buildNap(geo, canvas, count = 46000) {
+export async function buildNap(geo, canvas, pause, count = 46000) {
   const px = canvas.getContext('2d').getImageData(0, 0, 2000, 960).data, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
   const pos = [], nor = [], col = [], tip = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), c = new THREE.Color();
   for (let tries = 0; tries < count * 3 && tip.length < count * 2; tries++) {
+    if (tries % 12000 === 11999) await pause();
     const f = ((Math.random() * I.count) / 3 | 0) * 3, ids = [I.getX(f), I.getX(f + 1), I.getX(f + 2)];
     let a = Math.random(), b = Math.random(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
     ids.forEach((k, j) => v[j].fromBufferAttribute(P, k));
@@ -136,12 +150,12 @@ export function buildNap(geo, canvas, count = 46000) {
   const g = new THREE.BufferGeometry(), at = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s));
   at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('tip', tip, 1);
   const m = new THREE.ShaderMaterial({
-    uniforms: { keyDir: { value: new THREE.Vector3(0, 1, 0) }, keyL: { value: new THREE.Color() }, up: { value: new THREE.Color() }, dn: { value: new THREE.Color() }, seed: { value: 0 } },
+    uniforms: { keyDir: { value: new THREE.Vector3(0, 1, 0) }, keyL: { value: new THREE.Color() }, up: { value: new THREE.Color() }, dn: { value: new THREE.Color() }, seed: { value: 0 }, fine: { value: 1 } },
     vertexShader: `attribute vec3 color; attribute float tip; uniform vec3 keyDir, keyL, up, dn; varying vec3 c; varying float a;
       void main(){ vec3 n = normalize(mat3(modelMatrix) * normal); float k = clamp((dot(n, keyDir) + .25) / 1.25, 0., 1.);
         c = pow(color, vec3(1.12)) * (keyL * k + mix(dn, up, n.y * .5 + .5) * .75) * (.85 + .2 * tip); a = mix(.5, .06, tip); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform float seed; varying vec3 c; varying float a;
-      void main(){ if (fract(sin(dot(gl_FragCoord.xy + seed * 7.13, vec2(12.9898, 78.233))) * 43758.5453) > a) discard; gl_FragColor = vec4(c, 1.); }`,
+    fragmentShader: `uniform float seed, fine; varying vec3 c; varying float a;
+      void main(){ if (fract(sin(dot(gl_FragCoord.xy + seed * 7.13, vec2(12.9898, 78.233))) * 43758.5453) > a * fine) discard; gl_FragColor = vec4(c, 1.); }`,
   });
   return new THREE.LineSegments(g, m);
 }

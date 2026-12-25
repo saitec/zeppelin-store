@@ -1,14 +1,17 @@
 // The products the preview shows: a copy of the live shop's public feed (shop/products.json),
 // plus the two Altitudes, which are not in the shop yet.
 // The studio photos in shop/photos, in the order the product page shows them.
-export const PHOTOS = { 'altitude-mustard': ['side', 'angle', 'pair', 'close'], 'altitude-forest': ['side', 'angle', 'pair', 'close'], voyager: ['side', 'pair', 'top', 'heel', 'close'] };
-const VIEW = { side: 'from the side', angle: 'from the front corner', pair: 'as a pair', top: 'from above', heel: 'from behind', close: 'up close' };
+export const PHOTOS = (() => {
+  const altitude = ['side', 'angle', 'suede', 'toe', 'heel', 'close', 'pair', 'worn'];
+  return { 'altitude-mustard': altitude, 'altitude-forest': altitude, voyager: ['side', 'pair', 'leather', 'toe', 'lining', 'laces', 'top', 'heel', 'close'] };
+})();
+const VIEW = { side: 'from the side', angle: 'from the front corner', pair: 'as a pair', top: 'from above', heel: 'from behind', close: 'up close', suede: 'the suede up close', leather: 'the leather up close', toe: 'the toe from above', lining: 'the tan lining', laces: 'the laces up close', worn: 'worn' };
 export function makeStore(feed, base = '') {
   const photos = (shoe, title, id) => PHOTOS[shoe].map((v, n) => ({ id: id + n, media_type: 'image', src: `${base}/photos/${shoe}-${v}-1800.webp`, sizes: [600, 1100, 1800], width: 1800, height: 2250, aspect_ratio: 0.8, alt: `${title}, ${VIEW[v]}` }));
   const clean = (h) => h.replaceAll('https://thezeppelin.in/products/', `${base}/products/`);
   const live = feed.products.map((p) => {
     const media = p.images.map((i) => ({ id: i.id, media_type: 'image', src: i.src.split('?')[0].replace(/^https:\/\/cdn\.shopify\.com\/s\/files\/[\d/]+\/files\//, 'https://thezeppelin.in/cdn/shop/files/'), width: i.width, height: i.height, aspect_ratio: i.width / i.height, alt: p.title }));
-    if (p.handle === 'voyager') media.splice(0, 5, ...photos('voyager', p.title, 970)); // the five studio views, then the two worn ones
+    if (p.handle === 'voyager') media.splice(0, 5, ...photos('voyager', p.title, 970)); // the studio views, then the two worn ones
     const variants = p.variants.map((v) => { const f = p.images.find((i) => i.variant_ids?.includes(v.id)); return { id: v.id, title: v.title, options: [v.option1, v.option2, v.option3].filter(Boolean), available: v.available, price: Math.round(v.price * 100), compare_at_price: v.compare_at_price ? Math.round(v.compare_at_price * 100) : null, featured_media: f ? { id: f.id } : null }; });
     return product({ id: p.id, handle: p.handle, title: p.title, description: clean(p.body_html), tags: p.tags, options: p.options.map((o) => o.name), options_with_values: p.options, variants, media });
   });

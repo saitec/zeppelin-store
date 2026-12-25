@@ -30,6 +30,8 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 
 - A product with the tag `reserve`, a price of 0, or no product at all shows the reserve form in place of buying
 - The photo and the 3D shoe must sit in the same place. If you move one in CSS, move the other
+- `pace.js` decides how much the 3D shoe draws while it moves, and `npm run check` tests it on six made-up devices. Never raise the work until frames drop: that is the stutter
+- Heavy work in `viewer.js` stops for `pause()` between steps. Keep each step under about 50 ms
 - The renderer averages many frames. `viewer.live` is set only after a few are drawn
 - Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
 - Shopify escapes values passed to `t` unless the key ends in `_html`
