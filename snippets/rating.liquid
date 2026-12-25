@@ -1,0 +1,11 @@
+{%- comment -%}
+  Stars, average and number of reviews. The figures come from the reviews app through Shopify's
+  standard review metafields. No reviews, no stars. Accepts: product, link (optional)
+{%- endcomment -%}
+{%- liquid
+  assign r = product.metafields.reviews.rating.value
+  assign n = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+-%}
+{%- if n > 0 -%}
+<span class="rating"><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: r }}" style="--r:{{ r }}"></span> <b aria-hidden="true">{{ r }}</b> {% if link %}<a href="{{ link }}">{{ 'rating.count' | t: count: n }}</a>{% else %}<span>{{ 'rating.count' | t: count: n }}</span>{% endif %}</span>
+{%- endif -%}

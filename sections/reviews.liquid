@@ -1,0 +1,27 @@
+{%- comment -%} The total comes from the reviews app. The quotes are chosen by hand: copy them from real reviews, word for word. {%- endcomment -%}
+{%- liquid
+  assign p = section.settings.product
+  assign r = p.metafields.reviews.rating.value
+  assign n = p.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign all = section.settings.all_url | default: p.url
+-%}
+{%- if section.blocks.size > 0 -%}
+<section class="reviews" id="reviews">
+  <div class="score">
+    <h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
+    {%- if n > 0 -%}
+    <p class="score-n" data-reveal>{%- assign big = r | append: '' -%}{% render 'lettering', text: big %}<span><span class="stars" aria-hidden="true" style="--r:{{ r }}"></span>{{ 'rating.from' | t: count: n }}</span></p>
+    {%- endif -%}
+    {%- if settings.pairs_sold != blank -%}<p>{{ 'rating.sold' | t: count: settings.pairs_sold }}</p>{%- endif -%}
+    {%- if all != blank and n > 0 -%}<a href="{{ all }}">{{ 'rating.all' | t: count: n }}</a>{%- endif -%}
+  </div>
+  <div class="quotes" tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}">
+    {%- for block in section.blocks -%}
+    <figure {{ block.shopify_attributes }}><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: block.settings.stars }}" style="--r:{{ block.settings.stars }}"></span><blockquote>{{ block.settings.text }}</blockquote><figcaption>{{ block.settings.name }}</figcaption></figure>
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{"name":"Reviews","settings":[{"type":"text","id":"heading","label":"Heading","default":"What Voyager buyers say"},{"type":"product","id":"product","label":"Take the rating from","info":"Your reviews app fills this in through Shopify’s review metafields."},{"type":"url","id":"all_url","label":"Link to every review","info":"Leave empty to link to the product."}],"blocks":[{"type":"review","name":"Review","settings":[{"type":"textarea","id":"text","label":"What they wrote","info":"Real reviews only, in the buyer’s own words."},{"type":"text","id":"name","label":"Name"},{"type":"range","id":"stars","label":"Stars","min":1,"max":5,"step":1,"default":5}]}],"presets":[{"name":"Reviews","blocks":[{"type":"review"}]}],"limit":1}
+{% endschema %}

@@ -51,7 +51,14 @@
         {%- if slot > 0 -%}<h1 {{ block.shopify_attributes }}><span class="sr">{{ product.title }}</span><span aria-hidden="true">{% render 'lettering', text: settings[kn] %}</span></h1><p class="colour">{{ settings[kc] }}</p><p>{{ settings[kb] }}</p>
         {%- else -%}<h1 class="long" {{ block.shopify_attributes }}>{{ product.title }}</h1>{%- endif -%}
       {%- when 'price' -%}
-        <p class="price" data-price {{ block.shopify_attributes }}>{%- if chosen and reserve == false -%}{% if chosen.compare_at_price > chosen.price %}<s>{{ chosen.compare_at_price | money_without_trailing_zeros }}</s> {% endif %}{{ chosen.price | money_without_trailing_zeros }}{%- else -%}{% render 'shoe-price', product: product %}{%- endif -%}</p>
+        <p class="price" data-price {{ block.shopify_attributes }}>{%- if chosen and reserve == false -%}{% if chosen.compare_at_price > chosen.price %}<s>{{ chosen.compare_at_price | money_without_trailing_zeros }}</s> {% endif %}{{ chosen.price | money_without_trailing_zeros }}{%- else -%}{% render 'shoe-price', product: product %}{%- endif -%}</p>{%- unless reserve -%}<p class="note">{{ 'product.tax' | t }}</p>{%- endunless -%}
+      {%- when 'rating' -%}{% render 'rating', product: product, link: '#reviews' %}{%- if settings.pairs_sold != blank -%}<p class="tip">{{ 'rating.sold' | t: count: settings.pairs_sold }}</p>{%- endif -%}
+      {%- when 'promises' -%}
+        {%- assign lines = block.settings.lines -%}{%- if reserve -%}{%- assign lines = block.settings.reserve_lines -%}{%- endif -%}
+        {%- assign lines = lines | newline_to_br | strip_newlines | split: '<br />' -%}
+        <ul class="ticks" {{ block.shopify_attributes }}>{%- for line in lines -%}<li>{{ line }}</li>{%- endfor -%}</ul>
+      {%- when 'quote' -%}
+        <figure class="said" {{ block.shopify_attributes }}><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: 5 }}" style="--r:5"></span><blockquote>{{ block.settings.text }}</blockquote><figcaption>{{ block.settings.name }}</figcaption></figure>
       {%- when 'variant_picker' -%}
         {%- unless product.has_only_default_variant or reserve -%}
         <div class="options" {{ block.shopify_attributes }}>
@@ -98,9 +105,12 @@
     {%- for media in product.media -%}{%- if media.media_type == 'image' -%}<div class="shot">{{ media | image_url: width: 1800 | image_tag: widths: '360, 600, 800, 1100, 1400, 1800', sizes: '(max-width: 820px) 88vw, 32vw', loading: 'lazy' }}</div>{%- endif -%}{%- endfor -%}
   </section>
   {%- endif -%}
+  <div class="stick" data-stick hidden><p><b>{% if slot > 0 %}{{ settings[kn] | capitalize }}{% else %}{{ product.title }}{% endif %}</b>{% render 'shoe-price', product: product %}</p>
+    {%- if reserve -%}<button type="button" class="btn" data-reserve="{{ label | escape }}">{{ 'shoe.reserve' | t }}</button>
+    {%- else -%}<button type="button" class="btn" data-stick-buy>{{ 'product.pick' | t }}</button>{%- endif -%}</div>
   <script type="application/json" data-variants>[{%- for v in product.variants -%}{%- assign was = '' -%}{%- if v.compare_at_price > v.price -%}{%- assign was = v.compare_at_price | money_without_trailing_zeros -%}{%- endif -%}{"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available }},"price":{{ v.price | money_without_trailing_zeros | json }},"was":{{ was | json }},"media":{{ v.featured_media.id | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
 </article>
 {%- unless reserve -%}<script type="application/ld+json">{{ product | structured_data }}</script>{%- endunless -%}
 {% schema %}
-{"name":"Product","blocks":[{"type":"@app"},{"type":"title","name":"Name","limit":1},{"type":"price","name":"Price","limit":1},{"type":"variant_picker","name":"Sizes and options","limit":1},{"type":"buy_buttons","name":"Buy button","limit":1,"settings":[{"type":"checkbox","id":"show_quantity","label":"Show quantity","default":false},{"type":"checkbox","id":"show_dynamic_checkout","label":"Show express checkout buttons","default":false,"info":"Adds Shopify’s own script to the page, which makes it a little slower."}]},{"type":"text","name":"Text","settings":[{"type":"richtext","id":"text","label":"Text"}]},{"type":"description","name":"Description","limit":1}],"enabled_on":{"templates":["product"]}}
+{"name":"Product","blocks":[{"type":"@app"},{"type":"title","name":"Name","limit":1},{"type":"price","name":"Price","limit":1},{"type":"variant_picker","name":"Sizes and options","limit":1},{"type":"buy_buttons","name":"Buy button","limit":1,"settings":[{"type":"checkbox","id":"show_quantity","label":"Show quantity","default":false},{"type":"checkbox","id":"show_dynamic_checkout","label":"Show express checkout buttons","default":false,"info":"Adds Shopify’s own script to the page, which makes it a little slower."}]},{"type":"rating","name":"Stars","limit":1},{"type":"promises","name":"Promises","limit":1,"settings":[{"type":"textarea","id":"lines","label":"On sale","info":"One per line."},{"type":"textarea","id":"reserve_lines","label":"Not on sale yet","info":"One per line."}]},{"type":"quote","name":"Five-star review","settings":[{"type":"textarea","id":"text","label":"What they wrote","info":"A real review of this product, in the buyer’s own words."},{"type":"text","id":"name","label":"Name"}]},{"type":"text","name":"Text","settings":[{"type":"richtext","id":"text","label":"Text"}]},{"type":"description","name":"Description","limit":1}],"enabled_on":{"templates":["product"]}}
 {% endschema %}

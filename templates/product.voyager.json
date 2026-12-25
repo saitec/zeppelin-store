@@ -8,33 +8,45 @@
           "settings": {}
         },
         "b2": {
-          "type": "price",
+          "type": "rating",
           "settings": {}
         },
         "b3": {
-          "type": "variant_picker",
+          "type": "price",
           "settings": {}
         },
         "b4": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Men’s sizing: go one down from your usual. <a href=\"/#fit\">Find your size</a></p>"
-          }
+          "type": "variant_picker",
+          "settings": {}
         },
         "b5": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Runs roomy: go one size down. <a href=\"/#fit\">Find your size</a></p>"
+          }
+        },
+        "b6": {
           "type": "buy_buttons",
           "settings": {
             "show_quantity": false,
             "show_dynamic_checkout": false
           }
         },
-        "b6": {
-          "type": "text",
+        "b7": {
+          "type": "promises",
           "settings": {
-            "text": "<p>Free prepaid delivery in 8 to 12 days. 7-day returns, collected from your door.</p>"
+            "lines": "Most orders arrive within 7 days\nFree delivery when you prepay\n7-day returns, collected from your door\nUPI, card or cash on delivery",
+            "reserve_lines": "We write to you before it goes on sale\n7-day returns, collected from your door"
           }
         },
-        "b7": {
+        "b8": {
+          "type": "quote",
+          "settings": {
+            "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
+            "name": "Kayzad"
+          }
+        },
+        "b9": {
           "type": "description",
           "settings": {}
         }
@@ -46,43 +58,45 @@
         "b4",
         "b5",
         "b6",
-        "b7"
+        "b7",
+        "b8",
+        "b9"
       ],
       "settings": {}
     },
-    "story3": {
+    "story1": {
       "type": "craft-story",
       "blocks": {
         "b1": {
           "type": "beat",
           "settings": {
             "builtin": "pieces-voyager",
-            "line": "Here it is as a child.",
-            "aside": "<p>Full-grain leather from the Netherlands, lying around, with no plans.</p>"
+            "line": "Cut from full-grain leather",
+            "aside": "<p>The hides come from the Netherlands. Full grain keeps the top layer whole, so it softens to the way you walk.</p>"
           }
         },
         "b2": {
           "type": "beat",
           "settings": {
             "builtin": "stitches",
-            "line": "Then it met a needle.",
-            "aside": "<p>In India, by hand. Two rows of stitches, because one looked lonely.</p>"
+            "line": "Stitched by hand",
+            "aside": "<p>Every pair is cut, stitched and finished in India, by people who have made fine shoes for decades.</p>"
           }
         },
         "b3": {
           "type": "beat",
           "settings": {
             "builtin": "lining",
-            "line": "It grew up soft inside.",
-            "aside": "<p>The lining is leather too. Nobody will see it. Your foot will know.</p>"
+            "line": "Leather inside, too",
+            "aside": "<p>Soft Indian leather, a padded collar and a cushioned footbed, for long days on your feet.</p>"
           }
         },
         "b4": {
           "type": "beat",
           "settings": {
             "builtin": "shoe",
-            "line": "Now it’s a shoe.",
-            "aside": "<p>White, quiet, with its name on the heel. It would like to go for a walk.</p>"
+            "line": "One pair, all week",
+            "aside": "<p>Café run, board meeting, dinner. Plain enough for all of it, with a rubber sole made for Indian roads.</p>"
           }
         }
       },
@@ -93,8 +107,117 @@
         "b4"
       ],
       "settings": {
-        "shoe": "3",
-        "heading": "It used to be flat."
+        "shoe": "1",
+        "heading": "How a Voyager is made"
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "blocks": {
+        "b1": {
+          "type": "review",
+          "settings": {
+            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "name": "Jith V",
+            "stars": 5
+          }
+        },
+        "b2": {
+          "type": "review",
+          "settings": {
+            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat.",
+            "name": "Omkar Pawar",
+            "stars": 5
+          }
+        },
+        "b3": {
+          "type": "review",
+          "settings": {
+            "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
+            "name": "Kayzad",
+            "stars": 5
+          }
+        },
+        "b4": {
+          "type": "review",
+          "settings": {
+            "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
+            "name": "Karan",
+            "stars": 5
+          }
+        },
+        "b5": {
+          "type": "review",
+          "settings": {
+            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are.",
+            "name": "Sumukhsharma",
+            "stars": 5
+          }
+        },
+        "b6": {
+          "type": "review",
+          "settings": {
+            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort.",
+            "name": "Ruban M",
+            "stars": 5
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ],
+      "settings": {
+        "heading": "What Voyager buyers say",
+        "product": "voyager",
+        "all_url": "https://thezeppelin.in/products/voyager"
+      }
+    },
+    "layers": {
+      "type": "layers",
+      "blocks": {
+        "b1": {
+          "type": "layer",
+          "settings": {
+            "material": "Full-grain leather",
+            "origin": "The upper. From the Netherlands."
+          }
+        },
+        "b2": {
+          "type": "layer",
+          "settings": {
+            "material": "Soft leather",
+            "origin": "The lining. From India."
+          }
+        },
+        "b3": {
+          "type": "layer",
+          "settings": {
+            "material": "Custom EVA",
+            "origin": "The footbed. Cushioned, with some bounce."
+          }
+        },
+        "b4": {
+          "type": "layer",
+          "settings": {
+            "material": "Natural rubber",
+            "origin": "The sole. Herringbone tread, for grip on Indian roads."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "heading": "What’s in a Voyager",
+        "text": "<p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top grade. Every pair meets EU import standards for safe materials.</p>"
       }
     },
     "more": {
@@ -109,32 +232,40 @@
         "b1": {
           "type": "item",
           "settings": {
-            "question": "Delivery",
-            "answer": "<p>Free on every prepaid order. 8 to 12 days, anywhere in India. We don’t ship abroad yet.</p>",
+            "question": "How long does delivery take?",
+            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free when you prepay. We ship within India only.</p>",
             "open": true
           }
         },
         "b2": {
           "type": "item",
           "settings": {
-            "question": "Returns",
-            "answer": "<p>You have 7 days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p>",
+            "question": "Which size should I order?",
+            "answer": "<p>The men’s Voyager runs roomy, so go one size down. Usually a UK 8? Order a UK 7. The women’s Voyager fits true to size.</p>",
             "open": false
           }
         },
         "b3": {
           "type": "item",
           "settings": {
-            "question": "Cleaning white leather",
-            "answer": "<p>Brush off dry dirt. Clean with a little Zeppelin Clean in water. Let the pair dry in the air, away from direct sun. The cleaning kit has 100 ml of cleaner, a wooden brush and a microfibre cloth.</p>",
+            "question": "Can I return them?",
+            "answer": "<p>Yes, within 7 days of delivery. Keep them unworn, with the seal intact and everything in the box. Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. Our courier collects from your door, and refunds take 2 to 3 working days.</p>",
             "open": false
           }
         },
         "b4": {
           "type": "item",
           "settings": {
-            "question": "When the Altitude arrives",
-            "answer": "<p>The Altitude isn’t on sale yet. Choose your colour and size and reserve a pair. You pay nothing now.</p>",
+            "question": "How can I pay?",
+            "answer": "<p>UPI, card or cash on delivery.</p>",
+            "open": false
+          }
+        },
+        "b5": {
+          "type": "item",
+          "settings": {
+            "question": "How do I keep white leather white?",
+            "answer": "<p>Brush off dry dirt, scrub with a little cleaner in water, wipe and let them dry away from direct sun. Our <a href=\"/products/zeppelin-clean-sneaker-cleaning-kit\">cleaning kit</a> has the cleaner, the brush and the cloth.</p>",
             "open": false
           }
         }
@@ -143,7 +274,8 @@
         "b1",
         "b2",
         "b3",
-        "b4"
+        "b4",
+        "b5"
       ],
       "settings": {
         "heading": "Before you buy"
@@ -152,7 +284,9 @@
   },
   "order": [
     "main",
-    "story3",
+    "story1",
+    "reviews",
+    "layers",
     "more",
     "help"
   ]

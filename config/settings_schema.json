@@ -52,12 +52,12 @@
             "label": "None"
           },
           {
-            "value": "altitude-mustard",
-            "label": "Altitude, Mustard + Rust"
+            "value": "altitude",
+            "label": "Altitude"
           },
           {
-            "value": "altitude-forest",
-            "label": "Altitude, Forest Green + Olive"
+            "value": "sage",
+            "label": "Sage"
           },
           {
             "value": "voyager",
@@ -140,12 +140,12 @@
             "label": "None"
           },
           {
-            "value": "altitude-mustard",
-            "label": "Altitude, Mustard + Rust"
+            "value": "altitude",
+            "label": "Altitude"
           },
           {
-            "value": "altitude-forest",
-            "label": "Altitude, Forest Green + Olive"
+            "value": "sage",
+            "label": "Sage"
           },
           {
             "value": "voyager",
@@ -228,12 +228,12 @@
             "label": "None"
           },
           {
-            "value": "altitude-mustard",
-            "label": "Altitude, Mustard + Rust"
+            "value": "altitude",
+            "label": "Altitude"
           },
           {
-            "value": "altitude-forest",
-            "label": "Altitude, Forest Green + Olive"
+            "value": "sage",
+            "label": "Sage"
           },
           {
             "value": "voyager",
@@ -316,12 +316,12 @@
             "label": "None"
           },
           {
-            "value": "altitude-mustard",
-            "label": "Altitude, Mustard + Rust"
+            "value": "altitude",
+            "label": "Altitude"
           },
           {
-            "value": "altitude-forest",
-            "label": "Altitude, Forest Green + Olive"
+            "value": "sage",
+            "label": "Sage"
           },
           {
             "value": "voyager",
@@ -385,6 +385,17 @@
         "label": "Show shoes in 3D",
         "default": true,
         "info": "Loads after the page is ready. Buyers on data saver, or without 3D support, see the photo."
+      }
+    ]
+  },
+  {
+    "name": "Proof",
+    "settings": [
+      {
+        "type": "text",
+        "id": "pairs_sold",
+        "label": "Pairs sold",
+        "info": "Your real number, such as 1,200. Shows beside the star rating. Leave it empty and nothing shows. Stars and review counts come from your reviews app."
       }
     ]
   },

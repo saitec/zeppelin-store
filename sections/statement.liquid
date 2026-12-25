@@ -1,8 +1,12 @@
 <section class="say">
-  <h2 class="big" data-reveal>{%- assign lines = section.settings.heading | newline_to_br | strip_newlines | split: '<br />' -%}{%- for l in lines -%}{%- assign line = l | strip -%}{% render 'lettering', text: line %}{%- unless forloop.last -%}<br>{%- endunless -%}{%- endfor -%}</h2>
-  <svg class="stitch" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true" data-reveal><mask id="sew-{{ section.id }}"><path class="sew" pathLength="1" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></mask><path mask="url(#sew-{{ section.id }})" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></svg>
-  <div class="say-text">{{ section.settings.text }}</div>
+  <div class="say-pic" data-reveal>
+    {%- assign sizes = '(max-width: 820px) 100vw, 50vw' -%}
+    {%- if section.settings.image != blank -%}{{ section.settings.image | image_url: width: 1400 | image_tag: widths: '500, 700, 1050, 1400', sizes: sizes, loading: 'lazy' }}
+    {%- elsif section.settings.builtin != blank -%}{%- assign f = 'craft-' | append: section.settings.builtin -%}{%- assign s = f | append: '-700.webp' -%}{%- assign m = f | append: '-1400.webp' -%}
+    <img src="{{ s | asset_url }}" srcset="{{ s | asset_url }} 700w, {{ m | asset_url }} 1400w" sizes="{{ sizes }}" width="1400" height="1120" alt="{{ section.settings.alt | escape }}" loading="lazy" decoding="async">{%- endif -%}
+  </div>
+  <div class="say-text"><h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>{{ section.settings.text }}</div>
 </section>
 {% schema %}
-{"name":"Big statement","settings":[{"type":"textarea","id":"heading","label":"Heading","default":"Rooted in India."},{"type":"richtext","id":"text","label":"Text"}],"presets":[{"name":"Big statement"}]}
+{"name":"Our story","settings":[{"type":"text","id":"heading","label":"Heading","default":"Made at home. Worn by the world."},{"type":"richtext","id":"text","label":"Text"},{"type":"image_picker","id":"image","label":"Picture","info":"5 by 4 looks best."},{"type":"text","id":"builtin","label":"Built-in picture","info":"Used when no picture is chosen."},{"type":"text","id":"alt","label":"What the built-in picture shows"}],"presets":[{"name":"Our story"}]}
 {% endschema %}

@@ -5,7 +5,9 @@
     "bar": {
       "type": "announcement",
       "settings": {
-        "text": "Free prepaid delivery across India. 7-day returns, collected from your door."
+        "text": "Free prepaid delivery and 7-day returns, across India",
+        "offer": "10% off your pair with <strong>NEWYEAR10</strong>, till 7 January",
+        "offer_ends": "2027-01-07"
       }
     },
     "header": {
