@@ -35,7 +35,7 @@ The first time, the check may ask for a browser: `npx playwright install chromiu
 
 **Make the preview match the shop.** Run the `curl` line at the end of the README, then commit `shop/products.json`.
 
-**Change a shoe picture.** Replace the file in `src/cutouts/` and make the four smaller sizes in `theme/assets/` again (240, 700, 1400 and 2000 pixels wide). Or upload it in theme settings, where Shopify makes the sizes.
+**Change a shoe picture.** Replace the file in `src/cutouts/` and make the sizes in `theme/assets/` again (240, 700, 1050, 1400 and 2000 pixels wide). Or upload it in theme settings, where Shopify makes the sizes.
 
 ## Reviewing
 

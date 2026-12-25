@@ -123,7 +123,7 @@ Find the commit on GitHub, press **Revert**, and merge. The old version is back 
 
 ## Why it's fast
 
-- The home page needs about 170 KB on a phone before anything else happens, and only about 4 KB of that is script.
+- The home page needs about 155 KB on a sharp phone screen before anything else happens, and only about 4 KB of that is script.
 - Shopify sends the finished page: words, prices, sizes and the shoe photo are there before any script runs.
 - The 3D arrives after the page is ready and takes over from the photo in the same spot. On data saver, or without 3D support, it is never downloaded.
 - The big letters are drawings with known sizes, so nothing jumps.

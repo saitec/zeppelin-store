@@ -41,13 +41,15 @@ for (const path of PAGES) job(path, async () => {
 });
 
 job('speed', async () => {
-  const p = await open('/', { viewport: { width: 390, height: 844 } }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
+  const p = await open('/', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
   const early = await p.evaluate(() => performance.timing.loadEventEnd - performance.timing.navigationStart);
-  const ours = (s) => s.filter(([u]) => !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
+  // Pictures further down load when the browser likes, so only what the first view needs is counted.
+  const later = await p.evaluate(() => { const now = new Set([...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.currentSrc)); return [...document.images].filter((i) => i.loading === 'lazy' && !now.has(i.currentSrc)).map((i) => i.currentSrc); });
+  const ours = (s) => s.filter(([u]) => !later.includes(u) && !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
   await p.waitForSelector('.viewer.live', { timeout: 40000 }); const cls = await p.evaluate(() => window.__cls), lcp = await p.evaluate(() => window.__lcp);
   const first = ours(p.sent), js = sum(first.filter(([, , t]) => t === 'script')), all = sum(first);
   notes.push(`home page on a phone: ${all.toFixed(0)} KB before the 3D, ${js.toFixed(1)} KB of it script; loaded in ${early} ms here; layout shift ${cls.toFixed(3)}; largest item ${lcp[1] || lcp[2]}`);
-  want(all < 260, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 260 KB limit`);
+  want(all < 190, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 190 KB limit`);
   want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
   want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
   want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`); await done(p);

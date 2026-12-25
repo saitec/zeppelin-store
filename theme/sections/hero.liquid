@@ -11,7 +11,7 @@
   <div class="hero-foot">
     <div class="pick" role="group" aria-label="{{ 'shoe.choose_shoe' | t }}">
     {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}{%- assign kc = k | append: 'colour' -%}
-      {%- if settings[kn] != blank -%}<button type="button" data-pick="{{ i }}" data-shoe="{% render 'shoe-data', i: i %}" aria-pressed="{% if i == first %}true{% else %}false{% endif %}" aria-label="{{ settings[kn] | capitalize | escape }}, {{ settings[kc] | escape }}">{% render 'shoe-image', i: i, sizes: '100px', alt: '', eager: true %}</button>{%- endif -%}
+      {%- if settings[kn] != blank -%}<button type="button" data-pick="{{ i }}" data-shoe="{% render 'shoe-data', i: i %}" aria-pressed="{% if i == first %}true{% else %}false{% endif %}" aria-label="{{ settings[kn] | capitalize | escape }}, {{ settings[kc] | escape }}">{% render 'shoe-image', i: i, sizes: '80px', alt: '', eager: true %}</button>{%- endif -%}
     {%- endfor -%}</div>
     {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}{%- assign kc = k | append: 'colour' -%}{%- assign kb = k | append: 'blurb' -%}{%- assign kp = k | append: 'product' -%}
       {%- if settings[kn] != blank -%}{%- assign p = settings[kp] -%}{%- assign label = settings[kn] | capitalize | append: ', ' | append: settings[kc] -%}

@@ -14,9 +14,9 @@
   endif
 -%}
 {%- if img != blank -%}
-  {{ img | image_url: width: 2000 | image_tag: widths: '240, 480, 700, 1000, 1400, 2000', sizes: sizes, class: class, alt: alt, loading: loading, fetchpriority: priority }}
+  {{ img | image_url: width: 2000 | image_tag: widths: '240, 480, 700, 1050, 1400, 2000', sizes: sizes, class: class, alt: alt, loading: loading, fetchpriority: priority }}
 {%- elsif file != 'none' and file != blank -%}
   {%- assign f = 'shoe-' | append: file | append: '-' -%}
-  {%- assign a = f | append: '240.webp' -%}{%- assign b = f | append: '700.webp' -%}{%- assign c = f | append: '1400.webp' -%}{%- assign d = f | append: '2000.webp' -%}
-  <img src="{{ b | asset_url }}" srcset="{{ a | asset_url }} 240w, {{ b | asset_url }} 700w, {{ c | asset_url }} 1400w, {{ d | asset_url }} 2000w" sizes="{{ sizes }}" class="{{ class }}" alt="{{ alt | escape }}" width="2000" height="960" loading="{{ loading }}" fetchpriority="{{ priority }}" decoding="async">
+  {%- assign a = f | append: '240.webp' -%}{%- assign b = f | append: '700.webp' -%}{%- assign m = f | append: '1050.webp' -%}{%- assign c = f | append: '1400.webp' -%}{%- assign d = f | append: '2000.webp' -%}
+  <img src="{{ b | asset_url }}" srcset="{{ a | asset_url }} 240w, {{ b | asset_url }} 700w, {{ m | asset_url }} 1050w, {{ c | asset_url }} 1400w, {{ d | asset_url }} 2000w" sizes="{{ sizes }}" class="{{ class }}" alt="{{ alt | escape }}" width="2000" height="960" loading="{{ loading }}" fetchpriority="{{ priority }}" decoding="async">
 {%- endif -%}
