@@ -11,9 +11,11 @@ const browser = await chromium.launch({ ...(existsSync('/opt/pw-browsers/chromiu
 const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 // Shop photos live on thezeppelin.in, so they are swapped for a dot: the check should not depend on another site.
-async function open(path, opts = {}, init) {
+// Pass still: true when the job is not about 3D. Several 3D shoes at once starve a slow machine.
+async function open(path, { still, ...opts } = {}, init) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...opts }), p = await c.newPage(); p.sent = []; p.problems = [];
   await c.route((u) => u.origin !== new URL(url).origin, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ contentType: 'image/png', body: DOT }) : r.abort()));
+  if (still) await p.route('**/viewer.js', (r) => r.abort());
   p.on('pageerror', (e) => p.problems.push(e.message));
   p.on('response', (r) => { if (r.status() >= 400 && !(path === '/nope/' && r.url().endsWith('/nope/'))) p.problems.push(`${r.status()} for ${r.url()}`); r.request().sizes().then((s) => p.sent.push([r.url(), s.responseBodySize, r.request().resourceType()])).catch(() => {}); });
   if (init) await p.addInitScript(init);
@@ -93,7 +95,7 @@ job('no script', async () => {
   const p = await open('/products/voyager/', { javaScriptEnabled: false }); want(await p.isVisible('noscript select, form select[name=id]') && await p.isVisible('.stage .flat'), 'without script you can still choose and buy', 'without script there is no way to choose a size'); await done(p);
 });
 for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude-mustard-rust', '.pdp [data-reserve]'], ['altitude-forest-olive', '.pdp [data-reserve]']]) job(`${shoe} photos`, async () => {
-  const p = await open(`/products/${shoe}/`), all = await p.$$('.shot img[src*="/photos/"]');
+  const p = await open(`/products/${shoe}/`, { still: true }), all = await p.$$('.shot img[src*="/photos/"]');
   for (const i of all) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); }
   await p.locator('.shot').nth(2).evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
   const seen = await p.locator(button).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; });
