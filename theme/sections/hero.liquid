@@ -15,7 +15,7 @@
     {%- endfor -%}</div>
     {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}{%- assign kc = k | append: 'colour' -%}{%- assign kb = k | append: 'blurb' -%}{%- assign kp = k | append: 'product' -%}
       {%- if settings[kn] != blank -%}{%- assign p = settings[kp] -%}{%- assign label = settings[kn] | capitalize | append: ', ' | append: settings[kc] -%}
-      <div class="hero-buy" data-for="{{ i }}"{% unless i == first %} hidden{% endunless %}><p><b>{{ settings[kc] }}</b>{{ settings[kb] }}</p>
+      <div class="hero-buy" data-for="{{ i }}"{% unless i == first %} hidden{% endunless %}><p>{% render 'rating', product: p, link: '#reviews' %}<b>{{ settings[kc] }}</b>{{ settings[kb] }}</p>
         {%- if p == blank -%}<button type="button" class="btn" data-reserve="{{ label | escape }}">{{ 'shoe.reserve' | t }}</button>
         {%- elsif p.price == 0 or p.tags contains 'reserve' -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.reserve' | t }}</a>
         {%- else -%}{%- assign cost = p.price | money_without_trailing_zeros -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.choose_size' | t: price: cost }}</a>{%- endif -%}

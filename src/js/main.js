@@ -17,25 +17,6 @@ function hero(root) {
   });
 }
 
-function closer(root) {
-  const box = root.querySelector('.macro'), all = (s) => [...root.querySelectorAll(s)];
-  const look = () => {
-    const b = root.querySelector('[data-detail][aria-pressed="true"]'); if (!b) return;
-    const [x, y, z] = b.dataset.detail.split(',').map(Number), W = box.clientWidth, H = box.clientHeight;
-    box.querySelectorAll('img').forEach((img) => {
-      const iw = img.offsetWidth, ih = iw * 0.48; if (!iw) return;
-      const s = Math.max(z, H / ih), left = Math.min(0, Math.max(W - iw * s, W / 2 - x * iw * s));
-      img.style.transform = `translate(${left}px,${H / 2 - y * ih * s}px) scale(${s})`;
-    });
-  };
-  new ResizeObserver(look).observe(box);
-  root.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.detail) { press(all('[data-detail]'), b); look(); }
-    if (b.dataset.macro) { press(all('[data-macro]'), b); root.dataset.tone = b.dataset.macro; }
-  });
-}
-
 function sizeFinder(root) {
   const q = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)], stock = JSON.parse(q('[data-fit-variants]').textContent);
   let women = false, was = null;
@@ -60,6 +41,9 @@ function sizeFinder(root) {
 function product(root) {
   // A buying column taller than the screen scrolls to its end before it stops.
   const col = root.querySelector('.buy'); if (col) new ResizeObserver(() => col.style.setProperty('--fit', `${innerHeight - col.offsetHeight}px`)).observe(col);
+  // On a phone, a small bar takes over once the real button has scrolled away.
+  const stick = root.querySelector('[data-stick]'), real = root.querySelector('.buy-buttons .btn'), bar = root.querySelector('[data-stick-buy]');
+  if (stick && real) new IntersectionObserver(([e]) => { stick.hidden = e.isIntersecting; }, { rootMargin: '0px 0px 99999px 0px' }).observe(real);
   const form = root.querySelector('form[data-buy]'), id = form?.querySelector('[name=id]'), btn = form?.querySelector('[data-submit]'); if (!btn) return;
   const variants = JSON.parse(root.querySelector('[data-variants]').textContent), picks = [...form.querySelectorAll('[data-option]')], groups = new Set(picks.map((p) => p.dataset.option)).size;
   const update = (first) => {
@@ -69,6 +53,7 @@ function product(root) {
     const full = want.filter(Boolean).length === groups, v = groups ? full && variants.find((x) => x.options.every((o, i) => o === want[i])) : variants[0];
     const t = btn.dataset;
     btn.textContent = !full && groups ? t.pickText : !v ? t.noneText : v.available ? t.addText : t.outText;
+    if (bar) { bar.textContent = btn.textContent; bar.disabled = !!(full && !v?.available); }
     btn.disabled = !!(full && !v?.available); id.disabled = !v; id.value = v?.id || '';
     if (v && !first) {
       const price = root.querySelector('[data-price]'); if (price) { price.textContent = v.price; if (v.was) { const s = document.createElement('s'); s.textContent = v.was; price.prepend(s, ' '); } }
@@ -79,6 +64,7 @@ function product(root) {
     if (pic && !first && pic !== pic.parentNode.firstElementChild) { pic.parentNode.prepend(pic); }
   };
   update(true);
+  bar?.addEventListener('click', () => { if (form.checkValidity()) form.requestSubmit(btn); else root.querySelector('.options').scrollIntoView({ block: 'center' }); });
   form.addEventListener('change', (e) => { if (e.target.matches('[data-option]')) { update(); hop(); } });
   form.addEventListener('submit', (e) => {
     e.preventDefault(); if (id.disabled) return;
@@ -89,12 +75,15 @@ function product(root) {
 }
 
 function start(root) {
-  once(root, '[data-stage]', mountStage); once(root, '[data-hero]', hero); once(root, '[data-closer]', closer);
+  once(root, '[data-stage]', mountStage); once(root, '[data-hero]', hero);
   once(root, '[data-fit-finder]', sizeFinder); once(root, '[data-product]', product);
   once(root, 'form[data-auto]', (f) => f.addEventListener('change', () => f.requestSubmit()));
   reveal(root);
 }
 start(document);
+// Pages can be kept for a while, so an offer that has ended is taken down here too. Days end in India.
+const offer = document.querySelector('[data-offer-ends]');
+if (offer && Date.now() > Date.parse(`${offer.dataset.offerEnds}T23:59:59+05:30`)) { offer.hidden = true; if (offer.nextElementSibling?.matches('.bar')) offer.nextElementSibling.hidden = false; }
 
 document.addEventListener('click', (e) => {
   const t = e.target;
@@ -113,4 +102,3 @@ if (document.querySelector('#reserve [data-posted]')) document.getElementById('r
 document.addEventListener('shopify:section:load', (e) => { start(e.target); if (e.target.querySelector('.bag-in')) openBag(); });
 document.addEventListener('shopify:section:select', (e) => { if (e.target.closest('#bag')) openBag(); });
 document.addEventListener('shopify:section:deselect', (e) => { if (e.target.closest('#bag')) document.getElementById('bag').close(); });
-document.addEventListener('shopify:block:select', (e) => { if (e.target.matches('[data-detail]')) e.target.click(); });

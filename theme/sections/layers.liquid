@@ -1,10 +1,10 @@
 <section class="layers">
   <h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
-  <dl data-reveal>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.part }}</dt><dd>{% render 'lettering', text: block.settings.material %}</dd><dd class="from">{{ block.settings.origin }}</dd></div>{%- endfor -%}</dl>
+  <dl data-reveal>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{% render 'lettering', text: block.settings.material %}</dt><dd>{{ block.settings.origin }}</dd></div>{%- endfor -%}</dl>
   <div class="layers-foot"><div>{{ section.settings.text }}</div>
   {%- assign p = section.settings.product -%}
   {%- if p != blank -%}{%- assign cost = p.price | money_without_trailing_zeros -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.choose_size' | t: price: cost }}</a>{%- endif -%}</div>
 </section>
 {% schema %}
-{"name":"Materials","settings":[{"type":"text","id":"heading","label":"Heading","default":"What’s in a Voyager"},{"type":"richtext","id":"text","label":"Text"},{"type":"product","id":"product","label":"Product to link to"}],"blocks":[{"type":"layer","name":"Part","settings":[{"type":"text","id":"part","label":"Part"},{"type":"text","id":"material","label":"Material"},{"type":"text","id":"origin","label":"Where it’s from"}]}],"presets":[{"name":"Materials","blocks":[{"type":"layer"}]}]}
+{"name":"Materials","settings":[{"type":"text","id":"heading","label":"Heading","default":"What’s in a Voyager"},{"type":"richtext","id":"text","label":"Text"},{"type":"product","id":"product","label":"Product to link to"}],"blocks":[{"type":"layer","name":"Part","settings":[{"type":"text","id":"material","label":"Material"},{"type":"text","id":"origin","label":"What it’s for, and where it’s from"}]}],"presets":[{"name":"Materials","blocks":[{"type":"layer"}]}]}
 {% endschema %}

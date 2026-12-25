@@ -8,12 +8,12 @@ const start = (gl) => chromium.launch({ ...(existsSync('/opt/pw-browsers/chromiu
 const plain = await start(false), gl = await start(true);
 const to = (sel) => async (p) => { await p.locator(sel).first().evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 60)); }, click = (...s) => async (p) => { for (const x of s) { await p.click(x); await p.waitForTimeout(700); } };
 const SHOTS = [
-  ['home', '/'], ['home-forest-dusk', '/', click('[data-pick="2"]', '[data-light=Dusk]')], ['home-voyager', '/', click('[data-pick="3"]')], ['home-night', '/', click('[data-pick="2"]', '[data-light=Night]')],
-  ['statement', '/', to('.say')], ['shoes', '/', to('.tiles')], ['close-up', '/', async (p) => { await p.click('[data-detail]:nth-child(3)'); await to('.closer')(p); }], ['materials', '/', to('.layers')], ['size', '/', to('.fit')], ['questions', '/', to('.help')],
-  ['voyager', '/products/voyager/', click('label:has([value="UK 8"])')], ['voyager-photos', '/products/voyager/', to('.shots')], ['altitude', '/products/altitude-forest-olive/'], ['mustard-photos', '/products/altitude-mustard-rust/', to('.shots')], ['mustard-story', '/products/altitude-mustard-rust/', to('.story')], ['voyager-story', '/products/voyager/', to('.story')], ['forest-done', '/products/altitude-forest-olive/', to('.beat:last-child')], ['women', '/products/voyager-women/'], ['care-kit', '/products/zeppelin-clean-sneaker-cleaning-kit/'],
+  ['home', '/'], ['home-altitude', '/', click('[data-pick="2"]')], ['home-sage', '/', click('[data-pick="3"]')], ['home-night', '/', click('[data-pick="3"]', '[data-light=Night]')],
+  ['shoes', '/', to('.promises')], ['reviews', '/', to('.reviews')], ['story', '/', to('.say')], ['materials', '/', to('.layers')], ['size', '/', to('.fit')], ['questions', '/', to('.help')],
+  ['voyager', '/products/voyager/', click('label:has([value="UK 8"])')], ['voyager-photos', '/products/voyager/', to('.shots')], ['voyager-story', '/products/voyager/', to('.story')], ['altitude', '/products/altitude/'], ['altitude-photos', '/products/altitude/', to('.shots')], ['altitude-story', '/products/altitude/', to('.story')], ['sage', '/products/sage/'], ['sage-story', '/products/sage/', to('.beat:nth-of-type(3)')], ['women', '/products/voyager-women/'], ['care-kit', '/products/zeppelin-clean-sneaker-cleaning-kit/'],
   ['bag', '/products/voyager/', click('label:has([value="UK 8"])', '[data-submit]')], ['reserve', '/', async (p) => { await to('.tiles')(p); await p.click('.tile [data-reserve][data-size="9"]'); }], ['products', '/collections/all/'], ['search', '/search/'], ['not-found', '/nope/'],
 ];
-const IN3D = /^(home|voyager$|altitude)/;
+const IN3D = /^(home|voyager$|altitude$|sage$)/;
 async function shot(n, path, act, d, o) {
   const live = IN3D.test(n), c = await (live ? gl : plain).newContext({ ...o, deviceScaleFactor: d === 'phone' ? 2 : 1, reducedMotion: 'reduce' }), p = await c.newPage();
   if (!live) await p.route('**/viewer.js', (r) => r.abort());

@@ -9,11 +9,11 @@ import opentype from 'opentype.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const LINES = [
-  'ZEPPELIN ALTITUDE VOYAGER WOMEN KIT CLEAN', 'Zeppelin Altitude Voyager (Women)',
-  'Rooted in India. Designed for the world.', 'Look closer at the Altitude', 'What’s in a Voyager', 'Find your Voyager size', 'Before you buy',
+  'ZEPPELIN ALTITUDE SAGE VOYAGER WOMEN KIT CLEAN', 'Zeppelin Altitude Sage Voyager (Women)',
+  'Made at home. Worn by the world.', 'What Voyager buyers say', '5.0 4.9 4.8 4.7 4.6 4.5 4.4 4.3 4.2 4.1 4.0', 'What’s in a Voyager', 'Find your Voyager size', 'Before you buy',
   'Full-grain leather', 'Soft leather', 'Custom EVA', 'Natural rubber',
   'Your bag', 'Reserve your pair', 'All shoes', 'Shoes', 'Products', 'More from Zeppelin', 'Clean Sneaker Cleaning Kit',
-  'A love story, in suede.', 'Mustard met Rust.', 'A needle introduced them.', 'They moved in together.', 'They go out a lot.', 'Two greens walk into a shoe.', 'Forest and Olive.', 'So we drew a line.', 'Tan stayed out of it.', 'Now they share a shoe.', 'It used to be flat.', 'Here it is as a child.', 'Then it met a needle.', 'It grew up soft inside.', 'Now it’s a shoe.',
+  'How a Voyager is made', 'Cut from full-grain leather', 'Stitched by hand', 'Leather inside, too', 'One pair, all week', 'Mustard, rust and one line of thread', 'Cut in curves', 'Edged in pale thread', 'Set on gum', 'Be first in it', 'Two greens and one line of thread', 'Forest and olive', 'Stamped with the Z',
   'Search', 'Page not found', 'Nothing here', 'News', 'Contact us', 'About us', 'Our story', 'Opening soon', 'Gift card',
   'Shipping policy', 'Refund policy', 'Privacy policy', 'Terms of service', 'Men Women Sneakers Collections',
 ];

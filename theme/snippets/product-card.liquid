@@ -17,5 +17,6 @@
     </div>
     <h3>{{ product.title }}</h3>
   </a>
+  {% render 'rating', product: product %}
   <p>{% if product.available or product.tags contains 'reserve' %}{% render 'shoe-price', product: product %}{% else %}{{ 'shoe.sold_out' | t }}{% endif %}</p>
 </article>

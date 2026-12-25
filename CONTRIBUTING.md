@@ -29,7 +29,11 @@ The first time, the check may ask for a browser: `npx playwright install chromiu
 
 ## Common jobs
 
-**Add a section to a page.** Make `theme/sections/my-section.liquid` with a `{% schema %}` at the bottom, and add it to a template in `theme/templates/`. Copy `statement.liquid`; it's the simplest.
+**Add a section to a page.** Make `theme/sections/my-section.liquid` with a `{% schema %}` at the bottom, and add it to a template in `theme/templates/`. Copy `promises.liquid`; it's the simplest.
+
+**Add a review.** In `theme/templates/index.json`, copy a block in the `reviews` section and paste the buyer's words exactly. Never write one yourself. Do the same in `product.json` and `product.voyager.json`.
+
+**Run an offer.** In `theme/sections/header-group.json`, set `offer` and `offer_ends`. It takes itself down after that day.
 
 **Add a button label.** Put the words in `theme/locales/en.default.json`, then use `{{ 'group.name' | t }}`.
 
@@ -37,7 +41,7 @@ The first time, the check may ask for a browser: `npx playwright install chromiu
 
 **Change a shoe picture.** Replace the file in `src/cutouts/` and make the sizes in `theme/assets/` again (240, 700, 1050, 1400 and 2000 pixels wide). Or upload it in theme settings, where Shopify makes the sizes.
 
-**Change the story of how a shoe is made.** In Shopify, open the product page in the theme editor and click **How it's made**. Each block is one line, one picture and a sentence or two. In the code it's in `theme/templates/product.json` (both Altitudes) and `product.voyager.json`, with the pictures in `theme/assets/craft-*` (700 and 1400 wide, 5:4). Keep one idea per block. Only say what's true about the shoe, and leave out anything you'd have to look up. A new headline word needs `npm run lettering`.
+**Change the story of how a shoe is made.** In Shopify, open the product page in the theme editor and click **How it's made**. Each block is one line, one picture and a sentence or two. In the code it's in `theme/templates/product.json` (Altitude and Sage) and `product.voyager.json`, with the pictures in `theme/assets/craft-*` (700 and 1400 wide, 5:4). Keep one idea per block. Only say what's true about the shoe, and leave out anything you'd have to look up. A new headline word needs `npm run lettering`.
 
 **Change a product page photo.** In Shopify, add it to the product under **Media**. The page shows them in that order, two across. For the preview, replace the files in `shop/photos/` (600, 1100 and 1800 pixels wide, 4:5), and set the order in `tools/store.mjs`.
 

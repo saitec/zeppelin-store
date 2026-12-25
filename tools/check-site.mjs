@@ -6,7 +6,7 @@ import { serve } from './server.mjs';
 
 const { url, close } = await serve(), fails = [], notes = [];
 const fail = (m) => { fails.push(m); console.log('FAIL  ' + m); }, ok = (m) => console.log('ok    ' + m), want = (yes, good, bad) => (yes ? ok(good) : fail(bad));
-const PAGES = ['/', '/products/voyager/', '/products/voyager-women/', '/products/altitude-mustard-rust/', '/products/altitude-forest-olive/', '/products/zeppelin-clean-sneaker-cleaning-kit/', '/collections/all/', '/collections/', '/search/', '/cart/', '/pages/contact/', '/nope/'];
+const PAGES = ['/', '/products/voyager/', '/products/voyager-women/', '/products/altitude/', '/products/sage/', '/products/zeppelin-clean-sneaker-cleaning-kit/', '/collections/all/', '/collections/', '/search/', '/cart/', '/pages/contact/', '/nope/'];
 const browser = await chromium.launch({ ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -71,7 +71,7 @@ job('reserving', async () => {
 });
 job('switching shoes', async () => {
   const p = await open('/', { reducedMotion: 'no-preference' }); await p.click('[data-pick="3"]'); await p.waitForTimeout(300);
-  want(await p.evaluate(() => !document.querySelector('.word[data-for="3"]').hidden && getComputedStyle(document.documentElement).getPropertyValue('--field') === '#93bad6'), 'choosing the Voyager turns the page blue', 'the page did not follow the chosen shoe'); await done(p);
+  want(await p.evaluate(() => !document.querySelector('.word[data-for="3"]').hidden && getComputedStyle(document.documentElement).getPropertyValue('--field') === '#b3c290'), 'choosing the Sage turns the page green', 'the page did not follow the chosen shoe'); await done(p);
 });
 job('no 3D', async () => {
   const p = await open('/', {}, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.waitForTimeout(2500);
@@ -80,7 +80,7 @@ job('no 3D', async () => {
 job('no script', async () => {
   const p = await open('/products/voyager/', { javaScriptEnabled: false }); want(await p.isVisible('noscript select, form select[name=id]') && await p.isVisible('.stage .flat'), 'without script you can still choose and buy', 'without script there is no way to choose a size'); await done(p);
 });
-for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude-mustard-rust', '.pdp [data-reserve]'], ['altitude-forest-olive', '.pdp [data-reserve]']]) job(`${shoe} photos`, async () => {
+for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude', '.buy [data-reserve]'], ['sage', '.buy [data-reserve]']]) job(`${shoe} photos`, async () => {
   const p = await open(`/products/${shoe}/`, {}), all = await p.$$('.shot img[src*="/photos/"]');
   for (const i of all) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); }
   await p.locator('.shot').nth(2).evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
@@ -88,23 +88,47 @@ for (const [shoe, button] of [['voyager', '[data-submit]'], ['altitude-mustard-r
   want(all.length >= 4 && seen, `${shoe}: ${all.length} photos load, and the button stays beside them`, `${shoe}: ${all.length} photos, button ${seen ? 'in view' : 'out of view while looking at photos'}`); await done(p);
 });
 job('pictures', async () => {
-  const p = await open('/'); for (const i of await p.$$('.tile img, .macro .ma')) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); } ok('every shoe picture loads'); await done(p);
+  const p = await open('/'); for (const i of await p.$$('.tile img, .say-pic img')) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete && e.naturalWidth > 0, i, { timeout: 8000 }); } ok('every shoe picture loads'); await done(p);
 });
 
 job('stories', async () => {
-  for (const [shoe, beats] of [['altitude-mustard-rust', 4], ['altitude-forest-olive', 4], ['voyager', 4], ['voyager-women', 0]]) {
+  for (const [shoe, beats] of [['altitude', 4], ['sage', 4], ['voyager', 4], ['voyager-women', 0]]) {
     const p = await open(`/products/${shoe}/`), n = await p.locator('.beat').count(), pics = await p.$$('.beat img'); let broken = 0;
     for (const i of pics) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete, i, { timeout: 8000 }); if (!(await i.evaluate((e) => e.naturalWidth))) broken++; }
     want(n === beats && pics.length === beats && !broken, `${shoe}: ${beats ? `its story has all ${beats} pictures` : 'no story, as planned'}`, `${shoe}: the story shows ${n} parts and ${pics.length - broken} pictures, expected ${beats}`); await done(p);
   }
 });
 
+job('proof', async () => {
+  const real = JSON.parse(readFileSync('shop/reviews.json', 'utf8')).voyager, own = '.buy .rating, .hero-buy:not([hidden]) .rating';
+  for (const [path, stars] of [['/', 1], ['/products/voyager/', 1], ['/products/altitude/', 0], ['/products/sage/', 0], ['/products/voyager-women/', 0]]) {
+    const p = await open(path), n = await p.locator(own).count(), said = n ? await p.locator(own).first().textContent() : '';
+    want(n === stars && (!n || (said.includes(real.rating) && said.includes(`${real.count} reviews`))), `${path} ${stars ? 'shows the real rating' : 'claims no stars of its own'}`, `${path} shows "${said || 'no stars'}": only a shoe with reviews may show stars`);
+    if (path === '/') want(await p.locator('.quotes figure').count() >= 3 && !/pairs sold/.test(await p.textContent('main')), 'reviews are there, and no sales figure is made up', 'the reviews are missing, or a sales figure has no number behind it');
+    await done(p);
+  }
+});
+job('offer', async () => {
+  const at = (d) => `{ const D = Date; Date.now = () => D.parse('${d}'); }`;
+  for (const [d, on] of [['2027-01-07T12:00:00+05:30', true], ['2027-01-08T00:30:00+05:30', false]]) { const p = await open('/', {}, at(d)); if (!(await p.locator('[data-offer-ends]').count())) { ok('no offer is running'); await done(p); return; } want((await p.locator('[data-offer-ends]').isVisible()) === on && await p.locator('.bar:visible').count() === 1, on ? 'the offer shows on its last day' : 'the offer is gone the day after', 'the offer shows at the wrong time'); await done(p); }
+});
+job('buying bar', async () => {
+  const p = await open('/products/voyager/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), bar = p.locator('.stick'), was = await bar.isVisible();
+  await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const now = await bar.isVisible(); await p.locator('[data-stick-buy]').click(); await p.waitForTimeout(400);
+  const asked = await p.locator('.options').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) && !(await p.$eval('#bag', (d) => d.open));
+  await p.click('label:has([data-option][value="UK 8"])'); await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.locator('[data-stick-buy]').click(); await p.waitForSelector('#bag[open] li');
+  want(!was && now && asked, 'the buying bar follows you down a phone, asks for a size, then adds the pair', `the buying bar: hidden at first ${!was}, shown later ${now}, asks for a size ${asked}`); await done(p);
+});
+job('old addresses', async () => {
+  for (const [a, b] of [['altitude-mustard-rust', 'altitude'], ['altitude-forest-olive', 'sage']]) { const p = await open(`/products/${a}/`); await p.waitForURL(`**/products/${b}/`, { timeout: 5000 }); await done(p); } ok('the first addresses of the Altitude and Sage still work');
+});
+
 const speed = async () => {
   const p = await open('/', { live: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, () => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = [e.startTime, e.element?.className?.baseVal ?? e.element?.className, e.url]; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
   const early = await p.evaluate(() => performance.timing.loadEventEnd - performance.timing.navigationStart);
   // Pictures further down load when the browser likes, so only what the first view needs is counted.
-  const later = await p.evaluate(() => { const now = new Set([...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.currentSrc)); return [...document.images].filter((i) => i.loading === 'lazy' && !now.has(i.currentSrc)).map((i) => i.currentSrc); });
-  const ours = (s) => s.filter(([u]) => !later.includes(u) && !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
+  const seen = await p.evaluate(() => [...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.currentSrc));
+  const ours = (s) => s.filter(([u, , t]) => (t !== 'image' || seen.includes(u)) && !/demo\.js|viewer\.js|-2000\.webp/.test(u)), sum = (s) => s.reduce((n, [, b]) => n + b, 0) / 1024;
   await p.waitForSelector('.viewer.live', { timeout: 40000 }); const cls = await p.evaluate(() => window.__cls), lcp = await p.evaluate(() => window.__lcp);
   const first = ours(p.sent), js = sum(first.filter(([, , t]) => t === 'script')), all = sum(first);
   notes.push(`home page on a phone: ${all.toFixed(0)} KB before the 3D, ${js.toFixed(1)} KB of it script; loaded in ${early} ms here; layout shift ${cls.toFixed(3)}; largest item ${lcp[1] || lcp[2]}`);
@@ -115,7 +139,7 @@ const speed = async () => {
   want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`);
   // A shoe that isn't built yet shows as its photo, never as the shoe before it.
   await p.locator('[data-pick="3"]').evaluate((e) => e.click()); 
-  const right = await p.waitForFunction(() => { const v = document.querySelector('.viewer'); return v.dataset.shoe === '3' || (!v.classList.contains('live') && /voyager/.test(v.querySelector('.flat').currentSrc)); }, null, { timeout: 5000 }).then(() => true, () => false);
+  const right = await p.waitForFunction(() => { const v = document.querySelector('.viewer'); return v.dataset.shoe === '3' || (!v.classList.contains('live') && /sage/.test(v.querySelector('.flat').currentSrc)); }, null, { timeout: 5000 }).then(() => true, () => false);
   want(right, 'a new shoe shows its photo while its 3D is made', 'the page changed name but still shows the old shoe');
   await p.waitForSelector('.viewer.live', { timeout: 40000 });
   // A graphics card can give up at any moment: the photo returns, then the 3D has one more try.

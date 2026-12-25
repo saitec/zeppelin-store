@@ -3,9 +3,9 @@
 // Checking out goes to the real shop, with the real sizes filled in.
 import { createEngine } from './engine.mjs';
 import { makeStore } from './store.mjs';
-import { FILES, FEED, BASE, ASSETS } from 'virtual:theme';
+import { FILES, FEED, REVIEWS, BASE, ASSETS } from 'virtual:theme';
 
-const store = makeStore(FEED, BASE), engine = createEngine({ files: FILES, base: BASE, origin: location.origin, store, assets: ASSETS }), KEY = 'zeppelin-preview-bag';
+const store = makeStore(FEED, BASE, REVIEWS), engine = createEngine({ files: FILES, base: BASE, origin: location.origin, store, assets: ASSETS }), KEY = 'zeppelin-preview-bag';
 let lines = []; try { lines = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* a private window */ }
 const find = (id) => { for (const product of store.products) for (const variant of product.variants) if (variant.id === id) return { product, variant }; };
 lines = lines.filter((l) => find(l.id));

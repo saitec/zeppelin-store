@@ -4,21 +4,17 @@ Every picture is taken by `npm run shots` from the built site.
 
 ## Home
 
-The first thing you see. The shoe turns when you drag it.
+The Voyager first, because it’s on sale. Stars, price and one button. The shoe turns when you drag it.
 
 <img src="screens/home-laptop.jpg" width="72%" alt="Home, on a laptop"> <img src="screens/home-phone.jpg" width="24%" alt="Home, on a phone">
 
-## Forest Green + Olive at dusk
+## Altitude and Sage
 
 Choose a shoe and the whole page changes colour.
 
-<img src="screens/home-forest-dusk-laptop.jpg" width="72%" alt="Forest Green + Olive at dusk, on a laptop"> <img src="screens/home-forest-dusk-phone.jpg" width="24%" alt="Forest Green + Olive at dusk, on a phone">
+<img src="screens/home-altitude-laptop.jpg" width="72%" alt="Altitude, on a laptop"> <img src="screens/home-altitude-phone.jpg" width="24%" alt="Altitude, on a phone">
 
-## Voyager
-
-White leather, made from the shop’s own photo.
-
-<img src="screens/home-voyager-laptop.jpg" width="72%" alt="Voyager, on a laptop"> <img src="screens/home-voyager-phone.jpg" width="24%" alt="Voyager, on a phone">
+<img src="screens/home-sage-laptop.jpg" width="72%" alt="Sage, on a laptop"> <img src="screens/home-sage-phone.jpg" width="24%" alt="Sage, on a phone">
 
 ## Night
 
@@ -26,23 +22,23 @@ The last of the three lights.
 
 <img src="screens/home-night-laptop.jpg" width="72%" alt="Night, on a laptop"> <img src="screens/home-night-phone.jpg" width="24%" alt="Night, on a phone">
 
-## Rooted in India
+## Promises and shoes
 
-Who Zeppelin is, in two lines.
+What the shop promises, then a size in one tap.
 
-<img src="screens/statement-laptop.jpg" width="72%" alt="Rooted in India, on a laptop"> <img src="screens/statement-phone.jpg" width="24%" alt="Rooted in India, on a phone">
+<img src="screens/shoes-laptop.jpg" width="72%" alt="Promises and shoes, on a laptop"> <img src="screens/shoes-phone.jpg" width="24%" alt="Promises and shoes, on a phone">
 
-## The shoes
+## Reviews
 
-Tap a size to add it, or to reserve one.
+Real ones, from Voyager buyers.
 
-<img src="screens/shoes-laptop.jpg" width="72%" alt="The shoes, on a laptop"> <img src="screens/shoes-phone.jpg" width="24%" alt="The shoes, on a phone">
+<img src="screens/reviews-laptop.jpg" width="72%" alt="Reviews, on a laptop"> <img src="screens/reviews-phone.jpg" width="24%" alt="Reviews, on a phone">
 
-## Close-up
+## Our story
 
-Five details, looked at closely.
+Who makes them, and why.
 
-<img src="screens/close-up-laptop.jpg" width="72%" alt="Close-up, on a laptop"> <img src="screens/close-up-phone.jpg" width="24%" alt="Close-up, on a phone">
+<img src="screens/story-laptop.jpg" width="72%" alt="Our story, on a laptop"> <img src="screens/story-phone.jpg" width="24%" alt="Our story, on a phone">
 
 ## Materials
 
@@ -58,41 +54,37 @@ Slide to your usual size. It tells you what to order.
 
 ## Questions
 
-Delivery, returns and care.
+Delivery, returns, sizes and paying.
 
 <img src="screens/questions-laptop.jpg" width="72%" alt="Questions, on a laptop"> <img src="screens/questions-phone.jpg" width="24%" alt="Questions, on a phone">
 
-## A shoe’s own page
+## The Voyager’s page
 
 3D on one side, buying on the other.
 
-<img src="screens/voyager-laptop.jpg" width="72%" alt="A shoe’s own page, on a laptop"> <img src="screens/voyager-phone.jpg" width="24%" alt="A shoe’s own page, on a phone">
+<img src="screens/voyager-laptop.jpg" width="72%" alt="The Voyager’s page, on a laptop"> <img src="screens/voyager-phone.jpg" width="24%" alt="The Voyager’s page, on a phone">
 
-## Photos
+<img src="screens/voyager-photos-laptop.jpg" width="72%" alt="Voyager photos, on a laptop"> <img src="screens/voyager-photos-phone.jpg" width="24%" alt="Voyager photos, on a phone">
 
-Studio photos under the shoe. The buying column stays beside them.
+<img src="screens/voyager-story-laptop.jpg" width="72%" alt="How a Voyager is made, on a laptop"> <img src="screens/voyager-story-phone.jpg" width="24%" alt="How a Voyager is made, on a phone">
 
-<img src="screens/voyager-photos-laptop.jpg" width="72%" alt="Photos, on a laptop"> <img src="screens/voyager-photos-phone.jpg" width="24%" alt="Photos, on a phone">
-
-## Altitude
+## The Altitude’s page
 
 Not on sale yet, so it takes reservations.
 
-<img src="screens/altitude-laptop.jpg" width="72%" alt="Altitude, on a laptop"> <img src="screens/altitude-phone.jpg" width="24%" alt="Altitude, on a phone">
+<img src="screens/altitude-laptop.jpg" width="72%" alt="The Altitude’s page, on a laptop"> <img src="screens/altitude-phone.jpg" width="24%" alt="The Altitude’s page, on a phone">
 
-The mustard pair, further down its page.
+<img src="screens/altitude-photos-laptop.jpg" width="72%" alt="Altitude photos, on a laptop"> <img src="screens/altitude-photos-phone.jpg" width="24%" alt="Altitude photos, on a phone">
 
-<img src="screens/mustard-photos-laptop.jpg" width="72%" alt="Mustard photos, on a laptop"> <img src="screens/mustard-photos-phone.jpg" width="24%" alt="Mustard photos, on a phone">
+<img src="screens/altitude-story-laptop.jpg" width="72%" alt="The Altitude’s story, on a laptop"> <img src="screens/altitude-story-phone.jpg" width="24%" alt="The Altitude’s story, on a phone">
 
-## How it’s made
+## The Sage’s page
 
-Each shoe tells its own story, in four parts. Pictures on the left, words on the right.
+The same, in green.
 
-<img src="screens/mustard-story-laptop.jpg" width="72%" alt="The mustard story, on a laptop"> <img src="screens/mustard-story-phone.jpg" width="24%" alt="The mustard story, on a phone">
+<img src="screens/sage-laptop.jpg" width="72%" alt="The Sage’s page, on a laptop"> <img src="screens/sage-phone.jpg" width="24%" alt="The Sage’s page, on a phone">
 
-<img src="screens/voyager-story-laptop.jpg" width="72%" alt="The Voyager story, on a laptop"> <img src="screens/voyager-story-phone.jpg" width="24%" alt="The Voyager story, on a phone">
-
-<img src="screens/forest-done-laptop.jpg" width="72%" alt="The end of the forest story, on a laptop"> <img src="screens/forest-done-phone.jpg" width="24%" alt="The end of the forest story, on a phone">
+<img src="screens/sage-story-laptop.jpg" width="72%" alt="The Sage’s story, on a laptop"> <img src="screens/sage-story-phone.jpg" width="24%" alt="The Sage’s story, on a phone">
 
 ## Women’s Voyager
 

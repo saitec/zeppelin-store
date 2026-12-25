@@ -8,27 +8,32 @@
           "settings": {}
         },
         "b2": {
-          "type": "price",
+          "type": "rating",
           "settings": {}
         },
         "b3": {
-          "type": "variant_picker",
+          "type": "price",
           "settings": {}
         },
         "b4": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "b5": {
           "type": "buy_buttons",
           "settings": {
             "show_quantity": false,
             "show_dynamic_checkout": false
           }
         },
-        "b5": {
-          "type": "text",
+        "b6": {
+          "type": "promises",
           "settings": {
-            "text": "<p>Free prepaid delivery in 8 to 12 days. 7-day returns, collected from your door.</p>"
+            "lines": "Most orders arrive within 7 days\nFree delivery when you prepay\n7-day returns, collected from your door\nUPI, card or cash on delivery",
+            "reserve_lines": "We write to you before it goes on sale\n7-day returns, collected from your door"
           }
         },
-        "b6": {
+        "b7": {
           "type": "description",
           "settings": {}
         }
@@ -39,56 +44,10 @@
         "b3",
         "b4",
         "b5",
-        "b6"
+        "b6",
+        "b7"
       ],
       "settings": {}
-    },
-    "story1": {
-      "type": "craft-story",
-      "blocks": {
-        "b1": {
-          "type": "beat",
-          "settings": {
-            "builtin": "pieces-mustard",
-            "line": "Mustard met Rust.",
-            "aside": "<p>Both suede. Both cut in curves, so neither one fitted in right away.</p>"
-          }
-        },
-        "b2": {
-          "type": "beat",
-          "settings": {
-            "builtin": "needle-mustard",
-            "line": "A needle introduced them.",
-            "aside": "<p>Pale thread, all along the edge. You can see every stitch, so every stitch behaved.</p>"
-          }
-        },
-        "b3": {
-          "type": "beat",
-          "settings": {
-            "builtin": "sole-mustard",
-            "line": "They moved in together.",
-            "aside": "<p>On the ground floor there’s a gum sole, about the colour of chai.</p>"
-          }
-        },
-        "b4": {
-          "type": "beat",
-          "settings": {
-            "builtin": "shoe",
-            "line": "They go out a lot.",
-            "aside": "<p>Usually as a pair.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "b1",
-        "b2",
-        "b3",
-        "b4"
-      ],
-      "settings": {
-        "shoe": "1",
-        "heading": "A love story, in suede."
-      }
     },
     "story2": {
       "type": "craft-story",
@@ -96,33 +55,33 @@
         "b1": {
           "type": "beat",
           "settings": {
-            "builtin": "pieces-forest",
-            "line": "Forest and Olive.",
-            "aside": "<p>Both suede, both green, and both quite sure they were the green one.</p>"
+            "builtin": "pieces-altitude",
+            "line": "Cut in curves",
+            "aside": "<p>Two suedes, in panels that lock together from heel to toe.</p>"
           }
         },
         "b2": {
           "type": "beat",
           "settings": {
-            "builtin": "needle-forest",
-            "line": "So we drew a line.",
-            "aside": "<p>In pale thread, along every edge. Forest on one side, Olive on the other.</p>"
+            "builtin": "needle-altitude",
+            "line": "Edged in pale thread",
+            "aside": "<p>The stitching follows every panel, so you can read the pattern from across a street.</p>"
           }
         },
         "b3": {
           "type": "beat",
           "settings": {
-            "builtin": "tag-forest",
-            "line": "Tan stayed out of it.",
-            "aside": "<p>It’s the leather tag on the tongue. It has our Z, and no opinion.</p>"
+            "builtin": "sole-altitude",
+            "line": "Set on gum",
+            "aside": "<p>A gum sole, ribbed along the edge.</p>"
           }
         },
         "b4": {
           "type": "beat",
           "settings": {
             "builtin": "shoe",
-            "line": "Now they share a shoe.",
-            "aside": "<p>Two shoes, in fact. They still argue about who’s greener.</p>"
+            "line": "Be first in it",
+            "aside": "<p>It isn’t on sale yet. Reserve your size for free and we’ll write to you before it is.</p>"
           }
         }
       },
@@ -134,7 +93,120 @@
       ],
       "settings": {
         "shoe": "2",
-        "heading": "Two greens walk into a shoe."
+        "heading": "Mustard, rust and one line of thread"
+      }
+    },
+    "story3": {
+      "type": "craft-story",
+      "blocks": {
+        "b1": {
+          "type": "beat",
+          "settings": {
+            "builtin": "pieces-sage",
+            "line": "Forest and olive",
+            "aside": "<p>Two suedes, in panels that lock together from heel to toe.</p>"
+          }
+        },
+        "b2": {
+          "type": "beat",
+          "settings": {
+            "builtin": "needle-sage",
+            "line": "Edged in pale thread",
+            "aside": "<p>The stitching follows every panel and keeps the two greens apart.</p>"
+          }
+        },
+        "b3": {
+          "type": "beat",
+          "settings": {
+            "builtin": "tag-sage",
+            "line": "Stamped with the Z",
+            "aside": "<p>Pressed into a tan leather tag on the tongue.</p>"
+          }
+        },
+        "b4": {
+          "type": "beat",
+          "settings": {
+            "builtin": "shoe",
+            "line": "Be first in it",
+            "aside": "<p>It isn’t on sale yet. Reserve your size for free and we’ll write to you before it is.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "shoe": "3",
+        "heading": "Two greens and one line of thread"
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "blocks": {
+        "b1": {
+          "type": "review",
+          "settings": {
+            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "name": "Jith V",
+            "stars": 5
+          }
+        },
+        "b2": {
+          "type": "review",
+          "settings": {
+            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat.",
+            "name": "Omkar Pawar",
+            "stars": 5
+          }
+        },
+        "b3": {
+          "type": "review",
+          "settings": {
+            "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
+            "name": "Kayzad",
+            "stars": 5
+          }
+        },
+        "b4": {
+          "type": "review",
+          "settings": {
+            "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
+            "name": "Karan",
+            "stars": 5
+          }
+        },
+        "b5": {
+          "type": "review",
+          "settings": {
+            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are.",
+            "name": "Sumukhsharma",
+            "stars": 5
+          }
+        },
+        "b6": {
+          "type": "review",
+          "settings": {
+            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort.",
+            "name": "Ruban M",
+            "stars": 5
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ],
+      "settings": {
+        "heading": "What Voyager buyers say",
+        "product": "voyager",
+        "all_url": "https://thezeppelin.in/products/voyager"
       }
     },
     "more": {
@@ -149,32 +221,40 @@
         "b1": {
           "type": "item",
           "settings": {
-            "question": "Delivery",
-            "answer": "<p>Free on every prepaid order. 8 to 12 days, anywhere in India. We don’t ship abroad yet.</p>",
+            "question": "When can I buy the Altitude and the Sage?",
+            "answer": "<p>They aren’t on sale yet. Reserve your size for free and we’ll write to you before they go on sale.</p>",
             "open": true
           }
         },
         "b2": {
           "type": "item",
           "settings": {
-            "question": "Returns",
-            "answer": "<p>You have 7 days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p>",
+            "question": "How long does delivery take?",
+            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free when you prepay. We ship within India only.</p>",
             "open": false
           }
         },
         "b3": {
           "type": "item",
           "settings": {
-            "question": "Cleaning white leather",
-            "answer": "<p>Brush off dry dirt. Clean with a little Zeppelin Clean in water. Let the pair dry in the air, away from direct sun. The cleaning kit has 100 ml of cleaner, a wooden brush and a microfibre cloth.</p>",
+            "question": "Can I return them?",
+            "answer": "<p>Yes, within 7 days of delivery. Keep them unworn, with the seal intact and everything in the box. Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. Our courier collects from your door, and refunds take 2 to 3 working days.</p>",
             "open": false
           }
         },
         "b4": {
           "type": "item",
           "settings": {
-            "question": "When the Altitude arrives",
-            "answer": "<p>The Altitude isn’t on sale yet. Choose your colour and size and reserve a pair. You pay nothing now.</p>",
+            "question": "Which size should I order?",
+            "answer": "<p>The men’s Voyager runs roomy, so go one size down. Usually a UK 8? Order a UK 7. The women’s Voyager fits true to size.</p>",
+            "open": false
+          }
+        },
+        "b5": {
+          "type": "item",
+          "settings": {
+            "question": "How can I pay?",
+            "answer": "<p>UPI, card or cash on delivery.</p>",
             "open": false
           }
         }
@@ -183,7 +263,8 @@
         "b1",
         "b2",
         "b3",
-        "b4"
+        "b4",
+        "b5"
       ],
       "settings": {
         "heading": "Before you buy"
@@ -192,8 +273,9 @@
   },
   "order": [
     "main",
-    "story1",
     "story2",
+    "story3",
+    "reviews",
     "more",
     "help"
   ]

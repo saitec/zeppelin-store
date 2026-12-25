@@ -1,4 +1,16 @@
-{%- if section.settings.text != blank -%}<p class="bar">{{ section.settings.text }}</p>{%- endif -%}
+{%- liquid
+  assign s = section.settings
+  assign on = false
+  if s.offer != blank and s.offer_ends != blank
+    assign now = 'now' | date: '%Y%m%d' | plus: 0
+    assign end = s.offer_ends | date: '%Y%m%d' | plus: 0
+    if now <= end
+      assign on = true
+    endif
+  endif
+-%}
+{%- if on -%}<p class="bar" data-offer-ends="{{ s.offer_ends | escape }}">{{ s.offer }}</p>{%- endif -%}
+{%- if s.text != blank -%}<p class="bar"{% if on %} hidden{% endif %}>{{ s.text }}</p>{%- endif -%}
 {% schema %}
-{"name":"Announcement","settings":[{"type":"inline_richtext","id":"text","label":"Text"}],"enabled_on":{"groups":["header"]},"presets":[{"name":"Announcement"}]}
+{"name":"Announcement","settings":[{"type":"inline_richtext","id":"text","label":"Text"},{"type":"inline_richtext","id":"offer","label":"Offer","info":"Shows in place of the text until the offer ends."},{"type":"text","id":"offer_ends","label":"Offer’s last day","info":"Year, month, day: 2027-01-07. The offer takes itself down after it."}],"enabled_on":{"groups":["header"]},"presets":[{"name":"Announcement"}]}
 {% endschema %}

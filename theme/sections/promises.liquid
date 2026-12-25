@@ -1,0 +1,9 @@
+{%- assign n = section.settings.product.metafields.reviews.rating_count.value | default: 0 | plus: 0 -%}
+<section class="promises"><ul>
+  {%- if n > 0 -%}<li><b>{% render 'rating', product: section.settings.product %}</b><a href="#reviews">{{ section.settings.rating_text }}</a></li>{%- endif -%}
+  {%- if settings.pairs_sold != blank -%}<li><b>{{ 'rating.sold' | t: count: settings.pairs_sold }}</b></li>{%- endif -%}
+  {%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><b>{{ block.settings.title }}</b><span>{{ block.settings.text }}</span></li>{%- endfor -%}
+</ul></section>
+{% schema %}
+{"name":"Promises","settings":[{"type":"product","id":"product","label":"Show the rating of"},{"type":"text","id":"rating_text","label":"Link under the rating","default":"See what they said"}],"blocks":[{"type":"promise","name":"Promise","settings":[{"type":"text","id":"title","label":"Promise"},{"type":"text","id":"text","label":"In a few more words"}]}],"presets":[{"name":"Promises","blocks":[{"type":"promise"}]}],"limit":1}
+{% endschema %}

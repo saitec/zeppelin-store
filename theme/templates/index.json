@@ -4,11 +4,39 @@
       "type": "hero",
       "settings": {}
     },
-    "say": {
-      "type": "statement",
+    "promises": {
+      "type": "promises",
+      "blocks": {
+        "b1": {
+          "type": "promise",
+          "settings": {
+            "title": "With you in 7 days",
+            "text": "Most orders. Free when you prepay."
+          }
+        },
+        "b2": {
+          "type": "promise",
+          "settings": {
+            "title": "7 days to return",
+            "text": "We collect from your door."
+          }
+        },
+        "b3": {
+          "type": "promise",
+          "settings": {
+            "title": "Pay your way",
+            "text": "UPI, card or cash on delivery."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ],
       "settings": {
-        "heading": "Rooted in India.\nDesigned for the world.",
-        "text": "<p>Zeppelin makes sneakers finished by hand in India. There are three of them. One is white leather and goes with everything. Two are suede and don’t try to.</p>"
+        "product": "voyager",
+        "rating_text": "See what buyers say"
       }
     },
     "shoes": {
@@ -17,57 +45,55 @@
         "exclude_current": false
       }
     },
-    "craft": {
-      "type": "close-up",
+    "reviews": {
+      "type": "reviews",
       "blocks": {
         "b1": {
-          "type": "detail",
+          "type": "review",
           "settings": {
-            "title": "The panels",
-            "text": "Two tones, cut in long curves that lock together from heel to toe.",
-            "x": 50,
-            "y": 60,
-            "zoom": 14
+            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "name": "Jith V",
+            "stars": 5
           }
         },
         "b2": {
-          "type": "detail",
+          "type": "review",
           "settings": {
-            "title": "The thread",
-            "text": "Pale stitching follows every edge, so the curves read from across the street.",
-            "x": 25,
-            "y": 47,
-            "zoom": 21
+            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat.",
+            "name": "Omkar Pawar",
+            "stars": 5
           }
         },
         "b3": {
-          "type": "detail",
+          "type": "review",
           "settings": {
-            "title": "The tag",
-            "text": "Tan leather on the tongue, with the Z stamped in. The only logo on this side.",
-            "x": 46,
-            "y": 20,
-            "zoom": 22
+            "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
+            "name": "Kayzad",
+            "stars": 5
           }
         },
         "b4": {
-          "type": "detail",
+          "type": "review",
           "settings": {
-            "title": "The laces",
-            "text": "Flat and off-white, wide enough to sit neatly over the tongue.",
-            "x": 62,
-            "y": 36,
-            "zoom": 20
+            "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
+            "name": "Karan",
+            "stars": 5
           }
         },
         "b5": {
-          "type": "detail",
+          "type": "review",
           "settings": {
-            "title": "The sole",
-            "text": "Gum, textured along the wall and ribbed at the edge where it meets the road.",
-            "x": 36,
-            "y": 86,
-            "zoom": 19
+            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are.",
+            "name": "Sumukhsharma",
+            "stars": 5
+          }
+        },
+        "b6": {
+          "type": "review",
+          "settings": {
+            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort.",
+            "name": "Ruban M",
+            "stars": 5
           }
         }
       },
@@ -76,12 +102,22 @@
         "b2",
         "b3",
         "b4",
-        "b5"
+        "b5",
+        "b6"
       ],
       "settings": {
-        "heading": "Look closer at the Altitude",
-        "shoe_a": "2",
-        "shoe_b": "1"
+        "heading": "What Voyager buyers say",
+        "product": "voyager",
+        "all_url": "https://thezeppelin.in/products/voyager"
+      }
+    },
+    "say": {
+      "type": "statement",
+      "settings": {
+        "heading": "Made at home. Worn by the world.",
+        "text": "<p>Indian hands have made fine shoes for decades. The shoes leave for Europe and America, and somebody else’s name goes on them.</p><p>We put ours on. Every Voyager is cut, stitched and finished by hand in India, by people who have made fine shoes for decades.</p>",
+        "builtin": "pieces-voyager",
+        "alt": "The leather pieces of a Voyager, laid out before stitching"
       }
     },
     "layers": {
@@ -90,33 +126,29 @@
         "b1": {
           "type": "layer",
           "settings": {
-            "part": "Upper",
             "material": "Full-grain leather",
-            "origin": "Netherlands"
+            "origin": "The upper. From the Netherlands."
           }
         },
         "b2": {
           "type": "layer",
           "settings": {
-            "part": "Lining",
             "material": "Soft leather",
-            "origin": "India"
+            "origin": "The lining. From India."
           }
         },
         "b3": {
           "type": "layer",
           "settings": {
-            "part": "Footbed",
             "material": "Custom EVA",
-            "origin": ""
+            "origin": "The footbed. Cushioned, with some bounce."
           }
         },
         "b4": {
           "type": "layer",
           "settings": {
-            "part": "Outsole",
             "material": "Natural rubber",
-            "origin": ""
+            "origin": "The sole. Herringbone tread, for grip on Indian roads."
           }
         }
       },
@@ -128,7 +160,7 @@
       ],
       "settings": {
         "heading": "What’s in a Voyager",
-        "text": "<p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top audit grade. The hides keep their full grain, so the upper creases and softens to the way you walk.</p>",
+        "text": "<p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top grade. Every pair meets EU import standards for safe materials.</p>",
         "product": "voyager"
       }
     },
@@ -146,32 +178,48 @@
         "b1": {
           "type": "item",
           "settings": {
-            "question": "Delivery",
-            "answer": "<p>Free on every prepaid order. 8 to 12 days, anywhere in India. We don’t ship abroad yet.</p>",
+            "question": "How long does delivery take?",
+            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free when you prepay. We ship within India only.</p>",
             "open": true
           }
         },
         "b2": {
           "type": "item",
           "settings": {
-            "question": "Returns",
-            "answer": "<p>You have 7 days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p>",
+            "question": "Can I return them?",
+            "answer": "<p>Yes, within 7 days of delivery. Keep them unworn, with the seal intact and everything in the box. Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. Our courier collects from your door, and refunds take 2 to 3 working days.</p>",
             "open": false
           }
         },
         "b3": {
           "type": "item",
           "settings": {
-            "question": "Cleaning white leather",
-            "answer": "<p>Brush off dry dirt. Clean with a little Zeppelin Clean in water. Let the pair dry in the air, away from direct sun. The cleaning kit has 100 ml of cleaner, a wooden brush and a microfibre cloth.</p>",
+            "question": "Which size should I order?",
+            "answer": "<p>The men’s Voyager runs roomy, so go one size down. Usually a UK 8? Order a UK 7. The women’s Voyager fits true to size.</p>",
             "open": false
           }
         },
         "b4": {
           "type": "item",
           "settings": {
-            "question": "When the Altitude arrives",
-            "answer": "<p>The Altitude isn’t on sale yet. Choose your colour and size and reserve a pair. You pay nothing now.</p>",
+            "question": "How can I pay?",
+            "answer": "<p>UPI, card or cash on delivery.</p>",
+            "open": false
+          }
+        },
+        "b5": {
+          "type": "item",
+          "settings": {
+            "question": "When can I buy the Altitude and the Sage?",
+            "answer": "<p>They aren’t on sale yet. Reserve your size for free and we’ll write to you before they go on sale.</p>",
+            "open": false
+          }
+        },
+        "b6": {
+          "type": "item",
+          "settings": {
+            "question": "How do I keep white leather white?",
+            "answer": "<p>Brush off dry dirt, scrub with a little cleaner in water, wipe and let them dry away from direct sun. Our <a href=\"/products/zeppelin-clean-sneaker-cleaning-kit\">cleaning kit</a> has the cleaner, the brush and the cloth.</p>",
             "open": false
           }
         }
@@ -180,7 +228,9 @@
         "b1",
         "b2",
         "b3",
-        "b4"
+        "b4",
+        "b5",
+        "b6"
       ],
       "settings": {
         "heading": "Before you buy"
@@ -189,9 +239,10 @@
   },
   "order": [
     "hero",
-    "say",
+    "promises",
     "shoes",
-    "craft",
+    "reviews",
+    "say",
     "layers",
     "fit",
     "help"

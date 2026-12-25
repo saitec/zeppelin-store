@@ -16,14 +16,14 @@
     "from": "From {{ price }}",
     "choose_size": "Choose your size, {{ price }}",
     "reserve": "Reserve your size",
-    "turn": "Drag to turn it",
+    "turn": "Drag to turn",
     "light": "Lighting",
     "noon": "Noon",
     "dusk": "Dusk",
     "night": "Night",
     "choose_shoe": "Choose a shoe",
-    "quick_add": "Choose a UK size to add it to your bag",
-    "quick_reserve": "Choose a UK size to reserve a pair",
+    "quick_add": "Tap a UK size to add it to your bag",
+    "quick_reserve": "Tap a UK size to reserve it, free",
     "add_size": "Add UK {{ size }} to bag",
     "reserve_size": "Reserve UK {{ size }}",
     "add_size_html": "Add UK {{ size }} to bag",
@@ -37,7 +37,8 @@
     "quantity": "Quantity",
     "details": "Details",
     "more_photos": "Photos of {{ title }}",
-    "sale": "Was {{ price }}"
+    "sale": "Was {{ price }}",
+    "tax": "Taxes included"
   },
   "bag": {
     "title": "Your bag",
@@ -87,7 +88,7 @@
   },
   "not_found": {
     "title": "Page not found",
-    "text": "This page has walked off. The shoes are still here."
+    "text": "The link may be old. The shoes are still here."
   },
   "blog": {
     "read": "Read it",
@@ -107,5 +108,12 @@
   },
   "footer": {
     "menu": "Footer"
+  },
+  "rating": {
+    "count": "{{ count }} reviews",
+    "label": "{{ rating }} out of 5 stars",
+    "sold": "{{ count }} pairs sold",
+    "from": "from {{ count }} reviews",
+    "all": "Read all {{ count }} reviews"
   }
 }
