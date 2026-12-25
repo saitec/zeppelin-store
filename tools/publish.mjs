@@ -22,8 +22,11 @@ for (const [branch, from] of [['gh-pages', 'dist/site'], ['shopify-theme', 'dist
     const last = run(dir, 'log', '--format=%H', '-1', `--grep=^${OURS}`);
     if (last) keep = [...new Set([...run(dir, 'diff', '--name-only', last, 'HEAD').split('\n'), ...(run(dir, 'log', '--format=%b', '-1', last).match(/^Kept: (.*)$/m)?.[1].split(' ') || [])])].filter((f) => EDITOR.test(f));
   }
+  // Someone may still have the page before this one open, so the last three builds' files stay.
+  const old = branch === 'gh-pages' && existsSync(join(dir, 'assets')) ? run(dir, 'log', '--format=', '--name-only', '--diff-filter=A', '-12', '--', 'assets/*/zeppelin.css').split('\n').filter(Boolean).map((f) => f.split('/').slice(0, 2).join('/')).slice(0, 3).filter((f) => existsSync(join(dir, f))) : [];
   for (const f of readdirSync(dir)) if (f !== '.git') rmSync(join(dir, f), { recursive: true });
   cpSync(join(root, from), dir, { recursive: true });
+  for (const f of old) if (!existsSync(join(dir, f))) run(dir, 'checkout', 'HEAD', '--', f);
   for (const f of keep) { try { run(dir, 'checkout', 'HEAD', '--', f); console.log(`${branch}: kept ${f}, changed in Shopify`); } catch { rmSync(join(dir, f), { force: true }); } }
   run(dir, 'add', '-A');
   if (run(dir, 'status', '--porcelain')) {

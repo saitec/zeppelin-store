@@ -47,7 +47,7 @@ export class Viewer {
     this.r.autoClear = false; this.r.setClearColor(0, 0); this.r.toneMapping = THREE.NoToneMapping;
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.setup(); this.setLight('Noon', true);
-    this.canvas.addEventListener('webglcontextlost', () => { this.dead = true; this.el.classList.remove('live'); });
+    this.canvas.addEventListener('webglcontextlost', () => this.quit('the graphics card let go'));
     new ResizeObserver(() => this.resize()).observe(this.el);
     new IntersectionObserver(([e]) => { this.on = e.isIntersecting; if (this.on) this.kick(); }).observe(this.el);
     addEventListener('scroll', () => { this.scrolled = performance.now(); }, { passive: true });
@@ -91,7 +91,7 @@ export class Viewer {
     card([0, 6.5, -3], 9, 2.2, 3.8); card([1.5, 1.2, 7.5], 0.5, 5, 1.5, '#fff', -0.5);
     const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(box, 0.012).texture; pm.dispose();
 
-    this.add = quad({ t: { value: null } }, 'uniform sampler2D t;varying vec2 u;void main(){gl_FragColor=min(texture2D(t,u),vec4(7.));}',
+    this.add = quad({ t: { value: null } }, 'uniform sampler2D t;varying vec2 u;void main(){vec4 c=texture2D(t,u);if(any(isnan(c))||any(isinf(c)))c=vec4(0.);gl_FragColor=min(c,vec4(7.));}',
       { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
     // One film curve, once, at the very end. Part of it holds the hue, so rust stays rust.
     this.out = quad({ t: { value: null }, expo: { value: 1 } }, `uniform sampler2D t;uniform float expo;varying vec2 u;
@@ -129,6 +129,15 @@ export class Viewer {
       this.tYaw = THREE.MathUtils.clamp(this.tYaw + d, -MAX_YAW, MAX_YAW); this.kick();
     });
   }
+
+  // Is the shoe really there? Reads one line of dots across the middle, once.
+  drawn() {
+    const gl = this.r.getContext(), row = new Uint8Array(this.W * 4); gl.readPixels(0, Math.round(this.H * 0.42), this.W, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+    let solid = 0, lit = 0; for (let i = 0; i < row.length; i += 4) if (row[i + 3] > 200) { solid++; if (row[i] + row[i + 1] + row[i + 2] > 30) lit++; }
+    return solid > this.W * 0.1 && lit > solid * 0.3;
+  }
+  // Gives the place back to the photo. stage.js decides whether to try again.
+  quit(why) { if (this.dead) return; this.dead = true; this.el.classList.remove('live'); this.el.dispatchEvent(new CustomEvent('quit', { bubbles: true, detail: why })); }
 
   mount(host) { host.append(this.el); this.resize(); }
 
@@ -200,7 +209,9 @@ export class Viewer {
       const g = new THREE.Group(); g.add(m);
       // Send it to the graphics card in pieces too, rather than all in its first frame.
       await pause(); this.r.initTexture(map); await pause(); this.r.initTexture(relief); await pause();
-      this.r.setRenderTarget(this.rest?.shot || null); await this.r.compileAsync(g, this.cam, this.scene); return g;
+      this.r.setRenderTarget(this.rest?.shot || null); 
+      // Some graphics drivers never say they are done, so don't wait for ever: drawing finishes the job.
+      await Promise.race([this.r.compileAsync(g, this.cam, this.scene), new Promise((ok) => setTimeout(ok, 6000))]); return g;
     })();
     this.cache.set(shoe.id, job); return job;
   }
@@ -209,15 +220,19 @@ export class Viewer {
     this.want = shoe.id;
     this.el.setAttribute('aria-label', shoe.alt + (this.r ? '. Use the left and right arrow keys to turn it.' : ''));
     if (!this.r) return;
-    const mesh = await this.load(shoe);
-    if (this.want !== shoe.id || this.mesh === mesh) return;
-    if (this.mesh) { if (calm) this.scene.remove(this.mesh); else this.leaving.push(this.mesh); }
+    // Not made yet? Its photo stands in, so the page never shows one shoe under another's name.
+    const wait = setTimeout(() => { if (this.want === shoe.id && this.mesh) this.el.classList.remove('live'); }, 200);
+    const mesh = await this.load(shoe).finally(() => clearTimeout(wait));
+    if (this.want !== shoe.id) return;
+    if (this.mesh === mesh) { if (this.ready) this.el.classList.add('live'); return; }
+    const swap = !calm && !first && this.el.classList.contains('live'); // else the new shoe's photo is already up
+    if (this.mesh) { if (!swap) this.scene.remove(this.mesh); else this.leaving.push(this.mesh); }
     this.leaving = this.leaving.filter((m) => m !== mesh);
-    this.mesh = mesh; this.vy = 0; mesh.scale.set(1, 1, 1);
+    this.mesh = mesh; this.el.dataset.shoe = shoe.id; this.vy = 0; mesh.scale.set(1, 1, 1);
     // The first shoe takes over from its own photo and turns towards you. Later ones drop in.
-    if (calm || first) mesh.position.y = 0; else { mesh.position.y = 3.3; this.air = true; this.vy = -2; }
-    this.scene.add(mesh); this.ready = !first; if (!first) this.el.classList.add('live');
-    if (!this.touched) { this.yaw = calm ? -0.3 : first ? 0 : 0.15; this.tYaw = -0.3; }
+    if (!swap) { mesh.position.y = 0; this.air = false; } else { mesh.position.y = 3.3; this.air = true; this.vy = -2; }
+    this.scene.add(mesh); this.ready = swap; this.shown = 0;
+    if (!this.touched) { this.yaw = calm ? -0.3 : swap ? 0.15 : 0; this.tYaw = -0.3; }
     this.weight = 0; this.kick();
   }
 
@@ -289,7 +304,11 @@ export class Viewer {
     this.raf = 0; const gap = this.last ? t - this.last : 0, again = () => { this.raf = requestAnimationFrame((x) => this.tick(x)); };
     if (gap && this.pace.skip(gap)) return again();
     this.last = t;
-    const moving = this.moving = this.step(Math.min(0.034, Math.max(0.001, (gap || 16) / 1000)));
+    // Small steps, but as many as the clock asks for, so a slow device skips ahead instead of
+    // playing everything in slow motion.
+    let left = Math.min(0.6, Math.max(0.001, (gap || 16) / 1000)), moving = false;
+    while (left > 1e-4) { const dt = Math.min(0.034, left); moving = this.step(dt); left -= dt; }
+    this.moving = moving;
     if (moving) {
       if (this.still !== 0 && this.pace.begin()) this.move = this.moveRig();
       if (gap && this.pace.frame(gap)) { this.move = this.moveRig(); this.on3d = null; }
@@ -305,9 +324,10 @@ export class Viewer {
       this.spent += gap;
       for (let j = this.pace.refine(this.W * this.H); j > 0; j--) this.sample();
     }
-    if (!this.ready && this.mesh && (this.shown = (this.shown || 0) + 1) > 2) { this.ready = true; this.el.classList.add('live'); }
     if (this.dead) return;
     this.r.setRenderTarget(null); this.r.clear(); this.out.material.uniforms.t.value = this.on3d.sum.texture; this.out.render(this.r);
+    // The photo steps aside only once there is a real picture to take its place.
+    if (!this.ready && this.mesh && (this.shown = (this.shown || 0) + 1) > 2) { if (!this.drawn()) return this.quit('nothing was drawn'); this.ready = true; this.el.classList.add('live'); }
     // Good enough after four seconds of drawing: a slow device has better things to do.
     const done = this.weight >= STILL || (this.spent > 4000 && this.weight >= 12);
     if ((moving || !done) && this.on) again(); else { this.settled = true; this.el.classList.add('settled'); }

@@ -111,7 +111,17 @@ const speed = async () => {
   want(all < 190, `home page needs ${all.toFixed(0)} KB before the 3D`, `home page now needs ${all.toFixed(0)} KB before the 3D, over the 190 KB limit`);
   want(js < 8, `it runs on ${js.toFixed(1)} KB of script`, `first script grew to ${js.toFixed(1)} KB, over the 8 KB limit`);
   want(cls < 0.02, 'nothing jumps while loading', `the page jumps while loading (${cls.toFixed(3)})`);
-  want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`); await done(p);
+  want(!p.problems.length, '3D starts cleanly', `3D page broke: ${p.problems[0]}`);
+  // A shoe that isn't built yet shows as its photo, never as the shoe before it.
+  await p.locator('[data-pick="3"]').evaluate((e) => e.click()); 
+  const right = await p.waitForFunction(() => { const v = document.querySelector('.viewer'); return v.dataset.shoe === '3' || (!v.classList.contains('live') && /voyager/.test(v.querySelector('.flat').currentSrc)); }, null, { timeout: 5000 }).then(() => true, () => false);
+  want(right, 'a new shoe shows its photo while its 3D is made', 'the page changed name but still shows the old shoe');
+  await p.waitForSelector('.viewer.live', { timeout: 40000 });
+  // A graphics card can give up at any moment: the photo returns, then the 3D has one more try.
+  const lose = () => p.evaluate(() => document.querySelector('.viewer canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await lose(); await p.waitForTimeout(200); const photo = await p.evaluate(() => !document.querySelector('.viewer.live') && document.querySelector('.stage .flat').getBoundingClientRect().width > 100);
+  const back = await p.waitForSelector('.viewer.live', { timeout: 40000 }).then(() => true, () => false);
+  want(photo && back, '3D comes back after the graphics card gives up', photo ? '3D never came back after the graphics card gave up' : 'nothing to see after the graphics card gave up'); await done(p);
 };
 
 const queue = [...jobs]; await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await queue.shift()(); }));
@@ -119,6 +129,9 @@ await speed().catch((e) => fail(`3D and speed: ${e.message.split('\n')[0]}`));
 const dead = []; for (const l of links) { const r = await fetch(l); if (!r.ok) dead.push(l.slice(url.length)); }
 want(!dead.length, `${links.size} links on the site all work`, `dead links: ${dead.join(', ')}`);
 const words = ['theme/sections', 'theme/snippets', 'theme/locales', 'theme/templates'].flatMap((d) => readdirSync(d).filter((f) => !f.startsWith('letter')).map((f) => [f, readFileSync(`${d}/${f}`, 'utf8')])).filter(([, s]) => s.includes('—')).map(([f]) => f);
+// Every build's files need an address of their own, or a browser mixes old files with a new page.
+const html = readFileSync('dist/site/index.html', 'utf8'), plain = html.match(/\/assets\/(?![0-9a-f]{10}\/)[^"& ]+/);
+want(!plain, 'old and new files cannot mix', `${plain?.[0]} has no build number, so visitors can get an old copy`);
 want(!words.length, 'no em dashes', `em dash in ${words.join(', ')}`);
 await browser.close(); close(); notes.forEach((n) => console.log('note  ' + n));
 console.log(fails.length ? `\n${fails.length} problem(s)` : '\nAll good'); process.exit(fails.length ? 1 : 0);

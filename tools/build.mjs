@@ -3,6 +3,7 @@
 //   dist/site   the same theme rendered to plain pages, for the hosted preview
 import { build } from 'esbuild';
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEngine } from './engine.mjs';
@@ -21,15 +22,20 @@ await Promise.all([
 
 const files = {}; for (const d of ['layout', 'sections', 'snippets', 'templates', 'config', 'locales']) for (const f of readdirSync(at('theme', d))) files[`${d}/${f}`] = readFileSync(at('theme', d, f), 'utf8');
 const feed = JSON.parse(readFileSync(at('shop/products.json'), 'utf8'));
-const store = makeStore(feed, BASE), engine = createEngine({ files, base: BASE, origin: ORIGIN, store });
-cpSync(at('dist/theme/assets'), at('dist/site/assets'), { recursive: true }); cpSync(at('shop/photos'), at('dist/site/photos'), { recursive: true });
+// GitHub Pages lets browsers keep a file for ten minutes. If the names stayed the same, a visitor
+// could get a new page with old styles or old 3D. So each build's files get a folder of their own.
+const mark = createHash('sha256'); for (const f of readdirSync(at('dist/theme/assets')).sort()) mark.update(f).update(readFileSync(at('dist/theme/assets', f)));
+mark.update(JSON.stringify([files, feed])); for (const f of ['demo.js', 'engine.mjs', 'store.mjs']) mark.update(readFileSync(at('tools', f)));
+const ASSETS = `assets/${mark.digest('hex').slice(0, 10)}`;
+const store = makeStore(feed, BASE), engine = createEngine({ files, base: BASE, origin: ORIGIN, store, assets: ASSETS });
+cpSync(at('dist/theme/assets'), at('dist/site', ASSETS), { recursive: true }); cpSync(at('shop/photos'), at('dist/site/photos'), { recursive: true });
 const need = ['layout', 'sections/cart-drawer.liquid', 'snippets', 'config', 'locales'];
-await build({ ...js, entryPoints: [at('tools/demo.js')], outfile: at('dist/site/assets/demo.js'), platform: 'browser', plugins: [{ name: 'theme', setup(b) {
+await build({ ...js, entryPoints: [at('tools/demo.js')], outfile: at('dist/site', ASSETS, 'demo.js'), platform: 'browser', plugins: [{ name: 'theme', setup(b) {
   b.onResolve({ filter: /^virtual:theme$/ }, () => ({ path: 'theme', namespace: 'v' }));
-  b.onLoad({ filter: /.*/, namespace: 'v' }, () => { const pick = Object.fromEntries(Object.entries(files).filter(([k]) => need.some((n) => k.startsWith(n)))); return { contents: `export const BASE=${JSON.stringify(BASE)};export const FEED=${JSON.stringify(feed)};export const FILES=${JSON.stringify(pick)};`, loader: 'js' }; });
+  b.onLoad({ filter: /.*/, namespace: 'v' }, () => { const pick = Object.fromEntries(Object.entries(files).filter(([k]) => need.some((n) => k.startsWith(n)))); return { contents: `export const BASE=${JSON.stringify(BASE)};export const ASSETS=${JSON.stringify(ASSETS)};export const FEED=${JSON.stringify(feed)};export const FILES=${JSON.stringify(pick)};`, loader: 'js' }; });
 } }] });
 
-const put = (path, html) => { const f = at('dist/site', path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html.replace(/href="\/(?=#|")/g, `href="${BASE}/`).replace('</head>', `<meta name="robots" content="noindex"><meta name="build" content="${process.env.GITHUB_SHA || 'local'}"><script type="module" src="${BASE}/assets/demo.js"></script></head>`)); };
+const put = (path, html) => { const f = at('dist/site', path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html.replace(/href="\/(?=#|")/g, `href="${BASE}/`).replace('</head>', `<meta name="robots" content="noindex"><meta name="build" content="${process.env.GITHUB_SHA || 'local'}"><script type="module" src="${BASE}/${ASSETS}/demo.js"></script></head>`)); };
 const S = store.shop.name;
 put('index.html', engine.page('index', '/', { page_title: 'Zeppelin: sneakers handmade in India' }));
 for (const p of store.products) put(`products/${p.handle}/index.html`, engine.page(p.handle === 'voyager' ? 'product.voyager' : 'product', `/products/${p.handle}`, { product: p, page_title: `${p.title}`, page_description: p.description, page_image: null }));

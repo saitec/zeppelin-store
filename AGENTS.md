@@ -36,6 +36,8 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - Bag buttons need the section id `cart-drawer`. Renaming that file breaks them
 - Shopify escapes values passed to `t` unless the key ends in `_html`
 - `publish.mjs` keeps theme-editor changes. Its commits must start with `Publish `, because it looks for them
+- GitHub Pages lets browsers keep files for ten minutes. The preview's files sit in `assets/<build>/` so an old copy can never meet a new page, and `publish.mjs` keeps the last three builds. Don't link to a file in there without `asset_url`
+- The 3D has to earn its place: the photo stays until the viewer has checked that it drew something, and comes back if the graphics card gives up
 - The stories (`craft-story.liquid`) say only what Zeppelin has said about each shoe. The Voyager is made by hand in India with Dutch leather; nobody has said that about the Altitude, so its story doesn't either
 - The studio photos are made with an image model. Compare a new one with `src/cutouts/` at full size before you use it: panels, stitching, tongue tag, sole. Never call them photographs of the real pair
 

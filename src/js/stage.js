@@ -17,16 +17,20 @@ const near = (el) => new Promise((ok) => { const io = new IntersectionObserver((
 // The home page has other shoes to pick from: have them ready.
 const prepare = (v) => v.prepare([...document.querySelectorAll('[data-pick]')].map((b) => JSON.parse(b.dataset.shoe)).filter((s) => s.id !== shown.id && s.image));
 
-export function mountStage(host) {
-  shown = JSON.parse(host.dataset.stage); viewer = null; time = 'Noon';
+const off = (host, why) => { viewer = null; console.warn('3D off:', why); host.closest('section,article').classList.add('no-3d'); };
+
+export function mountStage(host, again) {
+  if (!again) { shown = JSON.parse(host.dataset.stage); time = 'Noon'; } viewer = null;
   const flat = host.querySelector('.flat'), lite = !CONFIG.show3d || navigator.connection?.saveData || !shown.image || !webgl();
   if (lite) { host.closest('section,article').classList.add('no-3d'); return; }
   booting = (async () => {
     await near(host); await quiet();
     const { Viewer } = await import(CONFIG.viewer);
-    const v = new Viewer(flat); if (!v.r) return;
-    v.setField(shown.field); v.mount(host); viewer = v; const s = shown; await v.show(s, true); prepare(v); if (time !== 'Noon') v.setLight(time); colours();
-  })().catch((e) => { viewer = null; console.warn('3D off:', e.message); host.closest('section,article').classList.add('no-3d'); });
+    const v = new Viewer(flat); if (!v.r) throw new Error('no graphics');
+    // If the graphics card gives up, the photo comes back. Try once more, then leave it at the photo.
+    v.el.addEventListener('quit', (e) => { viewer = null; host.append(flat); v.el.remove(); v.r.dispose(); if (again) off(host, e.detail); else setTimeout(() => host.isConnected && mountStage(host, true), 1500); });
+    v.setField(shown.field); v.mount(host); viewer = v; const s = shown; await v.show(s, true); if (v.dead) return; prepare(v).catch(() => {}); if (time !== 'Noon') v.setLight(time); colours();
+  })().catch((e) => off(host, e.message));
 }
 export function showShoe(shoe, photo) {
   shown = shoe; colours();

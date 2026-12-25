@@ -9,8 +9,8 @@ const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !=
 const inr = (c, always) => { const r = c / 100; return '₹' + r.toLocaleString('en-IN', { minimumFractionDigits: always || r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 
 // files: { 'sections/hero.liquid': '...' }. base: '' or '/zeppelin-store'. origin: for canonical links.
-export function createEngine({ files, base = '', origin = '', store }) {
-  const asset = (n) => `${base}/assets/${n}`, url = (u) => (/^\/(?!\/)/.test(u) ? base + u : u);
+export function createEngine({ files, base = '', origin = '', store, assets = 'assets' }) {
+  const asset = (n) => `${base}/${assets}/${n}`, url = (u) => (/^\/(?!\/)/.test(u) ? base + u : u);
   const parse = (s) => JSON.parse(s.replace(/^\s*\/\*[\s\S]*?\*\//, '')); // Shopify's editor adds a comment on top
   const strings = parse(files['locales/en.default.json']);
   const imgUrl = (i, w) => { if (i?.sizes && w) return i.src.replace(/-\d+(?=\.webp$)/, '-' + (i.sizes.find((x) => x >= w) || i.sizes.at(-1))); const s = typeof i === 'string' ? i : i?.src || ''; return s.startsWith('http') && w ? `${s}${s.includes('?') ? '&' : '?'}width=${w}` : s; };
