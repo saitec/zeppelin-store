@@ -1,4 +1,5 @@
 import { bySlug } from './data/shoes.js';
+import { lt } from './lettering.js';
 import { SHOP, VARIANTS, rupees } from './config.js';
 
 const KEY = 'zeppelin-bag';
@@ -41,11 +42,11 @@ function checkoutLinks() {
 
 function render() {
   const n = count();
-  document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = n; });
+  document.querySelectorAll('[data-count]').forEach((el) => { if (el.textContent !== String(n)) { el.textContent = n; el.classList.remove('bump'); void el.offsetWidth; if (n) el.classList.add('bump'); } });
   const total = items.reduce((t, i) => t + (bySlug(i.slug).price || 0) * i.qty, 0);
   dialog.innerHTML = `
     <div class="bag-in">
-      <header><h2>Your bag</h2><button class="x" data-close aria-label="Close bag">Close</button></header>
+      <header><h2>${lt('Your bag')}</h2><button class="x" data-close aria-label="Close bag">Close</button></header>
       ${n ? `<ul>${items.map((i, k) => { const s = bySlug(i.slug); return `
         <li style="--field:${s.field};--ink:${s.ink}">
           <img src="${s.image}" alt="" width="140" height="67">

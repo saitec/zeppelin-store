@@ -1,0 +1,147 @@
+import * as THREE from 'three';
+
+// Turns one side-on cut-out into a solid you can turn. The outline of the photo
+// gives the profile, a sneaker-last footprint gives the width, and the photo is
+// the skin. No 3D model needed, so any new cut-out works straight away.
+export const SHOE_LENGTH = 4, SOLE = 0.44; // in scene units
+const L = SHOE_LENGTH;
+
+const footprint = (u) => {
+  const pts = [[0, 0.115], [0.18, 0.125], [0.42, 0.112], [0.72, 0.158], [0.88, 0.14], [1, 0.1]];
+  let i = 0; while (i < pts.length - 2 && u > pts[i + 1][0]) i++;
+  const [a, b] = [pts[i], pts[i + 1]];
+  let t = (u - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t);
+  const w = a[1] + (b[1] - a[1]) * t;
+  const end = (d, r) => (d >= r ? 1 : Math.sqrt(Math.max(0, 1 - (1 - d / r) ** 2)));
+  return w * end(u, 0.1) * end(1 - u, 0.17) * L;
+};
+
+export function buildGeometry(img) {
+  const W = 2000, H = 960, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, W, H);
+  const a = x.getImageData(0, 0, W, H).data;
+  const top = new Float32Array(W).fill(-1), bot = new Float32Array(W);
+  let x0 = W, x1 = 0;
+  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (a[(j * W + i) * 4 + 3] > 110) {
+    if (top[i] < 0) top[i] = j; bot[i] = j + 1; x0 = Math.min(x0, i); x1 = Math.max(x1, i);
+  }
+  // Where the heel or toe curves in, the skin uses the nearest solid pixel in that row.
+  const rowL = new Int16Array(H).fill(-1), rowR = new Int16Array(H);
+  for (let j = 0; j < H; j++) for (let i = x0; i <= x1; i++) if (a[(j * W + i) * 4 + 3] > 200) { if (rowL[j] < 0) rowL[j] = i; rowR[j] = i; }
+  // Pull the outline a few pixels inside the photo, then smooth it. The mesh itself
+  // is the shoe's edge, so it stays crisp at any angle.
+  const pass = (arr, R, f) => { const o = arr.slice(); for (let i = x0; i <= x1; i++) o[i] = f(arr.subarray(Math.max(x0, i - R), Math.min(x1, i + R) + 1)); return o; };
+  const mean = (v) => { let n = 0; for (const e of v) n += e; return n / v.length; };
+  const sTop = pass(pass(pass(top, 3, (v) => Math.max(...v)), 3, mean), 3, mean).map((v) => v + 1.5);
+  const sBot = pass(pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), 3, mean).map((v) => v - 1.5);
+  x0 += 2; x1 -= 2;
+  const at = (arr, p) => { const i = Math.floor(p), f = p - i; return arr[i] * (1 - f) + arr[Math.min(x1, i + 1)] * f; };
+  const NX = 260, NY = 110, k = L / (x1 - x0), mid = (x0 + x1) / 2;
+  let base = 0; for (let i = x0; i <= x1; i++) base = Math.max(base, bot[i]);
+  const pos = [], uv = [], idx = [], soleH = SOLE;
+  for (const side of [1, -1]) {
+    const off = pos.length / 3;
+    for (let i = 0; i <= NX; i++) {
+      // More columns at the heel and toe, where the shape turns fastest.
+      const v = i / NX, u = v * 0.35 + (0.5 - 0.5 * Math.cos(Math.PI * v)) * 0.65, px = x0 + (x1 - x0) * u;
+      // The very tips borrow the outline from slightly further in, so they close cleanly.
+      const inn = Math.min(x1 - 10, Math.max(x0 + 10, px)), t0 = at(sTop, inn), b0 = at(sBot, inn), w = footprint(u);
+      const q = Math.sqrt(Math.max(0, 1 - ((px - inn) / 10.5) ** 2)), m = (t0 + b0) / 2, t = m + (t0 - m) * q, b = m + (b0 - m) * q;
+      // Where the sole sticks out past the upper, its top has to be joined across too.
+      const lid = 1 - THREE.MathUtils.smoothstep((base - t) * k, soleH + 0.05, soleH + 0.4);
+      const h = Math.max(0.05, (base - t) * k - soleH);
+      for (let j = 0; j <= NY; j++) {
+        const s = 0.5 - 0.5 * Math.cos(Math.PI * (j / NY)), py = b + (t - b) * s, y = (base - py) * k;
+        const r = Math.min(1, Math.max(0, (y - soleH) / h));
+        const z = w * (1 - 0.05 * THREE.MathUtils.smoothstep(y, soleH - 0.12, soleH + 0.12)) * Math.sqrt(1 - (1 - Math.min(1, s * 12)) ** 2)
+          * Math.pow(1 - Math.pow(r, 2.3), 1 / 2.1) * (1 - lid * (1 - Math.sqrt(1 - (1 - Math.min(1, (1 - s) * 10)) ** 2)));
+        pos.push((px - mid) * k, y, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(py))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
+        uv.push(solid / W, 1 - py / H);
+      }
+    }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+      const p = off + i * (NY + 1) + j, q = p + NY + 1;
+      side > 0 ? idx.push(p, q, p + 1, q, q + 1, p + 1) : idx.push(p, p + 1, q, q, p + 1, q + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+// Spread the photo's edge colours outwards, so no dark fringe shows at the outline.
+export function skin(img) {
+  const c = document.createElement('canvas'); c.width = 2000; c.height = 960; const x = c.getContext('2d');
+  for (const r of [36, 24, 16, 8, 4, 2]) for (let a = 0; a < 12; a++) x.drawImage(img, Math.cos(a * 0.5236) * r, Math.sin(a * 0.5236) * r, 2000, 960);
+  x.drawImage(img, 0, 0, 2000, 960); return c;
+}
+
+// Panels have thickness. The two suedes are told apart by colour, and the height drops into
+// a groove wherever one meets the other, so every panel gets a rounded edge.
+function panels(img) {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 480; const x = c.getContext('2d', { willReadFrequently: true }), n = 480000;
+  x.filter = 'blur(2px)'; x.drawImage(img, 0, 0, 1000, 480); const id = x.getImageData(0, 0, 1000, 480), d = id.data, own = d.slice();
+  const suede = (i) => { const hi = Math.max(d[i], d[i + 1], d[i + 2]); return d[i + 3] > 240 && (hi - Math.min(d[i], d[i + 1], d[i + 2])) / (hi || 1) > 0.3; };
+  let A = [255, 200, 90], B = [20, 10, 5];
+  for (let k = 0; k < 6; k++) { const s = [0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < n * 4; i += 44) if (suede(i)) { const o = near(d, i, A, B) ? 0 : 4; s[o] += d[i]; s[o + 1] += d[i + 1]; s[o + 2] += d[i + 2]; s[o + 3]++; } A = [0, 1, 2].map((q) => s[q] / (s[3] || 1)); B = [4, 5, 6].map((q) => s[q] / (s[7] || 1)); }
+  for (let i = 0; i < n * 4; i += 4) { const v = near(own, i, A, B) ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  x.filter = 'none'; x.putImageData(id, 0, 0); x.filter = 'blur(5px)'; x.drawImage(c, 0, 0); const e = x.getImageData(0, 0, 1000, 480).data, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = Math.min(1, Math.abs(e[i * 4] / 127.5 - 1) * 1.15) * 30 - 24;
+  return out;
+}
+const near = (d, i, A, B) => (d[i] - A[0]) ** 2 + (d[i + 1] - A[1]) ** 2 + (d[i + 2] - A[2]) ** 2 < (d[i] - B[0]) ** 2 + (d[i + 1] - B[1]) ** 2 + (d[i + 2] - B[2]) ** 2;
+
+// Local contrast only, so stitches and nap catch the light but colour blocks don't.
+export function reliefTexture(img, leather) {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 480;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, 1000, 480); const a = x.getImageData(0, 0, 1000, 480);
+  x.clearRect(0, 0, 1000, 480); x.filter = 'blur(5px)'; x.drawImage(img, 0, 0, 1000, 480); x.filter = 'none';
+  const b = x.getImageData(0, 0, 1000, 480).data, d = a.data;
+  const puff = leather ? null : panels(img);
+  for (let i = 0; i < d.length; i += 4) {
+    const v = d[i + 3] < 200 || b[i + 3] < 240 ? 128 : 128 + ((d[i] + d[i + 1] + d[i + 2]) - (b[i] + b[i + 1] + b[i + 2])) / 3 + (puff ? puff[i / 4] : 0);
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  x.putImageData(a, 0, 0);
+  return new THREE.CanvasTexture(c);
+}
+
+
+// Suede is never a clean edge: it carries a short nap. These are loose fibres standing off
+// the surface, coloured from the photo underneath. They skip the sole, laces and stitching.
+// Each is thinner than a pixel, so it is drawn a pixel wide and dropped at random; averaged
+// over the samples that comes out as the right softness.
+export function buildNap(geo, canvas, count = 46000) {
+  const px = canvas.getContext('2d').getImageData(0, 0, 2000, 960).data, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
+  const pos = [], nor = [], col = [], tip = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), c = new THREE.Color();
+  for (let tries = 0; tries < count * 3 && tip.length < count * 2; tries++) {
+    const f = ((Math.random() * I.count) / 3 | 0) * 3, ids = [I.getX(f), I.getX(f + 1), I.getX(f + 2)];
+    let a = Math.random(), b = Math.random(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
+    ids.forEach((k, j) => v[j].fromBufferAttribute(P, k));
+    const p = v[0].clone().multiplyScalar(1 - a - b).addScaledVector(v[1], a).addScaledVector(v[2], b);
+    if (p.y < SOLE * 1.25) continue;
+    const x = U.getX(ids[0]) * 1999 | 0, y = (1 - U.getY(ids[0])) * 959 | 0, q = (y * 2000 + x) * 4, hi = Math.max(px[q], px[q + 1], px[q + 2]), lo = Math.min(px[q], px[q + 1], px[q + 2]);
+    if (px[q + 3] < 200 || (hi - lo) / (hi || 1) < 0.24 || hi < 26) continue;
+    n.fromBufferAttribute(N, ids[0]);
+    const len = 0.004 + Math.random() ** 3 * 0.013, lean = 0.75;
+    const t = p.clone().addScaledVector(n, len).add(new THREE.Vector3((Math.random() - 0.65) * lean * len, (Math.random() - 0.7) * lean * len, (Math.random() - 0.5) * lean * len));
+    c.setRGB(px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, THREE.SRGBColorSpace).multiplyScalar(0.92 + Math.random() * 0.3);
+    pos.push(p.x, p.y, p.z, t.x, t.y, t.z); for (let k = 0; k < 2; k++) { nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); tip.push(k); }
+  }
+  const g = new THREE.BufferGeometry(), at = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s));
+  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('tip', tip, 1);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { keyDir: { value: new THREE.Vector3(0, 1, 0) }, keyL: { value: new THREE.Color() }, up: { value: new THREE.Color() }, dn: { value: new THREE.Color() }, seed: { value: 0 } },
+    vertexShader: `attribute vec3 color; attribute float tip; uniform vec3 keyDir, keyL, up, dn; varying vec3 c; varying float a;
+      void main(){ vec3 n = normalize(mat3(modelMatrix) * normal); float k = clamp((dot(n, keyDir) + .25) / 1.25, 0., 1.);
+        c = pow(color, vec3(1.12)) * (keyL * k + mix(dn, up, n.y * .5 + .5) * .75) * (.85 + .2 * tip); a = mix(.5, .06, tip); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float seed; varying vec3 c; varying float a;
+      void main(){ if (fract(sin(dot(gl_FragCoord.xy + seed * 7.13, vec2(12.9898, 78.233))) * 43758.5453) > a) discard; gl_FragColor = vec4(c, 1.); }`,
+  });
+  return new THREE.LineSegments(g, m);
+}

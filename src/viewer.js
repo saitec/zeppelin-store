@@ -1,99 +1,33 @@
 import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { buildGeometry, skin, reliefTexture, buildNap, SHOE_LENGTH as L, SOLE } from './shoe-mesh.js';
+import { dress } from './grain.js';
 
-// Turns one side-on cut-out into a solid you can turn. The outline of the photo
-// gives the profile, a sneaker-last footprint gives the width, and the photo is
-// the skin. No 3D model needed, so any new cut-out works straight away.
-const L = 4;                 // shoe length in scene units
-const MAX_YAW = 0.5, MAX_PITCH = 0.22;
+// The realism comes from one honest method: draw the shoe many times, each time with the
+// lens, the lamp and the sky moved a little, and average the results. Soft shadows, focus,
+// light bounced off the coloured page and clean edges all come out of that one average.
+// While the shoe moves it takes a few samples a frame; once still it refines, then stops
+// drawing altogether, so it costs nothing when nothing changes.
+const MAX_YAW = 0.5, MAX_PITCH = 0.22, STILL = 160, SKY = 0.5; // SKY: share of ambient that casts shadow
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V = THREE.Vector3, C = (s) => new THREE.Color(s), smooth = THREE.MathUtils.smoothstep;
 
+// key: a big soft lamp (size 1 = 1.3 by 0.9 shoe lengths). sky / floor: light from above, and bounced off the page.
 export const LIGHTS = {
-  Noon: { amb: 2.0, sky: '#ffffff', ground: '#e8ddc8', key: 1.5, keyC: '#fff8ea', pos: [-1.5, 4, 5], rim: 0.6, rimC: '#ffffff' },
-  Dusk: { amb: 1.5, sky: '#ffe6d2', ground: '#a9788a', key: 2.3, keyC: '#ffb07a', pos: [-5, 1.6, 3], rim: 2.2, rimC: '#8fb2ff' },
-  Night: { amb: 0.95, sky: '#d3dcff', ground: '#3d4460', key: 1.9, keyC: '#e6ecff', pos: [3.5, 4.5, 2.4], rim: 3.2, rimC: '#ffb765' },
+  Noon: { key: 2.7, keyC: '#fff3de', pos: [-3.2, 6, 5], size: 0.85, sky: '#eef3ff', amb: 0.72, floor: 0.7, rim: 0.6, rimC: '#ffffff', shade: 1.15, expo: 1.08 },
+  Dusk: { key: 3.1, keyC: '#ffb482', pos: [-6.6, 2.3, 3.4], size: 0.5, sky: '#c9c2e6', amb: 0.78, floor: 0.7, rim: 1.8, rimC: '#8fb2ff', shade: 1.15, expo: 1.3 },
+  Night: { key: 2.5, keyC: '#dfe8ff', pos: [3.8, 6, 2.6], size: 0.34, sky: '#8ea2da', amb: 0.44, floor: 0.4, rim: 3.4, rimC: '#ffb765', shade: 0.8, expo: 1.12 },
 };
 
-const footprint = (u) => {
-  const pts = [[0, 0.115], [0.18, 0.125], [0.42, 0.112], [0.72, 0.158], [0.88, 0.14], [1, 0.1]];
-  let i = 0; while (i < pts.length - 2 && u > pts[i + 1][0]) i++;
-  const [a, b] = [pts[i], pts[i + 1]];
-  let t = (u - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t);
-  const w = a[1] + (b[1] - a[1]) * t;
-  const end = (d, r) => (d >= r ? 1 : Math.sqrt(Math.max(0, 1 - (1 - d / r) ** 2)));
-  return w * end(u, 0.1) * end(1 - u, 0.17) * L;
-};
+// An even spread of sample points; every use walks it in a different order.
+const R = Array.from({ length: 8 }, (_, d) => { let g = 2; for (let i = 0; i < 30; i++) g = (1 + g) ** (1 / 9); return g ** -(d + 1); });
+const rnd = (i, d) => (0.5 + R[d] * ((i * [1, 7, 11, 13, 17, 19, 23, 29][d]) % 4096)) % 1;
+const disc = (a, b, r) => { const q = Math.sqrt(a) * r, t = b * Math.PI * 2; return [Math.cos(t) * q, Math.sin(t) * q]; };
 
-function buildGeometry(img) {
-  const W = 2000, H = 960, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(img, 0, 0, W, H);
-  const a = x.getImageData(0, 0, W, H).data;
-  const top = new Float32Array(W).fill(-1), bot = new Float32Array(W);
-  let x0 = W, x1 = 0;
-  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (a[(j * W + i) * 4 + 3] > 110) {
-    if (top[i] < 0) top[i] = j; bot[i] = j + 1; x0 = Math.min(x0, i); x1 = Math.max(x1, i);
-  }
-  // Pull the outline a few pixels inside the photo, then smooth it. The mesh itself
-  // is the shoe's edge, so it stays crisp at any angle.
-  const pass = (arr, R, f) => { const o = arr.slice(); for (let i = x0; i <= x1; i++) o[i] = f(arr.subarray(Math.max(x0, i - R), Math.min(x1, i + R) + 1)); return o; };
-  const mean = (v) => { let n = 0; for (const e of v) n += e; return n / v.length; };
-  const sTop = pass(pass(pass(top, 3, (v) => Math.max(...v)), 3, mean), 3, mean).map((v) => v + 1.5);
-  const sBot = pass(pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), 3, mean).map((v) => v - 1.5);
-  x0 += 2; x1 -= 2;
-  const at = (arr, p) => { const i = Math.floor(p), f = p - i; return arr[i] * (1 - f) + arr[Math.min(x1, i + 1)] * f; };
-  const NX = 260, NY = 110, k = L / (x1 - x0), mid = (x0 + x1) / 2;
-  let base = 0; for (let i = x0; i <= x1; i++) base = Math.max(base, bot[i]);
-  const pos = [], uv = [], idx = [], soleH = 0.44;
-  for (const side of [1, -1]) {
-    const off = pos.length / 3;
-    for (let i = 0; i <= NX; i++) {
-      // More columns at the heel and toe, where the shape turns fastest.
-      const v = i / NX, u = v * 0.35 + (0.5 - 0.5 * Math.cos(Math.PI * v)) * 0.65, px = x0 + (x1 - x0) * u;
-      // The very tips borrow the outline from slightly further in, so they close cleanly.
-      const inn = Math.min(x1 - 10, Math.max(x0 + 10, px)), t = at(sTop, inn), b = at(sBot, inn), w = footprint(u);
-      const h = Math.max(0.05, (base - t) * k - soleH);
-      for (let j = 0; j <= NY; j++) {
-        const s = 0.5 - 0.5 * Math.cos(Math.PI * (j / NY)), py = b + (t - b) * s, y = (base - py) * k;
-        const r = Math.min(1, Math.max(0, (y - soleH) / h));
-        const z = w * (1 - 0.05 * THREE.MathUtils.smoothstep(y, soleH - 0.12, soleH + 0.12)) * Math.sqrt(1 - (1 - Math.min(1, s * 12)) ** 2)
-          * Math.pow(1 - Math.pow(r, 2.3), 1 / 2.1);
-        pos.push((px - mid) * k, y, z * side); uv.push(inn / W, 1 - py / H);
-      }
-    }
-    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
-      const p = off + i * (NY + 1) + j, q = p + NY + 1;
-      side > 0 ? idx.push(p, q, p + 1, q, q + 1, p + 1) : idx.push(p, p + 1, q, q, p + 1, q + 1);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx); g.computeVertexNormals();
-  return g;
-}
-
-// Spread the photo's edge colours outwards, so no dark fringe shows at the outline.
-function skin(img) {
-  const c = document.createElement('canvas'); c.width = 2000; c.height = 960; const x = c.getContext('2d');
-  for (const r of [36, 24, 16, 8, 4, 2]) for (let a = 0; a < 12; a++) x.drawImage(img, Math.cos(a * 0.5236) * r, Math.sin(a * 0.5236) * r, 2000, 960);
-  x.drawImage(img, 0, 0, 2000, 960); return new THREE.CanvasTexture(c);
-}
-
-// Local contrast only, so stitches and nap catch the light but colour blocks don't.
-function reliefTexture(img) {
-  const c = document.createElement('canvas'); c.width = 1000; c.height = 480;
-  const x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(img, 0, 0, 1000, 480); const a = x.getImageData(0, 0, 1000, 480);
-  x.clearRect(0, 0, 1000, 480); x.filter = 'blur(5px)'; x.drawImage(img, 0, 0, 1000, 480); x.filter = 'none';
-  const b = x.getImageData(0, 0, 1000, 480).data, d = a.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const v = d[i + 3] < 200 || b[i + 3] < 240 ? 128 : 128 + ((d[i] + d[i + 1] + d[i + 2]) - (b[i] + b[i + 1] + b[i + 2])) / 2.2;
-    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
-  }
-  x.putImageData(a, 0, 0);
-  return new THREE.CanvasTexture(c);
-}
+const quad = (uniforms, fragmentShader, extra) => new FullScreenQuad(new THREE.ShaderMaterial({
+  uniforms, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false,
+  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', ...extra,
+}));
 
 export class Viewer {
   constructor() {
@@ -102,44 +36,87 @@ export class Viewer {
     this.fallback = document.createElement('img'); this.fallback.className = 'flat';
     this.el.append(this.fallback, this.canvas);
     this.el.tabIndex = 0; this.el.setAttribute('role', 'img');
-    this.yaw = this.tYaw = -0.3; this.pitch = this.tPitch = 0.05; this.cache = new Map(); this.leaving = [];
-    try {
-      this.r = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
-    } catch { this.canvas.remove(); return; }
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.scene = new THREE.Scene();
-    this.cam = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
-    this.hemi = new THREE.HemisphereLight(); this.key = new THREE.DirectionalLight(); this.rim = new THREE.DirectionalLight();
-    this.rim.position.set(-3, 3, -4);
-    this.scene.add(this.hemi, this.key, this.rim);
-    this.shadow = this.makeShadow(); this.scene.add(this.shadow);
-    this.setLight('Noon', true);
+    this.yaw = this.tYaw = -0.3; this.pitch = this.tPitch = 0.09; this.sway = this.tSway = this.spin = this.lean = 0;
+    this.cache = new Map(); this.leaving = []; this.i = 0; this.weight = 0; this.n = 4; this.vy = 0;
+    this.field = C('#f0c65a'); this.tField = C('#f0c65a'); this.page = C('#000'); // page: how bright the lit page is, for reflections
+    try { this.r = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: true }); } catch { this.canvas.remove(); return; }
+    this.r.autoClear = false; this.r.setClearColor(0, 0); this.r.toneMapping = THREE.NoToneMapping;
+    this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
+    this.setup(); this.setLight('Noon', true);
     new ResizeObserver(() => this.resize()).observe(this.el);
     new IntersectionObserver(([e]) => { this.on = e.isIntersecting; if (this.on) this.kick(); }).observe(this.el);
     this.controls();
   }
 
-  makeShadow() {
-    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(0.45, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.16, 1.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; return m;
+  setup() {
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(20, 1, 0.5, 60);
+    const lamp = (near, far) => {
+      const l = new THREE.DirectionalLight(), s = l.shadow; l.castShadow = true; l.target.position.set(0, 0.6, 0);
+      s.mapSize.set(1024, 1024); s.radius = 2.5; s.bias = -0.0006; s.normalBias = 0.025;
+      Object.assign(s.camera, { left: -3.1, right: 3.1, top: 3.1, bottom: -3.1, near, far }); this.scene.add(l, l.target); return l;
+    };
+    this.key = lamp(1, 18); this.sky = lamp(1, 18);
+    this.fill = new THREE.HemisphereLight(); this.rim = new THREE.DirectionalLight(); this.rim.position.set(-3, 3.4, -4);
+    this.scene.add(this.fill, this.rim);
+
+    // The page itself is the ground: this plane shows only the light the shoe takes away.
+    this.ground = { full: { value: 1 }, mean: { value: 1 }, tint: { value: C('#000') } };
+    const m = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false });
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, this.ground);
+      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vG; void main() { vG = position.xy;');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float full, mean; uniform vec3 tint; varying vec2 vG; void main() {')
+        .replace('#include <opaque_fragment>', `float lit = dot(reflectedLight.directDiffuse, vec3(.3333));
+          float edge = 1. - smoothstep(.55, 1., length(vG / vec2(3.5, 2.6)));
+          gl_FragColor = vec4(tint, max(0., (full - lit) / mean) * edge);`);
+    };
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), m); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; this.scene.add(g);
+
+    // The room, seen only in reflections: dark, with a few feathered cards. Shape comes
+    // from the dark gaps between them.
+    const box = new THREE.Scene(), card = (p, w, h, v, tint = '#fff', roll = 0) => {
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: C(tint).multiplyScalar(v) } },
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'varying vec2 u;uniform vec3 c;void main(){vec2 e=smoothstep(vec2(0.),vec2(.16),u)*smoothstep(vec2(0.),vec2(.16),1.-u);gl_FragColor=vec4(c*e.x*e.y,1.);}' }));
+      b.position.set(...p); b.lookAt(0, 0, 0); b.rotateZ(roll); box.add(b);
+    };
+    box.background = new THREE.Color(0.1, 0.102, 0.11);
+    card([-4, 5, 5], 5, 3.4, 2.4, '#fff3e2', 0.2); card([6, 2.2, 2], 1.4, 6.5, 3.4, '#e8f0ff', 0.12); card([-6.5, 1, -2], 1.8, 7, 2.6, '#eef3ff');
+    card([0, 6.5, -3], 9, 2.2, 3.8); card([1.5, 1.2, 7.5], 0.5, 5, 1.5, '#fff', -0.5);
+    const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(box, 0.012).texture; pm.dispose();
+
+    this.add = quad({ t: { value: null } }, 'uniform sampler2D t;varying vec2 u;void main(){gl_FragColor=min(texture2D(t,u),vec4(7.));}',
+      { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
+    // One film curve, once, at the very end. Part of it holds the hue, so rust stays rust.
+    this.out = quad({ t: { value: null }, expo: { value: 1 } }, `uniform sampler2D t;uniform float expo;varying vec2 u;
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      vec3 curve(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+      vec3 film(vec3 c){float p=max(c.r,max(c.g,c.b));return mix(curve(c),c/max(p,1e-4)*curve(vec3(p)),.45);}
+      void main(){vec4 c=texture2D(t,u);float a=clamp(c.a,0.,1.);if(a<.002){gl_FragColor=vec4(0.);return;}
+        vec3 k=film(max(c.rgb/a,0.)*expo)*.988+vec3(.0025,.003,.0045);
+        k=mix(12.92*k,1.055*pow(max(k,0.),vec3(1./2.4))-.055,step(.0031308,k));
+        k+=(h(gl_FragCoord.xy)-.5)*.022*(1.-.5*k.g);
+        gl_FragColor=vec4(clamp(k,0.,1.)*a,a);}`, { blending: THREE.NoBlending });
   }
 
   controls() {
     let p = null;
-    this.el.addEventListener('pointerdown', (e) => { p = { x: e.clientX, y: e.clientY, yaw: this.tYaw, pitch: this.tPitch }; this.el.setPointerCapture(e.pointerId); this.el.classList.add('held'); });
+    this.el.addEventListener('pointerdown', (e) => { this.spin = 0; p = { x: e.clientX, y: e.clientY, yaw: this.tYaw, pitch: this.tPitch, d: 0, t: e.timeStamp }; this.held = true; this.el.setPointerCapture(e.pointerId); this.el.classList.add('held'); });
     this.el.addEventListener('pointermove', (e) => {
-      if (!p) return;
-      this.touched = true;
+      if (!p) { // The shoe leans a little towards the mouse.
+        if (calm || e.pointerType !== 'mouse') return;
+        const b = this.el.getBoundingClientRect(); this.tSway = ((e.clientX - b.left) / b.width - 0.5) * 0.16; return this.kick();
+      }
+      p.d = Math.max(p.d, Math.hypot(e.clientX - p.x, e.clientY - p.y)); if (p.d > 4) this.touched = true;
+      const was = this.tYaw, gap = Math.max(1, e.timeStamp - p.t); p.t = e.timeStamp;
       this.tYaw = THREE.MathUtils.clamp(p.yaw + (e.clientX - p.x) * 0.005, -MAX_YAW, MAX_YAW);
-      this.tPitch = THREE.MathUtils.clamp(p.pitch + (e.clientY - p.y) * 0.003, -0.08, MAX_PITCH);
+      this.spin = THREE.MathUtils.lerp(this.spin, ((this.tYaw - was) / gap) * 1000, 0.5);
+      this.tPitch = THREE.MathUtils.clamp(p.pitch + (e.clientY - p.y) * 0.003, 0.02, MAX_PITCH);
       this.kick();
     });
-    const up = () => { p = null; this.el.classList.remove('held'); };
-    this.el.addEventListener('pointerup', up); this.el.addEventListener('pointercancel', up);
+    const up = (e) => { if (p && p.d < 5) this.hop(); if (!p || calm || e.timeStamp - p.t > 80) this.spin = 0; this.held = false; this.kick(); p = null; this.el.classList.remove('held'); };
+    this.el.addEventListener('pointerup', up); this.el.addEventListener('pointercancel', () => { p = null; this.held = false; this.spin = 0; this.el.classList.remove('held'); });
+    this.el.addEventListener('pointerleave', () => { this.tSway = 0; this.kick(); });
     this.el.addEventListener('keydown', (e) => {
       const d = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (!d) return;
       e.preventDefault(); this.touched = true;
@@ -152,33 +129,53 @@ export class Viewer {
   resize() {
     if (!this.r) return;
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
-    this.r.setSize(w, h, false); this.cam.aspect = w / h;
+    const ratio = this.low ? 1 : Math.min(devicePixelRatio, innerWidth < 820 ? 1.75 : 2), W = Math.round(w * ratio), H = Math.round(h * ratio);
+    if (this.W === W && this.H === H) return this.kick();
+    this.W = W; this.H = H; this.r.setPixelRatio(1); this.r.setSize(W, H, false);
+    this.shot?.dispose(); this.sum?.dispose();
+    const float = this.r.extensions.has('EXT_float_blend') && this.r.extensions.has('EXT_color_buffer_float');
+    this.shot = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
+    this.sum = new THREE.WebGLRenderTarget(W, H, { type: float ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    this.weight = 0; this.cam.aspect = w / h;
     // Fit the shoe's length to the box, whatever shape the box is.
-    const t = Math.tan(THREE.MathUtils.degToRad(12));
-    this.dist = Math.max((L * 1.18) / 2 / (t * this.cam.aspect), 2.6 / 2 / t);
-    this.cam.updateProjectionMatrix(); this.kick();
+    const t = Math.tan(THREE.MathUtils.degToRad(this.cam.fov / 2));
+    this.dist = Math.max((L * 1.2) / 2 / (t * this.cam.aspect), 2.75 / 2 / t); this.kick();
   }
 
-  setLight(name, instant) { this.light = LIGHTS[name]; if (instant) this.blend(1); this.kick(); }
+  setLight(name, instant) { this.light = LIGHTS[name]; if (instant || !this.now) this.now = { ...this.light, keyC: C(this.light.keyC), sky: C(this.light.sky), rimC: C(this.light.rimC), pos: new V(...this.light.pos) }; this.lit = 0; this.kick(); }
+  // The page's colour, so the shoe can pick up its bounce.
+  setField(hex) { this.tField.set(hex); this.lit = 0; this.kick(); }
+
   blend(k) {
-    const l = this.light, c = (s) => new THREE.Color(s);
-    this.hemi.intensity += (l.amb - this.hemi.intensity) * k; this.key.intensity += (l.key - this.key.intensity) * k; this.rim.intensity += (l.rim - this.rim.intensity) * k;
-    this.hemi.color.lerp(c(l.sky), k); this.hemi.groundColor.lerp(c(l.ground), k); this.key.color.lerp(c(l.keyC), k); this.rim.color.lerp(c(l.rimC), k);
-    this.key.position.lerp(new THREE.Vector3(...l.pos), k);
+    const l = this.light, n = this.now;
+    for (const f of ['key', 'size', 'amb', 'floor', 'rim', 'shade', 'expo']) n[f] += (l[f] - n[f]) * k;
+    for (const f of ['keyC', 'sky', 'rimC']) n[f].lerp(C(l[f]), k);
+    n.pos.lerp(new V(...l.pos), k); this.field.lerp(this.tField, k); this.lit = (this.lit || 0) + k;
+    const share = 1 - SKY;
+    this.fill.color.copy(n.sky); this.fill.groundColor.copy(this.field).multiplyScalar(n.floor); this.fill.intensity = n.amb * Math.PI * share;
+    this.rim.color.copy(n.rimC); this.rim.intensity = n.rim;
+    this.ground.tint.value.copy(this.field).multiplyScalar(0.07);
+    const kd = n.pos.clone().normalize();
+    this.out.material.uniforms.expo.value = n.expo;
+    this.page.copy(this.field).multiplyScalar(n.floor * ((n.key * kd.y) / Math.PI + n.amb));
+    this.ground.mean.value = ((n.key * kd.y * lum(n.keyC)) / Math.PI + n.amb * SKY * lum(n.sky)) / n.shade;
   }
 
   async load(shoe) {
     if (this.cache.has(shoe.slug)) return this.cache.get(shoe.slug);
     const job = (async () => {
       const img = new Image(); img.src = shoe.image; await img.decode();
-      const map = skin(img); map.colorSpace = THREE.SRGBColorSpace;
+      const leather = !!shoe.drawing, cv = skin(img), map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy());
-      const mat = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide,
-        map, bumpMap: reliefTexture(img), bumpScale: shoe.drawing ? 0.35 : 1.4,
-        roughness: shoe.drawing ? 0.5 : 0.92, sheen: shoe.drawing ? 0 : 0.18, sheenRoughness: 0.6, sheenColor: new THREE.Color(shoe.field),
+      const mat = new THREE.MeshPhysicalMaterial({
+        side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, map, bumpMap: reliefTexture(img, leather), bumpScale: leather ? 1.2 : 3,
+        roughness: leather ? 0.46 : 0.9, envMapIntensity: leather ? 0.6 : 0.4,
+        sheen: leather ? 0 : 0.1, sheenRoughness: 0.55, sheenColor: C(shoe.field),
       });
-      const m = new THREE.Mesh(buildGeometry(img), mat); m.userData.dark = shoe.drawing ? 0.94 : 1; mat.color.setScalar(m.userData.dark);
-      return m;
+      dress(mat, leather, this.page, SOLE);
+      const geo = buildGeometry(img), m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true;
+      if (leather) mat.color.setScalar(0.94); else m.add(buildNap(geo, cv));
+      const g = new THREE.Group(); g.add(m); return g;
     })();
     this.cache.set(shoe.slug, job); return job;
   }
@@ -191,27 +188,86 @@ export class Viewer {
     if (this.want !== shoe.slug || this.mesh === mesh) return;
     if (this.mesh) { if (calm) this.scene.remove(this.mesh); else this.leaving.push(this.mesh); }
     this.leaving = this.leaving.filter((m) => m !== mesh);
-    this.mesh = mesh; mesh.position.y = calm || !this.el.classList.contains('live') ? 0 : -3.4;
+    this.mesh = mesh; this.vy = 0; mesh.scale.set(1, 1, 1);
+    if (calm) mesh.position.y = 0; else { mesh.position.y = 3.3; this.air = true; this.vy = -2; }
     this.scene.add(mesh); this.el.classList.add('live');
-    if (!this.touched) { this.yaw = calm ? -0.3 : 0.25; this.tYaw = -0.3; }
-    this.kick();
+    if (!this.touched) { this.yaw = calm ? -0.3 : 0.15; this.tYaw = -0.3; }
+    this.weight = 0; this.kick();
   }
 
-  kick() { if (!this.raf && this.on && this.r) { this.last = performance.now(); this.raf = requestAnimationFrame((t) => this.tick(t)); } }
+  hop(v = 2.5) { if (calm || !this.mesh || this.air) return; this.vy = v; this.air = true; this.kick(); }
+  kick() { this.settled = false; this.el.classList.remove('settled'); if (!this.raf && this.on && this.r && this.sum) { this.last = 0; this.raf = requestAnimationFrame((t) => this.tick(t)); } }
+
+  // Moves everything on by dt. Returns true while something is still moving.
+  step(dt) {
+    const k = calm ? 1 : 1 - Math.exp(-dt * (this.held || this.spin ? 16 : 7)), y0 = this.yaw, p0 = this.pitch, s0 = this.sway;
+    this.yaw += (this.tYaw - this.yaw) * k; this.pitch += (this.tPitch - this.pitch) * k; this.sway += (this.tSway - this.sway) * k;
+    if (this.spin && !this.held) { // let go mid-turn and it carries on, fading in about 0.3 s
+      this.tYaw = THREE.MathUtils.clamp(this.tYaw + this.spin * dt, -MAX_YAW, MAX_YAW); this.spin *= Math.exp(-dt / 0.12); if (Math.abs(this.spin) < 0.02) this.spin = 0;
+    }
+    // The body leans a touch late into a turn, which is what gives it weight.
+    const l0 = this.lean; if (!calm) this.lean += (THREE.MathUtils.clamp((this.yaw - y0) / dt, -3, 3) * 0.022 - this.lean) * (1 - Math.exp(-dt * 6));
+    let busy = Math.abs(this.lean - l0) > 1e-4 || Math.abs(this.yaw - y0) + Math.abs(this.pitch - p0) + Math.abs(this.sway - s0) > 2e-4;
+    if (this.lit < 5) { this.blend(calm ? 1 : k * 0.8); if (calm) this.lit = 9; busy = true; }
+    const m = this.mesh;
+    if (m) {
+      if (this.air) {
+        busy = true; this.vy -= 17 * dt; m.position.y += this.vy * dt;
+        if (m.position.y <= 0) { // lands on its sole, with one small bounce
+          const hit = -this.vy; m.position.y = 0; this.sq = Math.min(0.055, hit * 0.007); this.sqv = 0;
+          if (hit > 4) this.el.dispatchEvent(new CustomEvent('land', { bubbles: true }));
+          this.vy = hit * 0.24; if (this.vy < 0.7) { this.vy = 0; this.air = false; }
+        }
+      }
+      if (this.sq) { // the sole gives, then springs back
+        busy = true; this.sqv = (this.sqv || 0) + (-420 * this.sq - 24 * (this.sqv || 0)) * dt; this.sq += this.sqv * dt;
+        if (Math.abs(this.sq) < 4e-4 && Math.abs(this.sqv) < 0.01) this.sq = 0;
+        m.scale.set(1 + this.sq * 0.35, 1 - this.sq, 1 + this.sq * 0.35);
+      }
+      m.rotation.set(-this.lean, this.yaw + this.sway, this.air ? Math.min(0.12, m.position.y * 0.05) : 0);
+    }
+    this.leaving = this.leaving.filter((o) => { busy = true; o.position.y += dt * (3 + o.position.y * 7); o.rotation.z = o.position.y * 0.05; if (o.position.y > 4.6) { this.scene.remove(o); return false; } return true; });
+    return busy;
+  }
+
+  sample() {
+    const i = this.i++, n = this.now, cam = this.cam, yaw = this.yaw + this.sway;
+    // Lens: the eye moves over the aperture, the plane of focus stays put.
+    const D = this.dist, cy = 0.8, cx = -Math.sin(yaw) * 0.28, [lx, ly] = disc(rnd(i, 0), rnd(i, 1), 0.07);
+    cam.updateProjectionMatrix(); cam.position.set(cx, cy + Math.sin(this.pitch) * D, Math.cos(this.pitch) * D); cam.lookAt(cx, cy, 0);
+    cam.translateX(lx); cam.translateY(ly);
+    const e = cam.projectionMatrix.elements, focus = D - 0.45;
+    e[8] += (-e[0] * lx) / focus + ((rnd(i, 2) - 0.5) * 2.2) / this.W; e[9] += (-e[5] * ly) / focus + ((rnd(i, 3) - 0.5) * 2.2) / this.H;
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    // Key: a point somewhere on a rectangular softbox.
+    const kd = n.pos.clone().normalize(), a = new V(0, 1, 0).cross(kd).normalize(), b = kd.clone().cross(a), u = (rnd(i, 4) - 0.5) * 0.54 * n.size, v = (rnd(i, 5) - 0.5) * 0.38 * n.size;
+    kd.addScaledVector(a, u).addScaledVector(b, v).normalize();
+    this.key.position.copy(kd).multiplyScalar(9).add(this.key.target.position); this.key.color.copy(n.keyC); this.key.intensity = n.key;
+    // Sky: one direction out of all of them. Below the horizon it is the page's colour.
+    const z = rnd(i, 6) * 2 - 1, t = rnd(i, 7) * Math.PI * 2, q = Math.sqrt(1 - z * z), sd = new V(Math.cos(t) * q, z, Math.sin(t) * q);
+    this.sky.position.copy(sd).multiplyScalar(9).add(this.sky.target.position);
+    this.sky.color.copy(this.field).multiplyScalar(n.floor).lerp(n.sky, smooth(z, -0.12, 0.2)); this.sky.intensity = n.amb * 4 * Math.PI * SKY;
+    this.ground.full.value = (n.key * Math.max(0, kd.y) * lum(n.keyC) + this.sky.intensity * Math.max(0, z) * lum(this.sky.color)) / Math.PI;
+    this.mesh?.traverse((o) => { const f = o.material?.uniforms?.keyDir; if (f) { f.value.copy(kd); o.material.uniforms.keyL.value.copy(n.keyC).multiplyScalar(n.key / Math.PI); o.material.uniforms.up.value.copy(n.sky).multiplyScalar(n.amb); o.material.uniforms.dn.value.copy(this.field).multiplyScalar(n.floor * n.amb); o.material.uniforms.seed.value = i % 64; } });
+    const r = this.r;
+    r.setRenderTarget(this.shot); r.clear(); r.render(this.scene, cam);
+    this.add.material.uniforms.t.value = this.shot.texture; this.add.material.blendAlpha = 1 / ++this.weight;
+    r.setRenderTarget(this.sum); if (this.weight === 1) r.clear(); this.add.render(r);
+  }
 
   tick(t) {
-    this.raf = 0;
-    const dt = Math.min(0.05, (t - this.last) / 1000 || 0.016); this.last = t;
-    const k = 1 - Math.exp(-dt * 6), float = calm ? 0 : Math.sin(t / 1100) * 0.045 + 0.06;
-    this.yaw += (this.tYaw - this.yaw) * (calm ? 1 : k); this.pitch += (this.tPitch - this.pitch) * (calm ? 1 : k);
-    this.blend(calm ? 1 : k * 0.7);
-    if (this.mesh) { this.mesh.position.y += (float - this.mesh.position.y) * (calm ? 1 : k); this.mesh.rotation.y = this.yaw; }
-    this.leaving = this.leaving.filter((m) => { m.position.y += dt * (3 + m.position.y * 5); m.rotation.y = this.yaw; if (m.position.y > 4.5) { this.scene.remove(m); return false; } return true; });
-    const lift = this.mesh ? Math.min(1, Math.abs(this.mesh.position.y) / 1.2) : 1;
-    this.shadow.rotation.z = this.yaw; this.shadow.material.opacity = 0.75 * (1 - lift);
-    const cy = 0.82, cx = -Math.sin(this.yaw) * 0.32; this.cam.position.set(cx, cy + Math.sin(this.pitch) * this.dist, Math.cos(this.pitch) * this.dist); this.cam.lookAt(cx, cy, 0);
-    this.r.render(this.scene, this.cam);
-    const busy = !calm || Math.abs(this.tYaw - this.yaw) > 1e-3;
-    if (busy && this.on) this.raf = requestAnimationFrame((n) => this.tick(n));
+    this.raf = 0; const gap = this.last ? t - this.last : 16; this.last = t;
+    const moving = this.step(Math.min(0.034, Math.max(0.001, gap / 1000)));
+    // Spend what the device can afford: more samples when frames are quick, fewer when not.
+    if (gap > 26) this.n = Math.max(1, this.n - 1); else if (gap < 19 && this.n < 10) this.n += 0.25;
+    if (gap > 120 && this.n === 1 && !this.low && (this.slow = (this.slow || 0) + 1) > 6) { this.low = true; this.resize(); }
+    // In motion the old samples fade out over a few frames, which reads as motion blur.
+    // On a slow device frames are too far apart for that and would ghost, so each starts fresh.
+    if (moving) { this.weight = gap > 40 ? 0 : Math.min(this.weight, Math.floor(this.n) * 2); this.still = 0; }
+    else if (!this.still) { this.weight = Math.min(this.weight, 2); this.still = 1; }
+    const n = moving && gap > 40 ? 2 : Math.floor(this.n); for (let j = 0; j < n; j++) this.sample();
+    this.r.setRenderTarget(null); this.r.clear(); this.out.material.uniforms.t.value = this.sum.texture; this.out.render(this.r);
+    if ((moving || this.weight < STILL) && this.on) this.raf = requestAnimationFrame((x) => this.tick(x)); else { this.settled = true; this.el.classList.add('settled'); }
   }
 }
+const lum = (c) => (c.r + c.g + c.b) / 3;

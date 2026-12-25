@@ -1,6 +1,8 @@
 import { SHOES, bySlug } from '../data/shoes.js';
 import { SHOP, rupees } from '../config.js';
 import { LIGHTS } from '../viewer.js';
+import { lt, digits } from '../lettering.js';
+import { letters } from '../motion.js';
 
 const price = (s) => (s.price ? rupees(s.price) : 'Price at launch');
 export const drawingNote = (s) => (s.drawing ? '<small class="note">Drawing. Photograph to follow.</small>' : '');
@@ -36,15 +38,16 @@ export function homeView() {
   </section>
 
   <section class="say">
-    <p class="big">${SHOP.tagline.join('<br>')}</p>
+    <p class="big" data-reveal>${SHOP.tagline.map((t) => lt(t)).join('<br>')}</p>
+    <svg class="stitch" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true" data-reveal><mask id="sew"><path class="sew" pathLength="1" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></mask><path mask="url(#sew)" d="M0 40C200 40 240 8 420 8S640 52 820 52 1040 20 1200 20"/></svg>
     <p>Zeppelin makes sneakers finished by hand in India. There are three of them. One is white leather and goes with everything. Two are suede and don’t try to.</p>
   </section>
 
   <section id="shoes" class="tiles" aria-label="All three shoes">
     ${SHOES.map((s) => `
-    <article class="tile" style="--field:${s.field};--ink:${s.ink}">
+    <article class="tile" data-reveal style="--field:${s.field};--ink:${s.ink}">
       <a href="#/shoes/${s.slug}" aria-label="${s.line}, ${s.colour}">
-        <h2>${s.line}</h2>
+        <h2>${lt(s.line.toUpperCase())}</h2>
         <img src="${s.image}" alt="${s.alt}" width="2000" height="960" loading="lazy">
       </a>
       <div class="tile-meta"><p><b>${s.colour}</b><span>${price(s)}</span></p>${drawingNote(s)}
@@ -55,31 +58,31 @@ export function homeView() {
   </section>
 
   <section class="closer" id="craft">
-    <div class="closer-head"><h2>Look closer at the Altitude</h2>
+    <div class="closer-head"><h2 data-reveal>${lt('Look closer at the Altitude')}</h2>
       <div class="lights" role="group" aria-label="Colour">${['altitude-forest', 'altitude-mustard'].map((k, i) => `<button data-macro="${k}" aria-pressed="${!i}">${bySlug(k).colour}</button>`).join('')}</div></div>
     <div class="macro"><img data-macroimg src="${bySlug('altitude-forest').image}" alt="Close view of the Altitude" width="2000" height="960"></div>
     <div class="details">${DETAILS.map((d, i) => `<button data-detail="${d[2]},${d[3]},${d[4]}" aria-pressed="${!i}"><b>${d[0]}</b><span>${d[1]}</span></button>`).join('')}</div>
   </section>
 
   <section class="layers">
-    <h2>What’s in a Voyager</h2>
-    <dl>${LAYERS.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}</dd><dd class="from">${c}</dd></div>`).join('')}</dl>
+    <h2 data-reveal>${lt('What’s in a Voyager')}</h2>
+    <dl data-reveal>${LAYERS.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${lt(b)}</dd><dd class="from">${c}</dd></div>`).join('')}</dl>
     <div class="layers-foot"><p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top audit grade. The hides keep their full grain, so the upper creases and softens to the way you walk.</p><a class="btn" href="#/shoes/voyager">See the Voyager, ${rupees(bySlug('voyager').price)}</a></div>
   </section>
 
   <section class="fit" id="fit">
-    <h2>Find your Voyager size</h2>
+    <h2 data-reveal>${lt('Find your Voyager size')}</h2>
     <div class="fit-in">
       <div class="lights" role="group" aria-label="Fit"><button data-fit="men" aria-pressed="true">Men’s</button><button data-fit="women" aria-pressed="false">Women’s</button></div>
       <label for="usual">The UK size you usually wear</label>
       <input id="usual" type="range" min="7" max="13" value="8" step="1">
-      <div class="fit-out" aria-live="polite"><p>Usually <b data-usual>8</b></p><p>Order <b data-order>7</b></p></div>
+      <div class="fit-out" aria-live="polite"><p>Usually <b data-usual></b></p><p>Order <b data-order></b></p></div>
       <p data-fitnote></p>
     </div>
   </section>
 
   <section class="help" id="help">
-    <h2>Before you buy</h2>
+    <h2 data-reveal>${lt('Before you buy')}</h2>
     <div>
       <details open><summary>Delivery</summary><p>Free on every prepaid order. ${SHOP.delivery}, anywhere in India. We don’t ship abroad yet.</p></details>
       <details><summary>Returns</summary><p>You have ${SHOP.returnsDays} days from delivery. Keep the shoes unworn, the seal intact and everything in its box, then write to <a href="mailto:${SHOP.email}">${SHOP.email}</a> with your order ID, the reason and your unboxing video. A courier collects from your door. Refunds take 2 to 3 working days.</p></details>
@@ -96,13 +99,13 @@ export function bindHome(root, { viewer, setField }) {
 
   const fitWord = () => {
     word.style.fontSize = '100px';
-    const el = word.firstElementChild; if (!el) return;
-    el.style.animation = 'none'; const w = el.getBoundingClientRect().width; el.style.animation = '';
-    word.style.fontSize = `${(100 * (innerWidth * 0.955)) / w}px`;
+    const el = word.querySelector('.wd'); if (!el) return;
+    // As wide as the page, unless that would leave no room for the shoe.
+    word.style.fontSize = `${Math.min((100 * innerWidth * 0.955) / el.getBoundingClientRect().width, q('.hero').clientHeight * 0.72)}px`;
   };
   const pick = (slug) => {
     const s = bySlug(slug);
-    word.innerHTML = `<span>${s.line}</span>`; fitWord();
+    word.innerHTML = lt(s.line.toUpperCase()); fitWord();
     press(all('[data-pick]'), q(`[data-pick="${slug}"]`));
     q('[data-herotext]').innerHTML = `<b>${s.colour}</b>${s.blurb}${drawingNote(s)}`;
     const a = q('[data-herolink]'); a.href = `#/shoes/${slug}`; a.textContent = s.price ? `Choose your size, ${rupees(s.price)}` : 'Reserve your size';
@@ -110,7 +113,9 @@ export function bindHome(root, { viewer, setField }) {
   };
   viewer.mount(q('[data-stage]'));
   pick(SHOES[0].slug);
-  document.fonts.ready.then(fitWord); addEventListener('resize', fitWord);
+  addEventListener('resize', fitWord);
+
+  letters(q('.hero'), word);
 
   const img = q('[data-macroimg]'), box = q('.macro');
   const look = (b) => {
@@ -124,10 +129,12 @@ export function bindHome(root, { viewer, setField }) {
   img.complete ? again() : img.addEventListener('load', again, { once: true });
   const ro = new ResizeObserver(again); ro.observe(box);
 
-  let women = false;
+  let women = false, was = null;
   const size = () => {
     const r = q('#usual'); r.min = women ? 3 : 7; r.max = women ? 8 : 13;
-    const u = +r.value; q('[data-usual]').textContent = u; q('[data-order]').textContent = women ? u : u - 1;
+    const u = +r.value; const roll = (el, n) => { if (el.dataset.n === String(n)) return; el.dataset.n = n; el.dataset.roll = was === null ? '' : u > was ? 'up' : 'down'; el.innerHTML = digits(n); };
+    roll(q('[data-usual]'), u); roll(q('[data-order]'), women ? u : u - 1); was = u;
+    r.style.setProperty('--at', (u - r.min) / (r.max - r.min));
     q('[data-fitnote]').textContent = women ? 'The women’s Voyager is true to size.' : 'The men’s Voyager runs roomy and a little wide. Go one size down.';
   };
   size(); q('#usual').addEventListener('input', size);
