@@ -221,8 +221,9 @@ export class Viewer {
     this.weight = 0; this.kick();
   }
 
-  // Gets the other shoes ready while nothing is happening, so picking one is instant.
-  async prepare(shoes) { for (const s of shoes) { while (this.r && !this.settled && !this.dead) await new Promise((ok) => setTimeout(ok, 250)); if (!this.r || this.dead) return; await this.load(s, true).catch(() => {}); } }
+  // Gets the other shoes ready while nothing is happening, so picking one is instant. A slow
+  // device skips this and makes each one when it is picked.
+  async prepare(shoes) { for (const s of shoes) { while (this.r && !this.settled && !this.dead) await new Promise((ok) => setTimeout(ok, 250)); if (!this.r || this.dead || this.pace.low) return; await this.load(s, true).catch(() => {}); } }
 
   hop(v = 2.5) { if (calm || !this.mesh || this.air) return; this.vy = v; this.air = true; this.kick(); }
   kick() { if (this.settled) { this.settled = false; this.el.classList.remove('settled'); } if (!this.raf && !this.dead && this.on && this.r && this.rest) { this.last = 0; this.raf = requestAnimationFrame((t) => this.tick(t)); } }
@@ -300,13 +301,16 @@ export class Viewer {
     } else {
       if (this.pace.low && !this.eased) { this.eased = true; this.resize(); }
       if (this.weight && performance.now() - this.scrolled < 150) return this.on ? again() : undefined; // scrolling comes first
-      if (!this.still) { this.use(this.rest); this.still = 1; }
+      if (!this.still) { this.use(this.rest); this.still = 1; this.spent = 0; }
+      this.spent += gap;
       for (let j = this.pace.refine(this.W * this.H); j > 0; j--) this.sample();
     }
     if (!this.ready && this.mesh && (this.shown = (this.shown || 0) + 1) > 2) { this.ready = true; this.el.classList.add('live'); }
     if (this.dead) return;
     this.r.setRenderTarget(null); this.r.clear(); this.out.material.uniforms.t.value = this.on3d.sum.texture; this.out.render(this.r);
-    if ((moving || this.weight < (this.pace.low ? 64 : STILL)) && this.on) again(); else { this.settled = true; this.el.classList.add('settled'); }
+    // Good enough after four seconds of drawing: a slow device has better things to do.
+    const done = this.weight >= STILL || (this.spent > 4000 && this.weight >= 12);
+    if ((moving || !done) && this.on) again(); else { this.settled = true; this.el.classList.add('settled'); }
   }
 }
 const lum = (c) => (c.r + c.g + c.b) / 3;
