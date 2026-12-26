@@ -1,0 +1,90 @@
+
+> zeppelin-store@1.0.0 check
+> npm run build && node tools/check-pace.mjs && node tools/check-theme.mjs && node tools/check-site.mjs
+
+
+> zeppelin-store@1.0.0 build
+> node tools/build.mjs
+
+built: zeppelin.css 40 KB  zeppelin.js 20 KB  viewer.js 586 KB (loaded later)
+ok  fast laptop, 60 Hz: 60 frames a second, 0.0% uneven
+ok  fast laptop, 120 Hz: 120 frames a second, 0.0% uneven
+ok  plain laptop, 60 Hz: 60 frames a second, 0.0% uneven
+ok  good phone, 120 Hz: 120 frames a second, 0.0% uneven
+ok  middling phone, 60 Hz: 60 frames a second, 0.0% uneven
+ok  old phone, 60 Hz: 60 frames a second, 0.0% uneven
+Theme check: 0 errors, 0 warnings
+ok    /products/altitude/ is sound on a phone
+ok    / is sound on a phone
+ok    /products/voyager-women/ is sound on a phone
+ok    /products/voyager/ is sound on a phone
+ok    /collections/all/ is sound on a phone
+ok    /collections/ is sound on a phone
+ok    /products/zeppelin-clean-sneaker-cleaning-kit/ is sound on a phone
+ok    /products/sage/ is sound on a phone
+ok    /cart/ is sound on a phone
+ok    /search/ is sound on a phone
+ok    /pages/checkout/ is sound on a phone
+ok    /pages/contact/ is sound on a phone
+ok    /nope/ is sound on a phone
+ok    no size, no sale
+ok    usually UK 9: the size chart picks UK 8 and readies the button
+ok    the address remembers the size
+ok    a pair and its free kit come to ₹4,950, saving ₹1,199, as the real shop charges
+ok    the size can be changed in the bag
+ok    “Buy it now” goes straight to checkout, gift note and all
+ok    / walks round the shoe in 4 steps
+ok    missing details are pointed out, each beside its box
+ok    searching “suede” finds the Altitude and the Sage
+ok    photos open full screen, turn with the arrow keys and close
+ok    the PIN code fills in the state
+ok    search understands colours, slips and questions
+ok    a reload keeps what was typed
+ok    all 9 reviews are there, 3 of them about work
+ok    /products/voyager/ walks round the shoe in 6 steps
+ok    a size tapped on the home page brings its free kit
+ok    taking the pair out takes its free kit along
+ok    payment opens on the real shop with the pair, the kit, the code and the address
+ok    without a size, the page says so under the sizes
+ok    two options pick the right pair
+ok    /products/altitude/ walks round the shoe in 5 steps
+ok    usually UK 10 adds a UK 9
+ok    reserving fills in the shoe and size
+ok    the women’s size finder carries the size over
+ok    search engines get the price people pay, and the nine reviews
+ok    without script you can still choose and buy
+ok    choosing the Sage turns the page green
+ok    /products/sage/ walks round the shoe in 5 steps
+ok    voyager: 9 photos load, and the button stays beside them
+ok    altitude: 8 photos load, and the button stays beside them
+ok    sage: 8 photos load, and the button stays beside them
+ok    / shows the real rating
+ok    reviews are there, and no sales figure is made up
+ok    every shoe picture loads
+ok    altitude: its story has all 3 pictures
+ok    /products/voyager/ shows the real rating
+ok    /products/altitude/ claims no stars of its own
+ok    the offer shows on its last day, in the price and in the bag
+ok    /products/sage/ claims no stars of its own
+ok    sage: its story has all 3 pictures
+ok    without 3D you see the photo
+ok    /products/voyager-women/ claims no stars of its own
+ok    the day after, the price, kit, banner and bag are back to normal
+ok    voyager: its story has all 3 pictures
+ok    voyager-women: no story, as planned
+ok    the first addresses of the Altitude and Sage still work
+ok    on a phone a buy button is always in reach, never twice, asks for a size, then adds the pair
+ok    home page needs 168 KB before the 3D
+ok    it runs on 7.9 KB of script
+ok    nothing jumps while loading
+ok    forced dark mode leaves the colours alone
+ok    3D starts cleanly
+ok    a new shoe shows its photo while its 3D is made
+ok    going closer lights the stitches
+ok    3D comes back after the graphics card gives up
+ok    19 links on the site all work
+ok    old and new files cannot mix
+ok    no em dashes
+note  home page on a phone: 168 KB before the 3D, 7.9 KB of it script; loaded in 129 ms here; layout shift 0.000; largest item flat
+
+All good

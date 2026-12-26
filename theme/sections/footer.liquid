@@ -7,7 +7,7 @@
 {%- if section.settings.email != blank -%}<a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>{%- endif -%}
 </nav></div>
 {%- if section.settings.show_payment -%}<p class="pay">{%- for type in shop.enabled_payment_types -%}{{ type | payment_type_svg_tag }}{%- endfor -%}</p>{%- endif -%}
-<div class="footword" aria-hidden="true" data-reveal>{% render 'lettering', text: 'ZEPPELIN' %}</div></footer>
+<div class="footword" aria-hidden="true" data-reveal>{% render 'logo-word' %}</div></footer>
 {% schema %}
 {"name":"Footer","settings":[{"type":"text","id":"text","label":"Text"},{"type":"link_list","id":"menu","label":"Menu","default":"footer"},{"type":"text","id":"email","label":"Email"},{"type":"checkbox","id":"show_payment","label":"Show payment icons","default":true}],"enabled_on":{"groups":["footer"]}}
 {% endschema %}

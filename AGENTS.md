@@ -17,6 +17,9 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - `src/js/stage.js` decides if and when 3D loads. `viewer.js` is loaded only by it
 - `tools/engine.mjs` imitates Shopify's Liquid. `tools/demo.js` imitates the cart. Neither ships in the theme
 
+- `src/js/walk.js` is the scrolling scene. It borrows the one viewer from `stage.js` (`lend`, `giveBack`). Never make a second one. A step with `full` shows a photo over it
+- `src/js/checkout.js` is loaded only on the checkout page. Payment itself is always Shopify's
+
 ## Never
 
 - Commit the Barge Black font, or load it as a web font. Only drawn words, through `tools/lettering.mjs`
@@ -32,6 +35,8 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - A product with the tag `reserve`, a price of 0, or no product at all shows the reserve form in place of buying
 - The photo and the 3D shoe must sit in the same place. If you move one in CSS, move the other
 - `pace.js` decides how much the 3D shoe draws while it moves, and `npm run check` tests it on six made-up devices. Never raise the work until frames drop: that is the stutter
+- The lit stitches are the seams in `src/js/seams.js`, traced from each cut-out, drawn by `thread.js`. A changed cut-out needs new lines
+- The logo is drawn from the shop's file. Never redraw it, set it in the headline font or recolour the Z
 - Heavy work in `viewer.js` stops for `pause()` between steps. Keep each step under about 50 ms
 - The shoe must look the same moving and still. Every frame stands alone and its light never changes: no averaging over time while it moves. The soft shadow comes from `shade.js`, 40 fixed directions in one go. `viewer.live` is set only after a few frames
 - Suede barely reflects. If a pale haze slides over it, a lamp card or the page is being reflected. `soleLine` in `shoe-mesh.js` says where rubber stops: measure it again for a shoe with another sole
@@ -44,6 +49,10 @@ A Shopify theme (Online Store 2.0) and a static preview of it. One source, two o
 - The 3D has to earn its place: the photo stays until the viewer has checked that it drew something, and comes back if the graphics card gives up
 - The stories (`craft-story.liquid`) say only what Zeppelin has said about each shoe. The Voyager is made by hand in India with Dutch leather; nobody has said that about the Altitude or Sage, so their stories don't either
 - The studio photos are made with an image model. Compare a new one with `src/cutouts/` at full size before you use it: panels, stitching, tongue tag, sole. Never call them photographs of the real pair
+
+- The offer lives in theme settings. Wrap what belongs to it in `data-offer`, and its replacement in `data-no-offer`. `offer-on.liquid` decides on the server, `offer-over` on the page if it was kept too long
+- `demo.js` works out the offer like the real shop does. If the shop's offer changes, compare the two again
+- Shopify wraps every section in a div, so `position: sticky` goes on the wrapper
 
 ## Words
 

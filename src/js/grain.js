@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { THREAD_PARS, THREAD_SKIN, THREAD_GLOW, THREAD_DIM } from './thread.js';
 
 // Tileable surface grain, adapted from the studio realism kit supplied for this project
 // (original code, free to reuse). One height field drives tilt, roughness and colour
@@ -61,16 +62,18 @@ const RUBBER = `
   g = grain(kitBlast,3.6,.24*soleM); slope += g.xyz; rough += soleM*(.16*(g.w-.5)-.30); tint *= 1.+.10*soleM*(g.w-.5);`;
 
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('three.js changed near: ' + a.slice(0, 60)); return s.replace(a, () => b); };
-export function dress(mat, leather, page, sole) {
+export function dress(mat, leather, page, sole, thread, lit, lamp) {
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { kitBlast: { value: blastTex() }, kitSkin: { value: leather ? pebbleTex() : blastTex() }, kitPage: { value: page }, kitSole: { value: sole } });
+    Object.assign(s.uniforms, { kitBlast: { value: blastTex() }, kitSkin: { value: leather ? pebbleTex() : blastTex() }, kitPage: { value: page }, kitSole: { value: sole }, kitThread: { value: thread }, kitLit: { value: lit }, kitLamp: { value: lamp } });
     s.vertexShader = swap('varying vec3 vRest, vRestN, vWorldP;\n' + s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\n vRest = position; vRestN = normal; vWorldP = (modelMatrix*vec4(position,1.)).xyz;');
-    let f = swap(s.fragmentShader, '#include <common>', '#include <common>\n' + PARS);
+    let f = swap(s.fragmentShader, '#include <common>', '#include <common>\n' + PARS + THREAD_PARS);
     f = swap(f, '#include <map_fragment>', `#include <map_fragment>
       float hi = max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), sat = 1.-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))/max(hi,1e-3);
       float along = clamp((vRest.x/4.+.5)*8.,0.,7.999); int step9 = int(along); float edge = mix(kitSole[step9],kitSole[step9+1],fract(along));
       float soleM = 1.-smoothstep(edge-.012,edge+.012,vRest.y), skinM = (1.-soleM)*${leather ? '1.' : 'max(smoothstep(.3,.55,sat),1.-smoothstep(.01,.05,hi))'};
-      ${leather ? '' : 'diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.08)) + .006*skinM*(1.-smoothstep(.0,.06,hi));'}`);
+      ${leather ? '' : 'diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.08)) + .006*skinM*(1.-smoothstep(.0,.06,hi));'}${THREAD_SKIN}`);
+    f = swap(f, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + THREAD_GLOW);
+    f = swap(f, '#include <opaque_fragment>', THREAD_DIM + '#include <opaque_fragment>');
     f = swap(f, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 rn = normalize(vRestN); kitW = pow(abs(rn),vec3(6.)); kitW /= kitW.x+kitW.y+kitW.z; kitPx = max(length(dFdx(vRest)),length(dFdy(vRest)));
         vec3 slope = vec3(0.), tint = vec3(1.); float rough = 0.; vec4 g;

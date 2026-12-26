@@ -9,7 +9,7 @@ const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !=
 const inr = (c, always) => { const r = c / 100; return '₹' + r.toLocaleString('en-IN', { minimumFractionDigits: always || r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 
 // files: { 'sections/hero.liquid': '...' }. base: '' or '/zeppelin-store'. origin: for canonical links.
-export function createEngine({ files, base = '', origin = '', store, assets = 'assets' }) {
+export function createEngine({ files, base = '', origin = '', store, assets = 'assets', settings: preset = {} }) {
   const asset = (n) => `${base}/${assets}/${n}`, url = (u) => (/^\/(?!\/)/.test(u) ? base + u : u);
   const parse = (s) => JSON.parse(s.replace(/^\s*\/\*[\s\S]*?\*\//, '')); // Shopify's editor adds a comment on top
   const strings = parse(files['locales/en.default.json']);
@@ -55,7 +55,7 @@ export function createEngine({ files, base = '', origin = '', store, assets = 'a
   const byHandle = (h) => store.products.find((p) => p.handle === h) || null;
   // Turn what the theme editor saves (handles) into what Liquid sees (objects), with defaults filled in.
   const resolve = (defs, saved = {}) => Object.fromEntries((defs || []).filter((d) => d.id).map((d) => { let v = saved[d.id] ?? d.default ?? null; if (d.type === 'product') v = v && byHandle(v); if (d.type === 'link_list') v = store.menus[v] || { links: [] }; return [d.id, v]; }));
-  const data = parse(files['config/settings_data.json']), settings = resolve(parse(files['config/settings_schema.json']).flatMap((g) => g.settings || []), typeof data.current === 'string' ? data.presets[data.current] : data.current);
+  const data = parse(files['config/settings_data.json']), settings = resolve(parse(files['config/settings_schema.json']).flatMap((g) => g.settings || []), { ...(typeof data.current === 'string' ? data.presets[data.current] : data.current), ...preset });
   const compiled = new Map();
   const compile = (path) => {
     if (compiled.has(path)) return compiled.get(path);
@@ -64,7 +64,7 @@ export function createEngine({ files, base = '', origin = '', store, assets = 'a
     compiled.set(path, out); return out;
   };
   const shopUrl = origin + base;
-  const globals = (g = {}) => ({ settings, shop: { ...store.shop, url: shopUrl }, collections: store.collections, routes: { root_url: base + '/', cart_url: `${base}/cart`, cart_add_url: `${base}/cart/add`, cart_change_url: `${base}/cart/change`, search_url: `${base}/search`, all_products_collection_url: `${base}/collections/all`, account_url: `${base}/account` }, cart: { item_count: 0, items: [], total_price: 0, currency: { iso_code: 'INR' } }, content_for_header: '', ...g });
+  const globals = (g = {}) => ({ settings, shop: { ...store.shop, url: shopUrl }, collections: Object.assign([...store.collections], { all: store.all }), routes: { root_url: base + '/', cart_url: `${base}/cart`, cart_add_url: `${base}/cart/add`, cart_change_url: `${base}/cart/change`, cart_update_url: `${base}/cart/update`, search_url: `${base}/search`, all_products_collection_url: `${base}/collections/all`, account_url: `${base}/account` }, cart: { item_count: 0, items: [], total_price: 0, original_total_price: 0, total_discount: 0, cart_level_discount_applications: [], currency: { iso_code: 'INR' } }, content_for_header: '', ...g });
   const run = (tpl, g, scope = {}) => L.renderSync(tpl, scope, { globals: g });
 
   function section(id, def, g) {
@@ -79,6 +79,7 @@ export function createEngine({ files, base = '', origin = '', store, assets = 'a
   L.registerTag('layout', { parse() {}, render() {} });
 
   return {
+    settings,
     section: (name, g) => section(name, { type: name }, globals(g)),
     page(template, path, g) {
       const t = parse(files[`templates/${template}.json`]), type = template.split('.')[0];

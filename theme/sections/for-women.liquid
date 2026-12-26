@@ -1,0 +1,17 @@
+{%- comment -%} The women's shoe: one photo for each colour, the price, and its sizes a tap away. {%- endcomment -%}
+{%- assign p = section.settings.product | default: settings.women_product -%}
+{%- if p != blank -%}
+<section class="women" id="women" style="--field:{{ settings.women_field }};--ink:{{ settings.women_ink }}">
+  <div class="women-in"><h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2><div>{{ section.settings.text }}</div><p class="price">{% render 'deal-price', product: p %}</p><a class="btn" href="{{ p.url }}">{{ 'shoe.choose' | t }}</a></div>
+  <div class="women-pics">
+  {%- assign seen = '' -%}
+  {%- for v in p.variants -%}{%- capture id -%}|{{ v.featured_media.id }}|{%- endcapture -%}
+    {%- if v.featured_media and seen contains id -%}{%- continue -%}{%- endif -%}{%- assign seen = seen | append: id -%}
+    {%- assign pic = v.featured_media | default: p.featured_media -%}
+    <a href="{{ p.url }}?variant={{ v.id }}" data-reveal>{{ pic | image_url: width: 1100 | image_tag: widths: '360, 540, 800, 1100', sizes: '(max-width: 820px) 50vw, 32vw', loading: 'lazy', alt: '' }}<b>{{ v.options.first }}</b></a>
+  {%- endfor -%}</div>
+</section>
+{%- endif -%}
+{% schema %}
+{"name":"For women","settings":[{"type":"text","id":"heading","label":"Heading","default":"For women"},{"type":"richtext","id":"text","label":"Text"},{"type":"product","id":"product","label":"Product","info":"Leave empty to use the women’s product from theme settings."}],"presets":[{"name":"For women"}],"limit":1}
+{% endschema %}

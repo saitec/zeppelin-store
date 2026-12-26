@@ -3,64 +3,67 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "b1": {
+        "title": {
           "type": "title",
           "settings": {}
         },
-        "b2": {
+        "rating": {
           "type": "rating",
           "settings": {}
         },
-        "b3": {
+        "price": {
           "type": "price",
           "settings": {}
         },
-        "b4": {
-          "type": "variant_picker",
+        "also": {
+          "type": "also",
           "settings": {}
         },
-        "b5": {
-          "type": "text",
+        "pick": {
+          "type": "variant_picker",
           "settings": {
-            "text": "<p>Runs roomy: go one size down. <a href=\"/#fit\">Find your size</a></p>"
+            "size_chart": true
           }
         },
-        "b6": {
+        "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
             "show_quantity": false,
+            "show_buy_now": true,
             "show_dynamic_checkout": false
           }
         },
-        "b7": {
+        "delivery": {
+          "type": "delivery",
+          "settings": {}
+        },
+        "promises": {
           "type": "promises",
           "settings": {
-            "lines": "Most orders arrive within 7 days\nFree delivery when you prepay\n7-day returns, collected from your door\nUPI, card or cash on delivery",
-            "reserve_lines": "We write to you before it goes on sale\n7-day returns, collected from your door"
+            "lines": "Free delivery, across India\n7-day returns, collected from your door\nFilm the unboxing and keep the seal on: a return needs both",
+            "reserve_lines": ""
           }
         },
-        "b8": {
-          "type": "quote",
-          "settings": {
-            "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
-            "name": "Kayzad"
-          }
+        "gift": {
+          "type": "gift",
+          "settings": {}
         },
-        "b9": {
+        "description": {
           "type": "description",
           "settings": {}
         }
       },
       "block_order": [
-        "b1",
-        "b2",
-        "b3",
-        "b4",
-        "b5",
-        "b6",
-        "b7",
-        "b8",
-        "b9"
+        "title",
+        "rating",
+        "price",
+        "also",
+        "pick",
+        "buy_buttons",
+        "delivery",
+        "promises",
+        "gift",
+        "description"
       ],
       "settings": {}
     },
@@ -72,7 +75,7 @@
           "settings": {
             "builtin": "pieces-voyager",
             "line": "Cut from full-grain leather",
-            "aside": "<p>The hides come from the Netherlands. Full grain keeps the top layer whole, so it softens to the way you walk.</p>"
+            "aside": "<p>Every upper starts out flat, as pieces like these.</p>"
           }
         },
         "b2": {
@@ -81,14 +84,6 @@
             "builtin": "stitches",
             "line": "Stitched by hand",
             "aside": "<p>Every pair is cut, stitched and finished in India, by people who have made fine shoes for decades.</p>"
-          }
-        },
-        "b3": {
-          "type": "beat",
-          "settings": {
-            "builtin": "lining",
-            "line": "Leather inside, too",
-            "aside": "<p>Soft Indian leather, a padded collar and a cushioned footbed, for long days on your feet.</p>"
           }
         },
         "b4": {
@@ -103,7 +98,6 @@
       "block_order": [
         "b1",
         "b2",
-        "b3",
         "b4"
       ],
       "settings": {
@@ -117,16 +111,18 @@
         "b1": {
           "type": "review",
           "settings": {
-            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort. What really stands out is how Zeppelin strikes a rare balance between good looking sneakers and the comfort of walking footwear. I would definitely recommend them for daily wear.",
             "name": "Jith V",
+            "topics": "Comfort, Looks, Work",
             "stars": 5
           }
         },
         "b2": {
           "type": "review",
           "settings": {
-            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat.",
+            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat. What impressed me most is the build quality the interior leather feels premium, and the weaving is incredibly solid. Plus, the rubber sole is sturdy enough to handle the wear and tear of Indian roads. Most importantly, they are comfortable enough for all-day wear. I highly recommend giving pure leather sneakers from Zeppelin a try; I’m already looking forward to their future designs!",
             "name": "Omkar Pawar",
+            "topics": "Comfort, Looks, Quality, Work",
             "stars": 5
           }
         },
@@ -135,6 +131,7 @@
           "settings": {
             "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
             "name": "Kayzad",
+            "topics": "Fit",
             "stars": 5
           }
         },
@@ -143,22 +140,52 @@
           "settings": {
             "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
             "name": "Karan",
+            "topics": "Looks",
             "stars": 5
           }
         },
         "b5": {
           "type": "review",
           "settings": {
-            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are.",
-            "name": "Sumukhsharma",
+            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort. Definitely worth the hype and also the build quality can be felt while wearing the sneakers .",
+            "name": "Ruban M",
+            "topics": "Quality, Comfort",
             "stars": 5
           }
         },
         "b6": {
           "type": "review",
           "settings": {
-            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort.",
-            "name": "Ruban M",
+            "text": "Zeppelin Shoes have become my go-to for every special occasion. They’re incredibly comfortable and effortlessly stylish. Every time I wear them, I get compliments; they're perfect with any outfit and make any outfit stand out!",
+            "name": "Omar Hamdan",
+            "topics": "Comfort, Looks",
+            "stars": 5
+          }
+        },
+        "b7": {
+          "type": "review",
+          "settings": {
+            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are. You can wear them all day long with ease, making them the perfect choice for every occasion.",
+            "name": "Sumukhsharma",
+            "topics": "Comfort, Quality, Looks",
+            "stars": 5
+          }
+        },
+        "b8": {
+          "type": "review",
+          "settings": {
+            "text": "These Zeppelin shoes are a perfect blend of simplicity and confidence. From the moment I put them on, I felt both comfort and style walking side by side. The clean design speaks without trying too hard, and the quality gives you that quiet assurance with every step. Sometimes, it’s the simplest things that brings you comfort. I wore them all day on a few occasions and they were comfortable and light without causing fatigue.",
+            "name": "Sajid Ali",
+            "topics": "Comfort, Looks, Quality",
+            "stars": 5
+          }
+        },
+        "b9": {
+          "type": "review",
+          "settings": {
+            "text": "Sleek and light weight. Feels premium and are comfortable too. I wear them to the office. Good purchase decision.",
+            "name": "Anonymous",
+            "topics": "Comfort, Work, Quality",
             "stars": 5
           }
         }
@@ -169,55 +196,16 @@
         "b3",
         "b4",
         "b5",
-        "b6"
+        "b6",
+        "b7",
+        "b8",
+        "b9"
       ],
       "settings": {
         "heading": "What Voyager buyers say",
         "product": "voyager",
+        "topics": "Comfort, Looks, Quality, Work",
         "all_url": "https://thezeppelin.in/products/voyager"
-      }
-    },
-    "layers": {
-      "type": "layers",
-      "blocks": {
-        "b1": {
-          "type": "layer",
-          "settings": {
-            "material": "Full-grain leather",
-            "origin": "The upper. From the Netherlands."
-          }
-        },
-        "b2": {
-          "type": "layer",
-          "settings": {
-            "material": "Soft leather",
-            "origin": "The lining. From India."
-          }
-        },
-        "b3": {
-          "type": "layer",
-          "settings": {
-            "material": "Custom EVA",
-            "origin": "The footbed. Cushioned, with some bounce."
-          }
-        },
-        "b4": {
-          "type": "layer",
-          "settings": {
-            "material": "Natural rubber",
-            "origin": "The sole. Herringbone tread, for grip on Indian roads."
-          }
-        }
-      },
-      "block_order": [
-        "b1",
-        "b2",
-        "b3",
-        "b4"
-      ],
-      "settings": {
-        "heading": "What’s in a Voyager",
-        "text": "<p>Both leathers come from tanneries certified LWG Gold, the Leather Working Group’s top grade. Every pair meets EU import standards for safe materials.</p>"
       }
     },
     "more": {
@@ -233,7 +221,7 @@
           "type": "item",
           "settings": {
             "question": "How long does delivery take?",
-            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free when you prepay. We ship within India only.</p>",
+            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free. We ship within India only.</p>",
             "open": true
           }
         },
@@ -257,7 +245,7 @@
           "type": "item",
           "settings": {
             "question": "How can I pay?",
-            "answer": "<p>UPI, card or cash on delivery.</p>",
+            "answer": "<p>By UPI, card or Apple Pay, on a secure payment page run by Razorpay. There’s no cash on delivery at checkout.</p>",
             "open": false
           }
         },
@@ -268,6 +256,65 @@
             "answer": "<p>Brush off dry dirt, scrub with a little cleaner in water, wipe and let them dry away from direct sun. Our <a href=\"/products/zeppelin-clean-sneaker-cleaning-kit\">cleaning kit</a> has the cleaner, the brush and the cloth.</p>",
             "open": false
           }
+        },
+        "b6": {
+          "type": "item",
+          "settings": {
+            "question": "Where is my order?",
+            "answer": "<p>You get a tracking number by email when it ships. Can’t find it? Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ],
+      "settings": {
+        "heading": "Before you buy"
+      }
+    },
+    "jump": {
+      "type": "jump",
+      "blocks": {
+        "b1": {
+          "type": "link",
+          "settings": {
+            "name": "Materials",
+            "to": "closer"
+          }
+        },
+        "b2": {
+          "type": "link",
+          "settings": {
+            "name": "How it’s made",
+            "to": "made"
+          }
+        },
+        "b3": {
+          "type": "link",
+          "settings": {
+            "name": "Reviews",
+            "to": "reviews"
+          }
+        },
+        "b4": {
+          "type": "link",
+          "settings": {
+            "name": "Care",
+            "to": "care"
+          }
+        },
+        "b5": {
+          "type": "link",
+          "settings": {
+            "name": "Questions",
+            "to": "help"
+          }
         }
       },
       "block_order": [
@@ -277,16 +324,168 @@
         "b4",
         "b5"
       ],
+      "settings": {}
+    },
+    "closer": {
+      "type": "walk",
+      "blocks": {
+        "b1": {
+          "type": "step",
+          "settings": {
+            "title": "Full-grain leather",
+            "label": "Leather",
+            "part": "upper",
+            "text": "<p>From the Netherlands, through a tannery certified LWG Gold. Full grain keeps the top layer of the hide whole, so it softens to the way you walk.</p>",
+            "light": "Noon",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "voyager-leather",
+            "full": false
+          }
+        },
+        "b2": {
+          "type": "step",
+          "settings": {
+            "title": "Padded collar",
+            "label": "Collar",
+            "part": "collar",
+            "text": "<p>Soft Indian leather on the inside and padding round the ankle, for long days on your feet.</p>",
+            "light": "Noon",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "voyager-lining",
+            "full": true
+          }
+        },
+        "b3": {
+          "type": "step",
+          "settings": {
+            "title": "Flat cotton laces",
+            "label": "Laces",
+            "part": "laces",
+            "text": "<p>They run through blind eyelets, so you see leather and laces and no metal.</p>",
+            "light": "Noon",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "voyager-laces",
+            "full": true
+          }
+        },
+        "b4": {
+          "type": "step",
+          "settings": {
+            "title": "A heel that holds",
+            "label": "Heel",
+            "part": "heel",
+            "text": "<p>A firm support is built into the heel. It helps the shoe keep its shape.</p>",
+            "light": "Noon",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "voyager-heel",
+            "full": true
+          }
+        },
+        "b5": {
+          "type": "step",
+          "settings": {
+            "title": "Natural rubber",
+            "label": "Sole",
+            "part": "sole",
+            "text": "<p>A herringbone tread for grip on Indian roads. Above it, a custom EVA footbed with some bounce.</p>",
+            "light": "Noon",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "voyager-tread",
+            "full": true
+          }
+        },
+        "thread": {
+          "type": "step",
+          "settings": {
+            "title": "Follow the thread",
+            "label": "Stitches",
+            "part": "stitches",
+            "text": "<p>Two rows round the collar, two down the front. Every seam you can see from the side, lit up.</p>",
+            "light": "Night",
+            "when": "",
+            "quote": "",
+            "name": "",
+            "builtin": "",
+            "full": false
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "thread",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
       "settings": {
-        "heading": "Before you buy"
+        "shoe": "1",
+        "heading": "Take a closer look",
+        "anchor": "closer"
+      }
+    },
+    "care": {
+      "type": "care",
+      "blocks": {
+        "b1": {
+          "type": "tip",
+          "settings": {
+            "title": "Brush",
+            "text": "Brush off dry dirt first."
+          }
+        },
+        "b2": {
+          "type": "tip",
+          "settings": {
+            "title": "Scrub",
+            "text": "Three small pumps of cleaner in 200 to 250 ml of water. Dip the brush and scrub gently."
+          }
+        },
+        "b3": {
+          "type": "tip",
+          "settings": {
+            "title": "Wipe",
+            "text": "Wipe away the foam with the cloth."
+          }
+        },
+        "b4": {
+          "type": "tip",
+          "settings": {
+            "title": "Dry",
+            "text": "Let them air-dry, away from direct sun."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "heading": "Keep them white",
+        "product": "zeppelin-clean-sneaker-cleaning-kit",
+        "kit": "100 ml of cleaner, a wooden brush and a microfibre cloth."
       }
     }
   },
   "order": [
     "main",
+    "jump",
+    "closer",
     "story1",
     "reviews",
-    "layers",
+    "care",
     "more",
     "help"
   ]

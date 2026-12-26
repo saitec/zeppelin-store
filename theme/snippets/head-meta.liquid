@@ -1,6 +1,24 @@
 {%- liquid
   assign share = page_image | default: settings.share_image
-  assign d = page_description | default: shop.description | strip_html | strip_newlines | truncate: 300
+  if product and product.featured_media
+    assign share = product.featured_media.preview_image | default: product.featured_media
+  endif
+  assign d = page_description | default: shop.description | replace: '<', ' <' | strip_html | strip_newlines | replace: '  ', ' ' | replace: '  ', ' ' | strip
+  if d.size > 158
+    assign whole = ''
+    assign parts = d | split: '. '
+    for s in parts
+      assign next = whole | append: s | append: '. '
+      if next.size > 170
+        break
+      endif
+      assign whole = next
+    endfor
+    assign d = whole | strip | replace: '..', '.' | default: d
+    if whole == ''
+      assign d = d | truncate: 155
+    endif
+  endif
   assign og = 'website'
   if request.page_type == 'product'
     assign og = 'product'
@@ -32,5 +50,5 @@
 <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
 {%- endif %}
 {%- if request.page_type == 'index' %}
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ shop.url }}#org","name":{{ shop.name | json }},"url":{{ shop.url | json }}{% if settings.instagram != blank %},"sameAs":[{{ settings.instagram | json }}{% if settings.youtube != blank %},{{ settings.youtube | json }}{% endif %}]{% endif %}},{"@type":"WebSite","name":{{ shop.name | json }},"url":{{ shop.url | json }},"publisher":{"@id":"{{ shop.url }}#org"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ shop.url }}#org","name":{{ shop.name | json }},"url":{{ shop.url | json }},"logo":{{ 'logo.png' | asset_url | prepend: 'https:' | json }}{% if settings.instagram != blank %},"sameAs":[{{ settings.instagram | json }}{% if settings.youtube != blank %},{{ settings.youtube | json }}{% endif %}]{% endif %}},{"@type":"WebSite","name":{{ shop.name | json }},"url":{{ shop.url | json }},"publisher":{"@id":"{{ shop.url }}#org"}}]}</script>
 {%- endif %}

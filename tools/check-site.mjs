@@ -6,7 +6,7 @@ import { serve } from './server.mjs';
 
 const { url, close } = await serve(), fails = [], notes = [];
 const fail = (m) => { fails.push(m); console.log('FAIL  ' + m); }, ok = (m) => console.log('ok    ' + m), want = (yes, good, bad) => (yes ? ok(good) : fail(bad));
-const PAGES = ['/', '/products/voyager/', '/products/voyager-women/', '/products/altitude/', '/products/sage/', '/products/zeppelin-clean-sneaker-cleaning-kit/', '/collections/all/', '/collections/', '/search/', '/cart/', '/pages/contact/', '/nope/'];
+const PAGES = ['/', '/products/voyager/', '/products/voyager-women/', '/products/altitude/', '/products/sage/', '/products/zeppelin-clean-sneaker-cleaning-kit/', '/collections/all/', '/collections/', '/search/', '/cart/', '/pages/contact/', '/pages/checkout/', '/nope/'];
 const browser = await chromium.launch({ ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -26,6 +26,9 @@ const done = (p) => p.context().close();
 const jobs = [];
 const job = (name, f) => jobs.push(async () => { try { await f(); } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); } });
 
+// The site is built with or without the shop's offer, depending on the day. Once it is over, what it promises can't be tested.
+const { presets } = JSON.parse(readFileSync('theme/config/settings_data.json', 'utf8')), ENDS = Object.values(presets)[0].offer_ends, DEAL = Date.now() < Date.parse(`${ENDS}T23:59:59+05:30`);
+const dealJob = (name, f) => (DEAL ? job(name, f) : notes.push(`“${name}” was not checked: the offer ended on ${ENDS}`));
 const links = new Set();
 for (const path of PAGES) job(path, async () => {
   const p = await open(path, { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
@@ -43,23 +46,66 @@ for (const path of PAGES) job(path, async () => {
   bad.length ? bad.forEach((b) => fail(`${path} ${b}`)) : ok(`${path} is sound on a phone`); await done(p);
 });
 
-job('buying', async () => {
-  const p = await open('/products/voyager/'); await p.click('[data-submit]');
+const DAY = (d) => `{ const D = Date; Date.now = () => D.parse('${d}'); }`, RUNNING = DAY('2026-12-28T12:00:00+05:30');
+dealJob('buying', async () => {
+  const p = await open('/products/voyager/', {}, RUNNING); await p.click('[data-submit]');
   want(!(await p.$eval('#bag', (d) => d.open)), 'no size, no sale', 'the bag opened without a size being chosen');
-  await p.click('label:has([data-option][value="UK 8"])'); want(/Add to bag/.test(await p.textContent('[data-submit]')), 'choosing a size readies the button', 'choosing a size did not change the button');
+  await p.click('[data-size-open]'); await p.click('label:has([name=usually][value="9"])'); await p.click('[data-size-use]');
+  want(await p.isChecked('[data-option][value="UK 8"]') && /Add to bag/.test(await p.textContent('[data-submit]')), 'usually UK 9: the size chart picks UK 8 and readies the button', 'the size chart did not pick UK 8');
   want(p.url().includes('variant=46779789967617'), 'the address remembers the size', 'the chosen size is not in the address');
-  await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li');
-  want(/₹5,500/.test(await p.textContent('#bag .total')), 'the bag shows ₹5,500', 'the bag total is wrong');
-  await p.click('#bag [data-to="2"]'); await p.waitForFunction(() => /11,000/.test(document.querySelector('#bag .total')?.textContent)); ok('two pairs come to ₹11,000');
-  let went = ''; p.on('request', (r) => { if (r.isNavigationRequest()) went = r.url(); }); await p.click('#bag [name=checkout]').catch(() => {}); await p.waitForTimeout(500);
-  want(went === 'https://thezeppelin.in/cart/46779789967617:2', 'checkout goes to the real shop with 2 × UK 8', `checkout went to ${went || 'nowhere'}`); await done(p);
+  await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li'); const sum = async () => (await p.textContent('#bag .total:not(.small)')).replace(/\s+/g, ' ');
+  want(/₹6,149 ?₹4,950/.test(await sum()) && /1,199/.test(await p.textContent('#bag .saved')), 'a pair and its free kit come to ₹4,950, saving ₹1,199, as the real shop charges', `the bag says ${await sum()}`);
+  await p.selectOption('#bag [data-swap]', { label: 'UK 9' }); await p.waitForFunction(() => document.querySelector('#bag [data-swap]')?.selectedOptions[0].text === 'UK 9' && document.querySelectorAll('#bag .bag-in li').length === 2, null, { timeout: 8000 }); ok('the size can be changed in the bag');
+  await p.selectOption('#bag [data-swap]', { label: 'UK 8' }); await p.waitForFunction(() => document.querySelector('#bag [data-swap]')?.selectedOptions[0].text === 'UK 8' && document.querySelectorAll('#bag .bag-in li').length === 2, null, { timeout: 8000 });
+  await p.locator('#bag footer .btn').click(); await p.waitForURL('**/pages/checkout/'); await p.waitForSelector('form[data-checkout]');
+  await p.click('.checkout form .btn'); want(await p.locator('.err:visible').count() === 8, 'missing details are pointed out, each beside its box', `${await p.locator('.err:visible').count()} of 8 missing details were pointed out`);
+  for (const [k, v] of [['email', 'someone@example.com'], ['phone', '98765 43210'], ['first_name', 'Asha'], ['last_name', 'Rao'], ['address1', '12 Church Street'], ['zip', '560001'], ['city', 'Bengaluru']]) await p.fill(`[name=${k}]`, v);
+  want((await p.inputValue('[name=province]')) === 'Karnataka', 'the PIN code fills in the state', 'the PIN code did not fill in the state');
+  await p.selectOption('[name=province]', 'Kerala'); await p.click('.checkout form .btn'); want(/Karnataka/.test(await p.textContent('#co-province-e')) && /checkout/.test(p.url()), 'a PIN from another state is questioned once', 'a PIN code and a state that don’t match went through unquestioned'); await p.selectOption('[name=province]', 'Karnataka');
+  await p.reload(); await p.waitForSelector('html[data-preview]'); want((await p.inputValue('[name=city]')) === 'Bengaluru', 'a reload keeps what was typed', 'a reload lost what was typed');
+  let went = ''; p.on('request', (q) => { if (q.isNavigationRequest()) went = q.url(); }); await p.click('.checkout form .btn').catch(() => {}); await p.waitForTimeout(600);
+  const u = new URL(went || 'http://nowhere'), g = (k) => u.searchParams.get(k), a = (k) => g(`checkout[shipping_address][${k}]`);
+  want(u.origin + u.pathname === 'https://thezeppelin.in/cart/46779789967617:1,50158871576833:1' && g('discount') === 'NEWYEAR10' && g('checkout[email]') === 'someone@example.com' && a('first_name') === 'Asha' && a('province') === 'Karnataka' && a('zip') === '560001' && a('phone') === '+919876543210', 'payment opens on the real shop with the pair, the kit, the code and the address', `payment went to ${went || 'nowhere'}`); await done(p);
 });
-job('bag', async () => {
-  const p = await open('/'); await p.click('.tile [data-add="46779789934849"]'); await p.waitForSelector('#bag[open] li'); await p.click('#bag [data-to="0"]'); await p.waitForSelector('#bag .empty'); ok('sizes on the home page add, and the bag empties'); await done(p);
+dealJob('buy it now', async () => {
+  const p = await open('/products/voyager/', {}, RUNNING); await p.click('label:has([data-option][value="UK 7"])'); await p.click('summary:has-text("gift")'); await p.check('[name="properties[Gift wrap]"]'); await p.fill('[name="properties[Gift note]"]', 'Happy birthday'); await p.click('[data-now]'); await p.waitForURL('**/pages/checkout/'); await p.waitForSelector('.checkout aside li');
+  want(/Happy birthday/.test(await p.textContent('.checkout aside')), '“Buy it now” goes straight to checkout, gift note and all', 'the gift note got lost on the way to checkout'); await done(p);
+});
+dealJob('women', async () => { // the women's page shows one colour at a time, and every pair brings its own free kit
+  const p = await open('/products/voyager-women/', {}, RUNNING), shown = () => p.$$eval('.pic', (l) => l.filter((e) => !e.hidden).map((e) => e.dataset.group)); const before = await shown();
+  await p.click('.options label:has([value="White"])'); const after = await shown(); want(before.length > 3 && after.length > 3 && new Set(before).size === 1 && new Set(after).size === 1 && before[0] !== after[0], 'choosing a colour shows only that colour', `the photos mix colours (${before} then ${after})`);
+  await p.click('.options label:has([value="UK 5"])'); await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li'); await p.click('#bag [aria-label^="One more Zeppelin Voyager"]'); await p.waitForFunction(() => document.querySelector('#bag [data-kit]')?.dataset.many === '2', null, { timeout: 5000 }).catch(() => {});
+  want((await p.getAttribute('#bag [data-kit]', 'data-many')) === '2' && /White/.test(await p.textContent('#bag li')), 'two pairs bring two free kits', 'a second pair did not bring its free kit'); await done(p);
+});
+job('scrolling scene', async () => {
+  for (const [path, last] of [['/', 'Night'], ['/products/voyager/', 'Noon'], ['/products/altitude/', 'Noon'], ['/products/sage/', 'Noon']]) {
+    const p = await open(path), n = await p.locator('[data-walk]').count(), dots = p.locator('[data-go]'), many = await dots.count(); await dots.last().evaluate((e) => e.click()); await p.waitForTimeout(500);
+    want(n === 1 && many >= 4 && (await dots.last().getAttribute('aria-current')) === 'step' && (await p.getAttribute('[data-walk]', 'data-time')) === last, `${path} walks round the shoe in ${many} steps`, `${path}: the scrolling scene is stuck (${n} scenes, ${many} steps)`); await done(p);
+  }
+});
+job('photos', async () => {
+  const p = await open('/products/voyager/'); await p.locator('[data-shot]').nth(1).click(); await p.waitForTimeout(200); const a = await p.textContent('#look [data-at]'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600); const b = await p.textContent('#look [data-at]'); await p.keyboard.press('Escape');
+  want(/^2 /.test(a) && /^3 /.test(b) && !(await p.$eval('#look', (d) => d.open)), 'photos open full screen, turn with the arrow keys and close', `full-screen photos went ${a} then ${b}`); await done(p);
+});
+job('search', async () => {
+  const p = await open('/'); await p.click('[data-search]'); await p.fill('#find', 'suede'); const n = await p.locator('#search [data-find]:visible').count(); await p.fill('#find', 'zzz');
+  want(n === 2 && await p.locator('#search [data-none]').isVisible(), 'searching “suede” finds the Altitude and the Sage', `searching “suede” found ${n}`);
+  const WANT = { mustard: 'Altitude', green: 'Sage', womens: 'Women', voyger: 'Voyager', shoelace: 'Kit', size: 'size', return: 'Returns', delivry: 'Delivery', 'leather shoes': 'Voyager' }, missed = [];
+  for (const [q, a] of Object.entries(WANT)) { await p.fill('#find', q); const got = await p.locator('#search [data-find]:visible, #search [data-help]:visible').allTextContents(); if (!got.length || !got.some((t) => t.includes(a)) || got.length > 2) missed.push(q); }
+  want(!missed.length, 'search understands colours, slips and questions', `search went wrong on: ${missed.join(', ')}`); await done(p);
+});
+job('review topics', async () => {
+  const p = await open('/'), all = await p.locator('.quotes figure:visible').count(); await p.click('[data-topic=Work]'); const n = await p.locator('.quotes figure:visible').count(); want(all === 9 && n > 0 && n < all, `all 9 reviews are there, ${n} of them about work`, `reviews: ${all} in all, ${n} about work`); await done(p);
+});
+dealJob('bag', async () => {
+  const p = await open('/'); await p.click('.tile [data-add="46779789934849"]'); await p.waitForSelector('#bag[open] li'); want(await p.locator('#bag li').count() === 2 && /4,950/.test(await p.textContent('#bag .total:not(.small)')), 'a size tapped on the home page brings its free kit', 'the home page left the free kit out'); await p.click('#bag [data-to="0"]'); await p.waitForSelector('#bag .empty'); ok('taking the pair out takes its free kit along'); await done(p);
 });
 job('women', async () => {
-  const p = await open('/products/voyager-women/'); await p.click('label:has([value="White"])'); await p.click('label:has([value="UK 5"])');
-  want((await p.inputValue('form[data-buy] [name=id]')) === '50934160326913', 'two options pick the right pair', 'colour and size picked the wrong pair'); await done(p);
+  const p = await open('/products/voyager-women/'); await p.click('label:has([value="White"])'); await p.click('label:has([value="UK 5"])'); const women = p.inputValue('form[data-buy] [name=id]'); await women;
+  await done(p); const q = await open('/products/voyager-women/'); await q.click('[data-submit]'); want(/Pick a size first/.test(await q.textContent('form[data-buy] .err')), 'without a size, the page says so under the sizes', 'nothing says that a size is missing'); await done(q);
+  want(await women === '50934160326913', 'two options pick the right pair', 'colour and size picked the wrong pair');
+  const s = await open('/'); await s.click('[data-fit=women]'); await s.click('[data-fit-add=women]'); await s.waitForURL(/voyager-women\/?\?variant=/); want(await s.locator('[data-option][value="UK 8"]').isChecked(), 'the women’s size finder carries the size over', 'the women’s size finder lost the size'); await done(s);
+  const ld = readFileSync('dist/site/products/voyager/index.html', 'utf8'); want((DEAL ? /"price":4950/ : /"price":5500/).test(ld) && (ld.match(/"@type":"Review"/g) || []).length === 9, 'search engines get the price people pay, and the nine reviews', 'the data for search engines is off');
 });
 job('size finder', async () => {
   const p = await open('/'); await p.fill('#usual', '10'); await p.waitForFunction(() => document.querySelector('[data-fit-size]').textContent !== '7'); await p.click('[data-fit-add=men]'); await p.waitForSelector('#bag[open] li');
@@ -92,7 +138,7 @@ job('pictures', async () => {
 });
 
 job('stories', async () => {
-  for (const [shoe, beats] of [['altitude', 4], ['sage', 4], ['voyager', 4], ['voyager-women', 0]]) {
+  for (const [shoe, beats] of [['altitude', 3], ['sage', 3], ['voyager', 3], ['voyager-women', 0]]) {
     const p = await open(`/products/${shoe}/`), n = await p.locator('.beat').count(), pics = await p.$$('.beat img'); let broken = 0;
     for (const i of pics) { await i.scrollIntoViewIfNeeded(); await p.waitForFunction((e) => e.complete, i, { timeout: 8000 }); if (!(await i.evaluate((e) => e.naturalWidth))) broken++; }
     want(n === beats && pics.length === beats && !broken, `${shoe}: ${beats ? `its story has all ${beats} pictures` : 'no story, as planned'}`, `${shoe}: the story shows ${n} parts and ${pics.length - broken} pictures, expected ${beats}`); await done(p);
@@ -108,16 +154,19 @@ job('proof', async () => {
     await done(p);
   }
 });
-job('offer', async () => {
-  const at = (d) => `{ const D = Date; Date.now = () => D.parse('${d}'); }`;
-  for (const [d, on] of [['2027-01-07T12:00:00+05:30', true], ['2027-01-08T00:30:00+05:30', false]]) { const p = await open('/', {}, at(d)); if (!(await p.locator('[data-offer-ends]').count())) { ok('no offer is running'); await done(p); return; } want((await p.locator('[data-offer-ends]').isVisible()) === on && await p.locator('.bar:visible').count() === 1, on ? 'the offer shows on its last day' : 'the offer is gone the day after', 'the offer shows at the wrong time'); await done(p); }
+dealJob('offer', async () => {
+  for (const [d, on] of [['2027-01-07T12:00:00+05:30', true], ['2027-01-08T00:30:00+05:30', false]]) {
+    const p = await open('/products/voyager/', {}, DAY(d)), price = (await p.locator('.buy .price').innerText()).replace(/\s+/g, ' ').trim(), gift = await p.locator('.buy .gift').isVisible(), bar = await p.locator('.bar:visible').innerText();
+    await p.click('label:has([data-option][value="UK 8"])'); await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li'); const total = (await p.textContent('#bag .total:not(.small)')).replace(/\s+/g, ' ');
+    want(on ? /^₹4,950 (Was )?₹5,500$/.test(price) && gift && /NEWYEAR10/.test(bar) && /4,950/.test(total) : price === '₹5,500' && !gift && !/NEWYEAR10/.test(bar) && /₹5,500/.test(total) && !/4,950/.test(total), on ? 'the offer shows on its last day, in the price and in the bag' : 'the day after, the price, kit, banner and bag are back to normal', `on ${d.slice(0, 10)} the page says ${price}, kit ${gift}, banner "${bar}", bag ${total}`); await done(p);
+  }
 });
 job('buying bar', async () => {
-  const p = await open('/products/voyager/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), bar = p.locator('.stick'), was = await bar.isVisible();
-  await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const now = await bar.isVisible(); await p.locator('[data-stick-buy]').click(); await p.waitForTimeout(400);
+  const p = await open('/products/voyager/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), bar = p.locator('.stick'), was = await bar.isVisible(); await p.locator('.buy-buttons .btn').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const beside = await bar.isVisible();
+  await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const now = await bar.isVisible(); await p.locator('.stick [data-stick-buy]').click(); await p.waitForTimeout(400);
   const asked = await p.locator('.options').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) && !(await p.$eval('#bag', (d) => d.open));
-  await p.click('label:has([data-option][value="UK 8"])'); await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.locator('[data-stick-buy]').click(); await p.waitForSelector('#bag[open] li');
-  want(!was && now && asked, 'the buying bar follows you down a phone, asks for a size, then adds the pair', `the buying bar: hidden at first ${!was}, shown later ${now}, asks for a size ${asked}`); await done(p);
+  await p.click('label:has([data-option][value="UK 8"])'); await p.locator('.story').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.locator('.stick [data-stick-buy]').click(); await p.waitForSelector('#bag[open] li');
+  want(was && !beside && now && asked, 'on a phone a buy button is always in reach, never twice, asks for a size, then adds the pair', `the buying bar: there at first ${was}, there beside the real button ${beside}, shown later ${now}, asks for a size ${asked}`); await done(p);
 });
 job('old addresses', async () => {
   for (const [a, b] of [['altitude-mustard-rust', 'altitude'], ['altitude-forest-olive', 'sage']]) { const p = await open(`/products/${a}/`); await p.waitForURL(`**/products/${b}/`, { timeout: 5000 }); await done(p); } ok('the first addresses of the Altitude and Sage still work');
@@ -142,6 +191,10 @@ const speed = async () => {
   const right = await p.waitForFunction(() => { const v = document.querySelector('.viewer'); return v.dataset.shoe === '3' || (!v.classList.contains('live') && /sage/.test(v.querySelector('.flat').currentSrc)); }, null, { timeout: 5000 }).then(() => true, () => false);
   want(right, 'a new shoe shows its photo while its 3D is made', 'the page changed name but still shows the old shoe');
   await p.waitForSelector('.viewer.live', { timeout: 40000 });
+  // Going closer lights the thread: warm, bright dots where there were none. Going back brings the daylight back.
+  const lit = async () => { await p.waitForTimeout(4500); const png = await p.locator('.stage').first().screenshot({ timeout: 60000 }); return p.evaluate(async (b) => { const i = new Image(); i.src = b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 235 && d[k + 1] > 165 && d[k + 2] < 190 && d[k] - d[k + 2] > 60) n++; return n; }, 'data:image/png;base64,' + png.toString('base64')); };
+  const press = () => p.locator('[data-closer]').first().evaluate((b) => b.click()), dull = await lit(); await press(); const bright = await lit(), dark = await p.evaluate(() => document.documentElement.dataset.time); await press(); const time = await p.evaluate(() => document.documentElement.dataset.time);
+  want(bright > dull + 300 && dark === 'Night' && time === 'Noon', 'going closer lights the stitches', `going closer didn't light the stitches (${dull} warm dots before, ${bright} after, ${dark} then ${time})`);
   // A graphics card can give up at any moment: the photo returns, then the 3D has one more try.
   const lose = () => p.evaluate(() => document.querySelector('.viewer canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
   await lose(); await p.waitForTimeout(200); const photo = await p.evaluate(() => !document.querySelector('.viewer.live') && document.querySelector('.stage .flat').getBoundingClientRect().width > 100);

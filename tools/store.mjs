@@ -12,7 +12,7 @@ export function makeStore(feed, base = '', reviews = {}) {
   const live = feed.products.map((p) => {
     const media = p.images.map((i) => ({ id: i.id, media_type: 'image', src: i.src.split('?')[0].replace(/^https:\/\/cdn\.shopify\.com\/s\/files\/[\d/]+\/files\//, 'https://thezeppelin.in/cdn/shop/files/'), width: i.width, height: i.height, aspect_ratio: i.width / i.height, alt: p.title }));
     if (p.handle === 'voyager') media.splice(0, 5, ...photos('voyager', p.title, 970)); // the studio views, then the two worn ones
-    const variants = p.variants.map((v) => { const f = p.images.find((i) => i.variant_ids?.includes(v.id)); return { id: v.id, title: v.title, options: [v.option1, v.option2, v.option3].filter(Boolean), available: v.available, price: Math.round(v.price * 100), compare_at_price: v.compare_at_price ? Math.round(v.compare_at_price * 100) : null, featured_media: f ? { id: f.id } : null }; });
+    const variants = p.variants.map((v) => { const f = p.images.find((i) => i.variant_ids?.includes(v.id)); return { id: v.id, title: v.title, options: [v.option1, v.option2, v.option3].filter(Boolean), available: v.available, price: Math.round(v.price * 100), compare_at_price: v.compare_at_price ? Math.round(v.compare_at_price * 100) : null, featured_media: f ? media.find((m) => m.id === f.id) : null }; });
     return product({ id: p.id, handle: p.handle, title: p.title, description: clean(p.body_html), tags: p.tags, options: p.options.map((o) => o.name), options_with_values: p.options, variants, media });
   });
   const soon = [['altitude', 'Zeppelin Altitude'], ['sage', 'Zeppelin Sage']].map(([handle, title], n) =>
@@ -23,7 +23,7 @@ export function makeStore(feed, base = '', reviews = {}) {
   const all = { handle: 'all', title: 'Products', url: `${base}/collections/all`, products, all_products_count: products.length, filters: [], sort_options: [] };
   const link = (title, url) => ({ title, url: base + url });
   return { products, collections: [{ ...all, title: 'Products', featured_image: live[0].media[0] }], all,
-    menus: { 'main-menu': { links: [link('Shoes', '/#shoes'), link('Women', '/products/voyager-women'), link('Care kit', '/products/zeppelin-clean-sneaker-cleaning-kit'), link('Reviews', '/#reviews'), link('Size', '/#fit')] }, footer: { links: [link('All products', '/collections/all'), link('Find your size', '/#fit'), link('Delivery and returns', '/#help')] } },
+    menus: { 'main-menu': { links: [link('Shoes', '/#shoes'), link('Women', '/products/voyager-women'), link('Care kit', '/products/zeppelin-clean-sneaker-cleaning-kit'), link('Reviews', '/#reviews'), link('Size', '/#fit')] }, footer: { links: [link('All products', '/collections/all'), link('Find your size', '/#fit'), link('Delivery and returns', '/#help'), link('Contact', '/pages/contact')] } },
     shop: { name: 'Zeppelin', description: 'Sneakers finished by hand in India: the white leather Voyager, and the suede Altitude and Sage.', policies: [['Shipping policy', 'shipping-policy'], ['Refund policy', 'refund-policy']].map(([title, h]) => ({ title, url: `https://thezeppelin.in/policies/${h}` })), enabled_payment_types: [], customer_accounts_enabled: false } };
 }
 export const SUEDE = '<p>Two tones of suede, cut in curved panels that lock together from heel to toe, on a gum sole.</p><h3>Materials</h3><ul><li>Upper: two tones of suede</li><li>Stitching: contrast thread along every panel edge</li><li>Tongue: tan leather tag, stamped with the Z</li><li>Laces: flat, off-white</li><li>Outsole: gum, with a ribbed edge</li></ul>';

@@ -33,7 +33,9 @@ The first time, the check may ask for a browser: `npx playwright install chromiu
 
 **Add a review.** In `theme/templates/index.json`, copy a block in the `reviews` section and paste the buyer's words exactly. Never write one yourself. Do the same in `product.json` and `product.voyager.json`.
 
-**Run an offer.** In `theme/sections/header-group.json`, set `offer` and `offer_ends`. It takes itself down after that day.
+**Run an offer.** Make it in Shopify, then set code, percent, last day and gift under **Theme settings**, **Offer**. Change the line in the top bar too. It all takes itself down after that day.
+
+**Change the scrolling scene.** Each step has a title, a line of text, a part of the shoe to look at and a light. The views are in `PARTS` in `src/js/viewer.js`. A step can fill the scene with a photo instead: choose one and tick **Fill the scene with the photo**. A real close-up shows more than the 3D shoe can, so use 3D for turning and light, and photos for detail. **Stitches, lit up** goes in close with the light down, so the thread glows.
 
 **Add a button label.** Put the words in `theme/locales/en.default.json`, then use `{{ 'group.name' | t }}`.
 

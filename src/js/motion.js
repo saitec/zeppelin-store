@@ -17,7 +17,7 @@ export function letters(area) {
 
 // A copy of the shoe arcs from where you tapped into the bag button.
 export async function flyToBag(src, from) {
-  const to = document.querySelector('.bagbtn span'); if (calm || !src || !from?.getBoundingClientRect || !to || !from.animate) return;
+  const to = [...document.querySelectorAll('.bagbtn span')].find((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.width && x.checkVisibility({ visibilityProperty: true }); }) || document.querySelector('.bagbtn span'); if (calm || !src || !from?.getBoundingClientRect || !to || !from.animate) return;
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), w = Math.min(a.width, 620), img = new Image();
   img.src = src; img.alt = ''; img.className = 'fly'; img.style.width = `${w}px`; document.body.append(img);
   const x0 = a.left + (a.width - w) / 2, y0 = a.top + a.height / 2 - w * 0.24, x1 = b.left + b.width / 2 - w / 2, y1 = b.top + b.height / 2 - w * 0.24;

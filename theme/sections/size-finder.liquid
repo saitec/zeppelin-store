@@ -7,8 +7,8 @@
     <input id="usual" type="range" min="7" max="13" value="8" step="1">
     <div class="fit-out" aria-live="polite"><p>{{ section.settings.usual_label }} <b data-usual></b></p><p>{{ section.settings.order_label }} <b data-order></b></p></div>
     <p data-note="men">{{ section.settings.men_note }}</p><p data-note="women" hidden>{{ section.settings.women_note }}</p>
-    {%- if men != blank -%}<button type="button" class="btn" data-fit-add="men">{{ 'shoe.add_size_html' | t: size: '<span data-fit-size>7</span>' }}</button>{%- endif -%}
-    {%- if women != blank -%}<a class="btn" data-fit-add="women" href="{{ women.url }}" hidden>{{ 'shoe.see' | t }}</a>{%- endif -%}
+    {%- if men != blank -%}<button type="button" class="btn" data-fit-add="men" data-pair>{{ 'shoe.add_size_html' | t: size: '<span data-fit-size>7</span>' }}</button>{%- endif -%}
+    {%- if women != blank -%}<a class="btn" data-fit-add="women" href="{{ women.url }}" data-fit-women="{%- for v in women.variants -%}{%- if v.available -%}{{ v.title | split: 'UK ' | last }}:{{ v.id }},{%- endif -%}{%- endfor -%}" data-text="{{ 'size.women' | t: uk: '[uk]' }}" hidden>{{ 'shoe.see' | t }}</a>{%- endif -%}
   </div>
   <script type="application/json" data-fit-variants>{%- if men != blank -%}{ {%- for v in men.variants -%}"{{ v.title | remove: 'UK ' | strip }}":[{{ v.id }},{{ v.available }}]{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }{%- else -%}{}{%- endif -%}</script>
 </section>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { buildGeometry, caster, skin, reliefTexture, buildNap, SHOE_LENGTH as L, soleLine } from './shoe-mesh.js';
 import { dress, warmGrain } from './grain.js';
+import { threads } from './thread.js';
 import { Shade } from './shade.js';
 import { Pace } from './pace.js';
 
@@ -9,7 +10,8 @@ import { Pace } from './pace.js';
 // the real one, added up from many fixed lamp and sky positions, all drawn in one go (shade.js).
 // Once the shoe is still, a few more pictures, each moved by a fraction of a pixel, sharpen the
 // edges. Nothing about the light changes then. After that it stops drawing altogether.
-const MAX_YAW = 0.42, MAX_PITCH = 0.22, STILL = 16;
+// It turns further towards the toe. Past MAX_YAW the heel shows, and the name on it can't be read off one side photo.
+const MIN_YAW = -0.66, MAX_YAW = 0.26, MAX_PITCH = 0.22, STILL = 16;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Lets the browser draw and answer taps between two heavy steps.
 const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
@@ -20,6 +22,16 @@ export const LIGHTS = {
   Noon: { key: 2.7, keyC: '#fff3de', pos: [-3.2, 6, 5], size: 0.85, sky: '#eef3ff', amb: 0.72, floor: 0.7, rim: 0.6, rimC: '#ffffff', shade: 1.15, expo: 1.08 },
   Dusk: { key: 3.1, keyC: '#ffb482', pos: [-6.6, 2.3, 3.4], size: 0.5, sky: '#c9c2e6', amb: 0.78, floor: 0.7, rim: 1.8, rimC: '#8fb2ff', shade: 1.15, expo: 1.3 },
   Night: { key: 2.5, keyC: '#dfe8ff', pos: [3.8, 6, 2.6], size: 0.34, sky: '#8ea2da', amb: 0.44, floor: 0.4, rim: 3.4, rimC: '#ffb765', shade: 0.8, expo: 1.12 },
+};
+
+// Where the camera can go for a closer look: a point on the shoe (heel -2 to toe 2, height, depth),
+// how close, and which way the shoe turns to show it.
+export const PARTS = {
+  whole: null,
+  stitches: { at: [0.75, 0.86, 0.5], k: 2.7, yaw: 0.1, pitch: 0.1, glow: 1, dim: 0.72 },
+  upper: { at: [0.25, 0.97, 0.45], k: 2.5, yaw: 0.12, pitch: 0.1, glow: 0.4, dim: 0.08 }, toe: { at: [1.25, 0.6, 0.45], k: 1.9, yaw: -0.38, pitch: 0.16 },
+  collar: { at: [-1.05, 1.3, 0.35], k: 1.85, yaw: 0.34, pitch: 0.21 }, laces: { at: [0.35, 1.2, 0.2], k: 1.95, yaw: -0.22, pitch: 0.2 },
+  heel: { at: [-1.6, 0.85, 0.3], k: 1.8, yaw: 0.4, pitch: 0.08 }, sole: { at: [0.3, 0.2, 0.6], k: 1.7, yaw: -0.16, pitch: 0.03 }, tag: { at: [-0.1, 1.4, 0.12], k: 2.1, yaw: -0.1, pitch: 0.16 },
 };
 
 // An even spread of points.
@@ -39,6 +51,9 @@ export class Viewer {
     this.fallback = flat; this.el.append(flat, this.canvas);
     this.el.tabIndex = 0; this.el.setAttribute('role', 'img');
     this.yaw = this.tYaw = -0.3; this.pitch = this.tPitch = 0.09; this.sway = this.tSway = this.spin = this.lean = 0;
+    this.aim = { x: 0, y: 0.8, z: 0, w: 0, k: 1 }; this.tAim = { ...this.aim };
+    // The lit stitches: how bright, how far the light has run, how much the room dims. And a small lamp under the mouse.
+    this.lit4 = new THREE.Vector4(0, 0, 0, 0); this.lamp = new THREE.Vector4(-1e4, 0, 1, 0); this.tLit = { x: 0, z: 0 }; this.tip = [0, 0]; this.tLamp = 0;
     this.cache = new Map(); this.leaving = []; this.i = 0; this.weight = 0; this.vy = 0; this.pace = new Pace(innerWidth < 820 ? 2 : 3); this.scrolled = -1e9;
     this.field = C('#f0c65a'); this.tField = C('#f0c65a'); this.page = C('#000'); // page: how bright the lit page is, for reflections
     try { this.r = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: true }); } catch { this.canvas.remove(); return; }
@@ -87,27 +102,37 @@ export class Viewer {
   }
 
   controls() {
+    this.button();
     let p = null;
-    this.el.addEventListener('pointerdown', (e) => { this.spin = 0; p = { x: e.clientX, y: e.clientY, yaw: this.tYaw, pitch: this.tPitch, d: 0, t: e.timeStamp }; this.held = true; this.el.setPointerCapture(e.pointerId); this.el.classList.add('held'); });
+    this.el.addEventListener('pointerdown', (e) => { this.spin = 0; if (p && e.pointerType === 'touch') { this.two = { a: p, b: { x: e.clientX, y: e.clientY, id: e.pointerId }, far: Math.hypot(e.clientX - p.x, e.clientY - p.y) }; return; } p = { id: e.pointerId, at: this.at, x: e.clientX, y: e.clientY, yaw: this.tYaw, pitch: this.tPitch, d: 0, t: e.timeStamp }; this.held = true; this.el.setPointerCapture(e.pointerId); this.el.classList.add('held'); });
     this.el.addEventListener('pointermove', (e) => {
+      const b = this.el.getBoundingClientRect(); this.tip = [((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2];
+      if (this.two) { // two fingers: apart goes closer, together goes back
+        const t = this.two; (e.pointerId === t.b.id ? t.b : t.a).nx = e.clientX; (e.pointerId === t.b.id ? t.b : t.a).ny = e.clientY; const now = Math.hypot((t.a.nx ?? t.a.x) - (t.b.nx ?? t.b.x), (t.a.ny ?? t.a.y) - (t.b.ny ?? t.b.y));
+        if (now > t.far * 1.2) this.closer(true); else if (now < t.far * 0.8) this.closer(false); return;
+      }
+      if (e.pointerType === 'mouse') this.tLamp = 1;
+      if (this.near) { if (e.pointerType === 'mouse') this.roam(this.tip[0] * 1.05, this.tip[1] * 1.1); else if (p) this.roam(p.at[0] - ((e.clientX - p.x) / b.width) * 1.5, p.at[1] + ((e.clientY - p.y) / b.height) * 2); return this.kick(); }
       if (!p) { // The shoe leans a little towards the mouse.
         if (calm || e.pointerType !== 'mouse') return;
-        const b = this.el.getBoundingClientRect(); this.tSway = ((e.clientX - b.left) / b.width - 0.5) * 0.16; return this.kick();
+        this.tSway = ((e.clientX - b.left) / b.width - 0.5) * 0.16; return this.kick();
       }
       p.d = Math.max(p.d, Math.hypot(e.clientX - p.x, e.clientY - p.y)); if (p.d > 4) this.touched = true;
       const was = this.tYaw, gap = Math.max(1, e.timeStamp - p.t); p.t = e.timeStamp;
-      this.tYaw = THREE.MathUtils.clamp(p.yaw + (e.clientX - p.x) * 0.005, -MAX_YAW, MAX_YAW);
+      this.tYaw = THREE.MathUtils.clamp(p.yaw + (e.clientX - p.x) * 0.005, MIN_YAW, MAX_YAW);
       this.spin = THREE.MathUtils.lerp(this.spin, ((this.tYaw - was) / gap) * 1000, 0.5);
       this.tPitch = THREE.MathUtils.clamp(p.pitch + (e.clientY - p.y) * 0.003, 0.02, MAX_PITCH);
       this.kick();
     });
-    const up = (e) => { if (p && p.d < 5) this.hop(); if (!p || calm || e.timeStamp - p.t > 80) this.spin = 0; this.held = false; this.kick(); p = null; this.el.classList.remove('held'); };
-    this.el.addEventListener('pointerup', up); this.el.addEventListener('pointercancel', () => { p = null; this.held = false; this.spin = 0; this.el.classList.remove('held'); });
-    this.el.addEventListener('pointerleave', () => { this.tSway = 0; this.kick(); });
+    const up = (e) => { if (this.two) { this.two = null; p = null; this.held = false; this.el.classList.remove('held'); return; } if (p && p.d < 5 && !this.near) this.hop(); if (!p || calm || e.timeStamp - p.t > 80) this.spin = 0; this.held = false; this.kick(); p = null; this.el.classList.remove('held'); };
+    this.el.addEventListener('pointerup', up); this.el.addEventListener('pointercancel', () => { p = this.two = null; this.held = false; this.spin = 0; this.el.classList.remove('held'); });
+    this.el.addEventListener('pointerleave', () => { this.tSway = 0; this.tLamp = 0; this.kick(); });
+    this.el.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); if (Math.abs(e.deltaY) > 1) this.closer(e.deltaY < 0); }, { passive: false });
     this.el.addEventListener('keydown', (e) => {
+      if (this.near) { const m = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.3], ArrowDown: [0, -0.3] }[e.key]; if (m) { e.preventDefault(); this.roam(this.at[0] + m[0], this.at[1] + m[1]); } if (e.key === 'Escape') this.closer(false); return; }
       const d = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (!d) return;
       e.preventDefault(); this.touched = true;
-      this.tYaw = THREE.MathUtils.clamp(this.tYaw + d, -MAX_YAW, MAX_YAW); this.kick();
+      this.tYaw = THREE.MathUtils.clamp(this.tYaw + d, MIN_YAW, MAX_YAW); this.kick();
     });
   }
 
@@ -144,6 +169,35 @@ export class Viewer {
   moveRig() { const s = Math.min(1, Math.sqrt(this.pace.pixels / (this.W * this.H))); return this.rig(this.move, Math.round(this.W * s), Math.round(this.H * s)); }
   use(rig) { if (this.on3d !== rig) { this.on3d = rig; this.weight = 0; } }
 
+  // Goes in on one part of the shoe, or back out to all of it.
+  look(part) {
+    const p = PARTS[part]; if (this.near) { this.near = false; this.el.classList.remove('roam'); this.el.dispatchEvent(new CustomEvent('near', { bubbles: true, detail: false })); }
+    this.light4(p?.glow, p?.dim);
+    if (p) { const [x, y, z] = p.at; if (!this.aim.w) Object.assign(this.aim, { x, y, z }); this.tAim = { x, y, z, w: 1, k: p.k }; this.tYaw = p.yaw; this.tPitch = p.pitch; } else { this.tAim = { ...this.tAim, w: 0, k: 1 }; this.tYaw = -0.3; this.tPitch = 0.09; }
+    this.spin = 0; this.kick();
+  }
+  // The "Closer" button by the shoe.
+  button() {
+    const say = (on) => document.querySelectorAll('[data-closer]').forEach((b) => b.setAttribute('aria-pressed', on)), press = (e) => { if (this.dead || !e.target.closest('[data-closer]')) return; this.closer(!this.near); };
+    this.near = false; document.addEventListener('click', press); 
+    // Up close it goes dark, so the thread is what you see. Going back brings your light back.
+    let was = null; const light = (n) => document.querySelector(`[data-light=${n}]`);
+    this.el.addEventListener('near', (e) => { say(e.detail); if (e.detail) { was = document.querySelector('[data-light][aria-pressed=true]'); light('Night')?.click(); } else { if (light('Night')?.ariaPressed === 'true') was?.click(); was = null; } });
+    this.el.addEventListener('quit', () => { document.removeEventListener('click', press); say(false); });
+  }
+  // Lights the thread. Going from dark to lit, the light runs along every seam once.
+  light4(glow = 0, dim = 0) { if (glow && this.lit4.x < 0.05) this.lit4.y = calm ? 1 : 0; this.tLit = { x: glow, z: dim }; }
+  // Right up close, to roam over the shoe: the mouse or a finger moves the camera.
+  closer(on) {
+    if (on === this.near || !this.el.closest('[data-stage]')) return; if (!on) return this.look(null);
+    this.spin = 0; this.near = true; this.el.classList.add('roam'); this.light4(1, 0.35); this.roam(this.tip[0] * 0.5 + 0.12, this.tip[1] * 0.5);
+    if (!this.aim.w) Object.assign(this.aim, { x: this.tAim.x, y: this.tAim.y, z: this.tAim.z }); this.tYaw = 0; this.tPitch = 0.07;
+    this.el.dispatchEvent(new CustomEvent('near', { bubbles: true, detail: true })); this.kick();
+  }
+  roam(x, y) { const c = THREE.MathUtils.clamp; this.at = [c(x, -1, 1), c(y, -1, 1)]; this.tAim = { x: this.at[0] * 1.45, y: 0.85 + this.at[1] * 0.42 - this.at[0] * 0.18, z: 0.4, w: 1, k: innerWidth < 820 ? 2.3 : 2.6 }; this.kick(); }
+  // Where the part being looked at is on the screen, from 0 to 1 across and down.
+  spot() { if (!this.mesh || !this.tAim.w) return null; const p = this.tAim, v = new V(p.x, p.y, p.z); this.mesh.updateMatrixWorld(); v.applyMatrix4(this.mesh.matrixWorld).project(this.cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
+
   setLight(name, instant) { this.light = LIGHTS[name]; if (instant || !this.now) this.now = { ...this.light, keyC: C(this.light.keyC), sky: C(this.light.sky), rimC: C(this.light.rimC), pos: new V(...this.light.pos) }; this.lit = 0; this.kick(); }
   // The page's colour, so the shoe can pick up its bounce.
   setField(hex) { this.tField.set(hex); this.lit = 0; this.kick(); }
@@ -176,12 +230,12 @@ export class Viewer {
         side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, map, bumpMap: relief, bumpScale: leather ? 1.2 : 3,
         roughness: leather ? 0.46 : 0.9, envMapIntensity: leather ? 0.6 : 0.4,
       });
-      dress(mat, leather, this.page, soleLine(leather));
+      await pause(); const sewn = threads(shoe.image); dress(mat, leather, this.page, soleLine(leather), sewn, this.lit4, this.lamp);
       await pause(); const geo = await buildGeometry(img, pause); await pause(); const m = new THREE.Mesh(geo, mat); m.userData.caster = caster(geo); // a light stand-in casts the shadow; nobody can tell from a soft shadow
-      if (leather) mat.color.setScalar(0.94); else m.add(await buildNap(geo, cv, pause));
+      if (leather) mat.color.setScalar(0.94); else m.add(await buildNap(geo, cv, pause, sewn));
       const g = new THREE.Group(); g.add(m); g.userData.caster = m.userData.caster;
       // Send it to the graphics card in pieces too, rather than all in its first frame.
-      await pause(); this.r.initTexture(map); await pause(); this.r.initTexture(relief); await pause();
+      await pause(); this.r.initTexture(map); await pause(); this.r.initTexture(relief); await pause(); this.r.initTexture(sewn); await pause();
       this.r.setRenderTarget(this.rest?.shot || null); 
       // Some graphics drivers never say they are done, so don't wait for ever: drawing finishes the job.
       await Promise.race([this.r.compileAsync(g, this.cam, this.scene), new Promise((ok) => setTimeout(ok, 6000))]); return g;
@@ -221,11 +275,17 @@ export class Viewer {
     const k = calm ? 1 : 1 - Math.exp(-dt * (this.held || this.spin ? 16 : 7)), y0 = this.yaw, p0 = this.pitch, s0 = this.sway;
     this.yaw += (this.tYaw - this.yaw) * k; this.pitch += (this.tPitch - this.pitch) * k; this.sway += (this.tSway - this.sway) * k;
     if (this.spin && !this.held) { // let go mid-turn and it carries on, fading in about 0.3 s
-      this.tYaw = THREE.MathUtils.clamp(this.tYaw + this.spin * dt, -MAX_YAW, MAX_YAW); this.spin *= Math.exp(-dt / 0.12); if (Math.abs(this.spin) < 0.02) this.spin = 0;
+      this.tYaw = THREE.MathUtils.clamp(this.tYaw + this.spin * dt, MIN_YAW, MAX_YAW); this.spin *= Math.exp(-dt / 0.12); if (Math.abs(this.spin) < 0.02) this.spin = 0;
     }
     // The body leans a touch late into a turn, which is what gives it weight.
     const l0 = this.lean; if (!calm) this.lean += (THREE.MathUtils.clamp((this.yaw - y0) / dt, -3, 3) * 0.022 - this.lean) * (1 - Math.exp(-dt * 6));
     let busy = Math.abs(this.lean - l0) > 1e-4 || Math.abs(this.yaw - y0) + Math.abs(this.pitch - p0) + Math.abs(this.sway - s0) > 2e-4;
+    const a = this.aim, b = this.tAim, q = calm ? 1 : 1 - Math.exp(-dt * 4.2); let far = 0;
+    for (const n in b) { const d = b[n] - a[n]; far += Math.abs(d); a[n] = Math.abs(d) < 4e-4 ? b[n] : a[n] + d * q; }
+    if (far > 4e-3) busy = true;
+    const s4 = this.lit4, z4 = calm ? 1 : 1 - Math.exp(-dt * 5), lx = this.tLit.x - s4.x, lz = this.tLit.z - s4.z, lw = (this.near ? this.tLamp * 0.4 : this.tLamp * 0.85) - this.lamp.w;
+    s4.x += lx * z4; s4.z += lz * z4; this.lamp.w += lw * z4; if (this.tLit.x && s4.y < 1) s4.y = Math.min(1, s4.y + dt / 1.7);
+    if (Math.abs(lx) + Math.abs(lz) + Math.abs(lw) > 3e-3 || (this.tLit.x && s4.y < 1)) busy = true; else { s4.x = this.tLit.x; s4.z = this.tLit.z; this.lamp.w += lw; }
     if (this.lit < 5) { this.blend(calm ? 1 : k * 0.8); if (calm) this.lit = 9; busy = true; }
     const m = this.mesh;
     if (m) {
@@ -250,11 +310,12 @@ export class Viewer {
 
   // One picture. nudge: the fraction of a pixel it is moved by, to smooth edges once still.
   sample(nudge) {
-    const { W, H, shot, sum } = this.on3d, cam = this.cam, yaw = this.yaw + this.sway, D = this.dist, cy = 0.8, cx = -Math.sin(yaw) * 0.28;
-    cam.updateProjectionMatrix(); cam.position.set(cx, cy + Math.sin(this.pitch) * D, Math.cos(this.pitch) * D); cam.lookAt(cx, cy, 0);
+    const { W, H, shot, sum } = this.on3d, cam = this.cam, yaw = this.yaw + this.sway, a = this.aim, D = this.dist / a.k, mix = THREE.MathUtils.lerp,
+      cx = mix(-Math.sin(yaw) * 0.28, a.x * Math.cos(yaw) + a.z * Math.sin(yaw), a.w), cy = mix(0.8, a.y, a.w), cz = mix(0, a.z * Math.cos(yaw) - a.x * Math.sin(yaw), a.w);
+    cam.updateProjectionMatrix(); cam.position.set(cx, cy + Math.sin(this.pitch) * D, cz + Math.cos(this.pitch) * D); cam.lookAt(cx, cy, cz);
     if (nudge) { const e = cam.projectionMatrix.elements; e[8] += ((rnd(this.weight, 0) - 0.5) * 2) / W; e[9] += ((rnd(this.weight, 1) - 0.5) * 2) / H; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
-    const n = this.now, r = this.r;
-    this.mesh?.traverse((o) => { const f = o.material?.uniforms?.keyDir; if (f) { const u = o.material.uniforms; f.value.copy(this.kd); u.keyL.value.copy(n.keyC).multiplyScalar(n.key / Math.PI); u.up.value.copy(n.sky).multiplyScalar(n.amb); u.dn.value.copy(this.field).multiplyScalar(n.floor * n.amb); u.fine.value = W / this.W; } });
+    const n = this.now, r = this.r; this.lamp.x = ((this.tip[0] + 1) / 2) * W; this.lamp.y = ((this.tip[1] + 1) / 2) * H; this.lamp.z = Math.min(W, H) * 0.24;
+    this.mesh?.traverse((o) => { const f = o.material?.uniforms?.keyDir; if (f) { const u = o.material.uniforms; f.value.copy(this.kd); const q = 1 - this.lit4.z; u.keyL.value.copy(n.keyC).multiplyScalar((n.key / Math.PI) * q); u.up.value.copy(n.sky).multiplyScalar(n.amb * q); u.dn.value.copy(this.field).multiplyScalar(n.floor * n.amb); u.fine.value = W / this.W; } });
     if (!nudge || !this.weight) this.shade.render(r, [this.mesh, ...this.leaving].filter(Boolean));
     r.setRenderTarget(shot); r.clear(); r.render(this.scene, cam);
     this.add.material.uniforms.t.value = shot.texture; this.add.material.blendAlpha = 1 / ++this.weight;
@@ -281,6 +342,7 @@ export class Viewer {
       this.sample(true);
     }
     if (this.dead) return;
+    this.onframe?.();
     this.r.setRenderTarget(null); this.r.clear(); this.out.material.uniforms.t.value = this.on3d.sum.texture; this.out.render(this.r);
     // The photo steps aside only once there is a real picture to take its place.
     if (!this.ready && this.mesh && (this.shown = (this.shown || 0) + 1) > 2) { if (!this.drawn()) return this.quit('nothing was drawn'); this.ready = true; this.el.classList.add('live'); }

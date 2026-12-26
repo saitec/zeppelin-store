@@ -9,7 +9,7 @@
   assign sizes = '(max-width: 820px) 100vw, 56vw'
 -%}
 {%- if settings[kp] != blank and settings[kp].id == product.id or request.design_mode -%}
-<section class="story">
+<section class="story" id="made">
   <h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
   {%- for block in section.blocks -%}
   <div class="beat" data-reveal {{ block.shopify_attributes }}>

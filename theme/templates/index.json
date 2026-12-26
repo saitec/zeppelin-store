@@ -11,7 +11,7 @@
           "type": "promise",
           "settings": {
             "title": "With you in 7 days",
-            "text": "Most orders. Free when you prepay."
+            "text": "Most orders. Delivery is free."
           }
         },
         "b2": {
@@ -24,8 +24,8 @@
         "b3": {
           "type": "promise",
           "settings": {
-            "title": "Pay your way",
-            "text": "UPI, card or cash on delivery."
+            "title": "Handmade in India",
+            "text": "Leather certified LWG Gold."
           }
         }
       },
@@ -51,16 +51,18 @@
         "b1": {
           "type": "review",
           "settings": {
-            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort. What really stands out is how Zeppelin strikes a rare balance between good looking sneakers and the comfort of walking footwear. I would definitely recommend them for daily wear.",
             "name": "Jith V",
+            "topics": "Comfort, Looks, Work",
             "stars": 5
           }
         },
         "b2": {
           "type": "review",
           "settings": {
-            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat.",
+            "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat. What impressed me most is the build quality the interior leather feels premium, and the weaving is incredibly solid. Plus, the rubber sole is sturdy enough to handle the wear and tear of Indian roads. Most importantly, they are comfortable enough for all-day wear. I highly recommend giving pure leather sneakers from Zeppelin a try; I’m already looking forward to their future designs!",
             "name": "Omkar Pawar",
+            "topics": "Comfort, Looks, Quality, Work",
             "stars": 5
           }
         },
@@ -69,6 +71,7 @@
           "settings": {
             "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
             "name": "Kayzad",
+            "topics": "Fit",
             "stars": 5
           }
         },
@@ -77,22 +80,52 @@
           "settings": {
             "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
             "name": "Karan",
+            "topics": "Looks",
             "stars": 5
           }
         },
         "b5": {
           "type": "review",
           "settings": {
-            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are.",
-            "name": "Sumukhsharma",
+            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort. Definitely worth the hype and also the build quality can be felt while wearing the sneakers .",
+            "name": "Ruban M",
+            "topics": "Quality, Comfort",
             "stars": 5
           }
         },
         "b6": {
           "type": "review",
           "settings": {
-            "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort.",
-            "name": "Ruban M",
+            "text": "Zeppelin Shoes have become my go-to for every special occasion. They’re incredibly comfortable and effortlessly stylish. Every time I wear them, I get compliments; they're perfect with any outfit and make any outfit stand out!",
+            "name": "Omar Hamdan",
+            "topics": "Comfort, Looks",
+            "stars": 5
+          }
+        },
+        "b7": {
+          "type": "review",
+          "settings": {
+            "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are. You can wear them all day long with ease, making them the perfect choice for every occasion.",
+            "name": "Sumukhsharma",
+            "topics": "Comfort, Quality, Looks",
+            "stars": 5
+          }
+        },
+        "b8": {
+          "type": "review",
+          "settings": {
+            "text": "These Zeppelin shoes are a perfect blend of simplicity and confidence. From the moment I put them on, I felt both comfort and style walking side by side. The clean design speaks without trying too hard, and the quality gives you that quiet assurance with every step. Sometimes, it’s the simplest things that brings you comfort. I wore them all day on a few occasions and they were comfortable and light without causing fatigue.",
+            "name": "Sajid Ali",
+            "topics": "Comfort, Looks, Quality",
+            "stars": 5
+          }
+        },
+        "b9": {
+          "type": "review",
+          "settings": {
+            "text": "Sleek and light weight. Feels premium and are comfortable too. I wear them to the office. Good purchase decision.",
+            "name": "Anonymous",
+            "topics": "Comfort, Work, Quality",
             "stars": 5
           }
         }
@@ -103,11 +136,15 @@
         "b3",
         "b4",
         "b5",
-        "b6"
+        "b6",
+        "b7",
+        "b8",
+        "b9"
       ],
       "settings": {
         "heading": "What Voyager buyers say",
         "product": "voyager",
+        "topics": "Comfort, Looks, Quality, Work",
         "all_url": "https://thezeppelin.in/products/voyager"
       }
     },
@@ -179,7 +216,7 @@
           "type": "item",
           "settings": {
             "question": "How long does delivery take?",
-            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free when you prepay. We ship within India only.</p>",
+            "answer": "<p>Most orders reach you within 7 days. A few places can take up to 12. Delivery is free. We ship within India only.</p>",
             "open": true
           }
         },
@@ -203,7 +240,7 @@
           "type": "item",
           "settings": {
             "question": "How can I pay?",
-            "answer": "<p>UPI, card or cash on delivery.</p>",
+            "answer": "<p>By UPI, card or Apple Pay, on a secure payment page run by Razorpay. There’s no cash on delivery at checkout.</p>",
             "open": false
           }
         },
@@ -222,6 +259,14 @@
             "answer": "<p>Brush off dry dirt, scrub with a little cleaner in water, wipe and let them dry away from direct sun. Our <a href=\"/products/zeppelin-clean-sneaker-cleaning-kit\">cleaning kit</a> has the cleaner, the brush and the cloth.</p>",
             "open": false
           }
+        },
+        "b7": {
+          "type": "item",
+          "settings": {
+            "question": "Where is my order?",
+            "answer": "<p>You get a tracking number by email when it ships. Can’t find it? Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID.</p>",
+            "open": false
+          }
         }
       },
       "block_order": [
@@ -230,10 +275,86 @@
         "b3",
         "b4",
         "b5",
-        "b6"
+        "b6",
+        "b7"
       ],
       "settings": {
         "heading": "Before you buy"
+      }
+    },
+    "week": {
+      "type": "walk",
+      "blocks": {
+        "b1": {
+          "type": "step",
+          "settings": {
+            "title": "Café run",
+            "label": "Café",
+            "part": "whole",
+            "text": "",
+            "light": "Noon",
+            "when": "Monday, 8:30",
+            "quote": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers.",
+            "name": "Omkar Pawar"
+          }
+        },
+        "b2": {
+          "type": "step",
+          "settings": {
+            "title": "Board meeting",
+            "label": "Work",
+            "part": "laces",
+            "text": "",
+            "light": "Noon",
+            "when": "Tuesday, 11:00",
+            "quote": "The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort.",
+            "name": "Jith V"
+          }
+        },
+        "b3": {
+          "type": "step",
+          "settings": {
+            "title": "The long way back",
+            "label": "Walk",
+            "part": "sole",
+            "text": "",
+            "light": "Dusk",
+            "when": "Thursday, 16:30",
+            "quote": "Plus, the rubber sole is sturdy enough to handle the wear and tear of Indian roads.",
+            "name": "Omkar Pawar"
+          }
+        },
+        "b4": {
+          "type": "step",
+          "settings": {
+            "title": "Festive evening",
+            "label": "Evening",
+            "part": "whole",
+            "text": "",
+            "light": "Night",
+            "when": "Saturday, 21:00",
+            "quote": "Every time I wear them, I get compliments; they're perfect with any outfit and make any outfit stand out!",
+            "name": "Omar Hamdan"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "shoe": "1",
+        "heading": "One pair, all week",
+        "anchor": "week"
+      }
+    },
+    "women": {
+      "type": "for-women",
+      "settings": {
+        "heading": "For women",
+        "text": "<p>The Voyager on a women’s last, UK 3 to 8. It fits true to size.</p>"
       }
     }
   },
@@ -241,6 +362,8 @@
     "hero",
     "promises",
     "shoes",
+    "women",
+    "week",
     "reviews",
     "say",
     "layers",

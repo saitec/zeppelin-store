@@ -1,0 +1,4 @@
+{%- comment -%} A photo for one step of a scrolling scene. Accepts: b (the step's settings), product, sizes {%- endcomment -%}
+{%- if b.image != blank -%}{{ b.image | image_url: width: 1800 | image_tag: widths: '360, 700, 1100, 1400, 1800', sizes: sizes, loading: 'lazy' }}
+{%- elsif b.builtin != blank -%}{%- assign s = 'scene-' | append: b.builtin | append: '-700.webp' -%}{%- assign m = 'scene-' | append: b.builtin | append: '-1400.webp' -%}<img src="{{ s | asset_url }}" srcset="{{ s | asset_url }} 700w, {{ m | asset_url }} 1400w" sizes="{{ sizes }}" width="1400" height="1750" alt="" loading="lazy" decoding="async">
+{%- elsif b.photo > 0 and product -%}{%- assign at = b.photo | minus: 1 -%}{%- assign m = product.media[at] -%}{%- if m.media_type == 'image' -%}{{ m | image_url: width: 1800 | image_tag: widths: '360, 700, 1100, 1400, 1800', sizes: sizes, loading: 'lazy' }}{%- endif -%}{%- endif -%}

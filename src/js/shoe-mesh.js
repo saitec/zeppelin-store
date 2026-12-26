@@ -41,7 +41,9 @@ export async function buildGeometry(img, pause) {
   const pass = (arr, R, f) => { const o = arr.slice(); for (let i = x0; i <= x1; i++) o[i] = f(arr.subarray(Math.max(x0, i - R), Math.min(x1, i + R) + 1)); return o; };
   const mean = (v) => { let n = 0; for (const e of v) n += e; return n / v.length; };
   const sTop = pass(pass(pass(top, 3, (v) => Math.max(...v)), 3, mean), 3, mean).map((v) => v + 1.5);
-  const sBot = pass(pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), 3, mean).map((v) => v - 1.5);
+  // The sole's edge is a long, even curve on a real shoe. Any ripple comes from the cut-out, so smooth it hard, but not at the tips where it turns up.
+  const near = pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), long = pass(pass(near, 44, mean), 30, mean);
+  const sBot = near.map((v, i) => { const f = Math.min(1, Math.max(0, (Math.min(i - x0, x1 - i) - 60) / 90)); return v + (long[i] - v) * f - 1.5; });
   x0 += 2; x1 -= 2;
   const at = (arr, p) => { const i = Math.floor(p), f = p - i; return arr[i] * (1 - f) + arr[Math.min(x1, i + 1)] * f; };
   const NX = 260, NY = 110, k = L / (x1 - x0), mid = (x0 + x1) / 2;
@@ -63,7 +65,9 @@ export async function buildGeometry(img, pause) {
         const r = Math.min(1, Math.max(0, (y - soleH) / h));
         const z = w * (1 - 0.05 * THREE.MathUtils.smoothstep(y, soleH - 0.12, soleH + 0.12)) * Math.sqrt(1 - (1 - Math.min(1, s * 12)) ** 2)
           * Math.pow(1 - Math.pow(r, 2.3), 1 / 2.1) * (1 - lid * (1 - Math.sqrt(1 - (1 - Math.min(1, (1 - s) * 10)) ** 2)));
-        pos.push((px - mid) * k, y, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(py))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
+        // The photo shows the sole arching a little. On the ground it lies flat, but for the toe.
+        const lift = (base - b0) * k * (0.92 - 0.45 * THREE.MathUtils.smoothstep(u, 0.84, 1)), flat = y - lift * Math.max(0, 1 - y / soleH);
+        pos.push((px - mid) * k, flat, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(py))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
         uv.push(solid / W, 1 - py / H);
       }
     }
@@ -132,7 +136,8 @@ export async function reliefTexture(img, leather, pause) {
 // Suede is never a clean edge: it carries a short nap. These are loose fibres standing off
 // the surface, coloured from the photo underneath. They skip the sole, laces and stitching.
 // Each is thinner than a pixel, so it is drawn a pixel wide and mostly see-through.
-export async function buildNap(geo, canvas, pause, count = 46000) {
+export async function buildNap(geo, canvas, pause, thread, count = 46000) {
+  const sewn = thread?.image?.getContext?.('2d').getImageData(0, 0, 2000, 960).data; // no fur over a seam
   const px = canvas.getContext('2d').getImageData(0, 0, 2000, 960).data, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
   const line = soleLine(false), pos = [], nor = [], col = [], tip = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), c = new THREE.Color();
   for (let tries = 0; tries < count * 3 && tip.length < count * 2; tries++) {
@@ -143,7 +148,7 @@ export async function buildNap(geo, canvas, pause, count = 46000) {
     const p = v[0].clone().multiplyScalar(1 - a - b).addScaledVector(v[1], a).addScaledVector(v[2], b);
     if (p.y < soleAt(p.x, line) + 0.03) continue;
     const x = U.getX(ids[0]) * 1999 | 0, y = (1 - U.getY(ids[0])) * 959 | 0, q = (y * 2000 + x) * 4, hi = Math.max(px[q], px[q + 1], px[q + 2]), lo = Math.min(px[q], px[q + 1], px[q + 2]);
-    if (px[q + 3] < 200 || (hi - lo) / (hi || 1) < 0.24 || hi < 26) continue;
+    if (sewn?.[q + 1] > 90 || px[q + 3] < 200 || (hi - lo) / (hi || 1) < 0.24 || hi < 26) continue;
     n.fromBufferAttribute(N, ids[0]);
     const len = 0.004 + Math.random() ** 3 * 0.013, lean = 0.75;
     const t = p.clone().addScaledVector(n, len).add(new THREE.Vector3((Math.random() - 0.65) * lean * len, (Math.random() - 0.7) * lean * len, (Math.random() - 0.5) * lean * len));

@@ -4,7 +4,7 @@
 <section class="hero" aria-label="{{ 'shoe.choose_shoe' | t }}" data-hero>
   {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}
     {%- if settings[kn] != blank -%}{%- if first == 0 -%}{%- assign first = i -%}{%- endif -%}
-    {%- if first == i -%}<h1 class="word" data-for="{{ i }}">{% render 'lettering', text: settings[kn] %}</h1>{%- else -%}<p class="word" data-for="{{ i }}" hidden>{% render 'lettering', text: settings[kn] %}</p>{%- endif -%}
+    {%- if first == i -%}<h1 class="word" data-for="{{ i }}">{%- if section.settings.about != blank -%}<span class="sr">{{ section.settings.about }}: </span>{%- endif -%}{% render 'lettering', text: settings[kn] %}</h1>{%- else -%}<p class="word" data-for="{{ i }}" hidden>{% render 'lettering', text: settings[kn] %}</p>{%- endif -%}
     {%- endif -%}
   {%- endfor -%}
   <div class="stage" data-stage="{% render 'shoe-data', i: first %}">{% render 'shoe-image', i: first, sizes: '(max-width: 820px) 88vw, 56vw', class: 'flat', eager: true %}</div>
@@ -18,12 +18,12 @@
       <div class="hero-buy" data-for="{{ i }}"{% unless i == first %} hidden{% endunless %}><p>{% render 'rating', product: p, link: '#reviews' %}<b>{{ settings[kc] }}</b>{{ settings[kb] }}</p>
         {%- if p == blank -%}<button type="button" class="btn" data-reserve="{{ label | escape }}">{{ 'shoe.reserve' | t }}</button>
         {%- elsif p.price == 0 or p.tags contains 'reserve' -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.reserve' | t }}</a>
-        {%- else -%}{%- assign cost = p.price | money_without_trailing_zeros -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.choose_size' | t: price: cost }}</a>{%- endif -%}
+        {%- else -%}<a class="btn" href="{{ p.url }}"><span>{{ 'shoe.choose' | t }}&nbsp; {% render 'deal-price', product: p %}</span></a>{%- endif -%}
       </div>{%- endif -%}
     {%- endfor -%}
-    <div class="hero-tools" data-tools><span class="hint">{{ 'shoe.turn' | t }}</span>{% render 'lights' %}</div>
+    <div class="hero-tools" data-tools><span class="hint">{{ 'shoe.turn' | t }}</span><button type="button" class="closer" data-closer aria-pressed="false">{{ 'shoe.closer' | t }}</button>{% render 'lights' %}</div>
   </div>
 </section>
 {% schema %}
-{"name":"3D hero","settings":[{"type":"paragraph","content":"The shoes come from Theme settings, Shoe 1 to Shoe 4."}],"presets":[{"name":"3D hero"}],"limit":1,"enabled_on":{"templates":["index"]}}
+{"name":"3D hero","settings":[{"type":"text","id":"about","label":"What this shop is","info":"Read by search engines and screen readers, before the shoe’s name.","default":"Zeppelin, sneakers finished by hand in India"},{"type":"paragraph","content":"The shoes come from Theme settings, Shoe 1 to Shoe 4."}],"presets":[{"name":"3D hero"}],"limit":1,"enabled_on":{"templates":["index"]}}
 {% endschema %}

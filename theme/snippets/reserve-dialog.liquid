@@ -10,8 +10,8 @@
         {%- assign list = settings.reserve_sizes | split: ',' -%}
         {%- for z in list -%}{%- assign z = z | strip -%}<label><input type="radio" name="contact[UK size]" value="{{ z }}" required><span>{{ z }}</span></label>{%- endfor -%}
       </div></fieldset>
-      <label>{{ 'reserve.name' | t }}<input name="contact[name]" autocomplete="name" required></label>
-      <label>{{ 'reserve.email' | t }}<input type="email" name="contact[email]" autocomplete="email" required></label>
+      <label>{{ 'reserve.name' | t }}<input data-need="{{ 'contact.e_name' | t }}" name="contact[name]" autocomplete="name" required></label>
+      <label>{{ 'reserve.email' | t }}<input data-need="{{ 'contact.e_email' | t }}" type="email" name="contact[email]" autocomplete="email" required></label>
       <input type="hidden" name="contact[body]" value="Reservation from the website">
       <button class="btn">{{ 'reserve.send' | t }}</button>
       <p class="tip">{{ settings.reserve_note }}</p>
