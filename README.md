@@ -4,7 +4,7 @@ The website for [Zeppelin](https://thezeppelin.in), sneakers finished by hand in
 
 There are three shoes: the **Voyager** in white leather, on sale now for men and women, and the **Altitude** (mustard and rust suede) and **Sage** (two green suedes), which take reservations.
 
-**See it live: [saitec.github.io/zeppelin-store](https://saitec.github.io/zeppelin-store/)**
+**Hosted version:** https://saitec.github.io/zeppelin-store/
 
 ![The home page, with the white Voyager](docs/screens/home-laptop.jpg)
 
