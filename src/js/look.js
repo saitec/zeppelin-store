@@ -1,5 +1,6 @@
 // The photos, full screen: swipe or use the arrow keys, and tap to go in closer.
 export function look(root) {
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); root.classList.add('soon'); } }, { rootMargin: '20% 0px' }); near.observe(root); // a phone waits with these until you get close
   const d = document.getElementById('look'), row = d?.querySelector('[data-row]'); if (!d) return;
   const shots = [...root.querySelectorAll('[data-shot]')], count = d.querySelector('[data-at]');
   const fill = () => { if (!row.children.length) shots.forEach((s) => { const f = document.createElement('div'), i = s.querySelector('img').cloneNode(); i.sizes = '100vw'; i.loading = 'lazy'; i.removeAttribute('style'); f.append(i); row.append(f); }); };
