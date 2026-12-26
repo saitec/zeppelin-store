@@ -141,7 +141,7 @@ fieldset{border:0;padding:0}legend{font-weight:600}.sizes label{position:relativ
 .oops{padding:12px 14px;border-radius:10px;background:#a3211a;color:#fff}.ok{padding:14px;border-radius:10px;background:#1c5b3a;color:#fff}
 .buy form{display:grid;gap:14px}.buy-buttons{display:grid;gap:12px}.many input{width:90px}
 .rte{display:grid;gap:12px;max-width:66ch}.rte h2{font-size:30px;line-height:1.1}.rte :is(h3,h4){font-size:18px;margin-top:14px}.rte :is(ul,ol){padding-left:1.1em;display:grid;gap:5px}.rte img{border-radius:12px}.rte table{border-collapse:collapse}.rte td,.rte th{padding:8px 10px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}.rte iframe{max-width:100%}
-.buy .rte{margin-top:16px;padding-top:20px;border-top:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.buy .rte{margin-top:16px;padding-top:20px;border-top:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)}.buy .more+.rte{border-top:0;padding-top:0;margin-top:0}
 h1.long,.buy h1.long{font-size:clamp(36px,4.2vw,64px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;align-content:start}.pic img{height:100%;object-fit:cover}.pic img,.pic video,.pic svg,.pic iframe,.pic model-viewer{width:100%;display:block;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.pic iframe,.pic model-viewer{aspect-ratio:1;border:0}
 .pdp.plain .buy{position:sticky;top:64px;align-self:start}
@@ -200,7 +200,7 @@ h1.long,.buy h1.long{font-size:clamp(36px,4.2vw,64px);line-height:1.02;letter-sp
 .walk-dots{position:absolute;left:var(--pad);bottom:24px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}.walk-dots button{min-height:44px;padding:8px 16px;border-radius:10px;font-size:16px;background:color-mix(in srgb,var(--field) 82%,var(--ink));transition:background-color .3s,color .3s}.walk-dots [aria-current]{background:var(--ink);color:var(--field)}
 .steps{list-style:none;padding:0 var(--pad) 0 clamp(24px,3.4vw,60px);background:var(--ink);color:var(--field);transition:background-color .8s var(--ease),color .6s}.steps .btn{background:var(--field);color:var(--ink)}.step{min-height:92svh;display:grid;align-content:center;font-size:20px;line-height:1.45}.step:last-child{min-height:100svh}.step>div{transition:opacity .4s}.step h3{font-size:clamp(40px,4.4vw,74px);line-height:.88;margin-bottom:18px}.step p{max-width:32ch}.when{font-weight:600;margin-bottom:12px}.step .btn{margin-top:26px}
 .step figure{margin:0}.step blockquote{max-width:28ch;font-size:22px;line-height:1.4}.step figcaption{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:17px;font-weight:600}.near{margin-top:24px;width:min(280px,80%);border-radius:14px;overflow:hidden}.near img{width:100%;aspect-ratio:1;object-fit:cover}
-@media(prefers-reduced-motion:no-preference){.js .step:not(.on)>div{opacity:.25}}
+@media(prefers-reduced-motion:no-preference){.js .step:not(.on)>div{opacity:.5}}
 
 /* Photos, full screen */
 button.shot{cursor:zoom-in;padding:0}.look{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fbfaf7;color:#14241a;--ink:#14241a;--field:#fbfaf7;overflow:hidden}.look[open]{display:grid;grid-template-rows:1fr auto;animation:pic .3s var(--ease)}@keyframes pic{from{opacity:0;transform:scale(.97)}}
@@ -245,6 +245,12 @@ button.shot{cursor:zoom-in;padding:0}.look{border:0;padding:0;margin:0;width:100
 @media(max-width:480px){.bag-in>ul>li{grid-template-columns:84px minmax(0,1fr);gap:4px 14px;padding:12px}.bag-in>ul>li>img{width:84px}.bag-in>ul>li>div:nth-child(2){grid-area:1/2}.bag-in>ul>li>img{grid-row:1/3}.bag-in>ul>li>.qty{grid-area:2/2;margin-left:-11px}}
 .after{display:none}.after h2{font:600 18px/1.3 var(--body)}.bag-in>ul{grid-template-columns:minmax(0,1fr)}
 .rating a{display:inline-block;padding:11px 0;margin:-11px 0}.also a{color:var(--ink)}.pic[hidden]{display:none}
+
+/* Pull the shoe past its end and the hint becomes a link to the photos */
+.hint a,.hint.every span{display:none}.hint.every a{display:inline-block;padding:12px 0}.hero-tools{position:relative}
+@media(max-width:389px),(min-width:821px) and (max-width:1439px){.hero-tools .hint.every{display:block;position:absolute;right:0;bottom:100%}}
+@media(min-width:821px){.pic:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])){grid-column:1/-1}.pic:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])) img{aspect-ratio:5/4}}
+[data-none]{margin-top:14px}
 
 /* For women */
 .women{display:grid;grid-template-columns:1fr 1.7fr;gap:clamp(24px,4vw,70px);align-items:center;background:var(--field);color:var(--ink);padding:clamp(56px,7vw,110px) var(--pad)}.women h2{font-size:clamp(56px,8vw,140px);margin-bottom:22px}.women p{max-width:32ch;font-size:20px}.women .price{margin:20px 0;font-size:26px}

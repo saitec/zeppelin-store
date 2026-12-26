@@ -16,7 +16,7 @@ export function walk(root) {
     root.dataset.time = light; photo(); if (!shoe) return; flat.style.cssText = f ? `--x:${f[0]}%;--y:${f[1]}%;--z:${f[2]}` : '';
     if (here) lend(host, { shoe, part, light, field: getComputedStyle(root).getPropertyValue('--field').trim(), frame });
   };
-  const go = (i) => { if (i === at) return; at = i; steps.forEach((s, n) => s.classList.toggle('on', n === i)); dots.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); show(); };
+  const go = (i) => { if (i === at) return; at = i; steps.forEach((s, n) => s.classList.toggle('on', n === i)); dots.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); const row = dots[i]?.parentElement; row?.scrollTo({ left: dots[i].offsetLeft - (row.clientWidth - dots[i].offsetWidth) / 2, behavior: 'smooth' }); show(); };
   const mid = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) go(steps.indexOf(e.target)); }), { rootMargin: matchMedia('(max-width: 820px)').matches ? '-74% 0px -26%' : '-50% 0px' });
   steps.forEach((s) => mid.observe(s)); go(0);
   const soon = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; soon.disconnect(); fulls.forEach((f) => { const i = f.querySelector('img'); if (i) i.loading = 'eager'; }); }, { rootMargin: '150% 0px' }); soon.observe(root);

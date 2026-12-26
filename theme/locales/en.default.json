@@ -1,6 +1,6 @@
 {
   "general": {
-    "skip": "Skip to the shoes",
+    "skip": "Skip to content",
     "menu": "Main",
     "search": "Search",
     "account": "Account",
@@ -30,7 +30,8 @@
     "see_name": "See the {{ name }}",
     "choose": "Choose your size",
     "closer": "Closer",
-    "men": "Men’s"
+    "men": "Men’s",
+    "every_side": "See every side"
   },
   "product": {
     "add": "Add to bag",
@@ -76,7 +77,8 @@
     "remove": "Take out {{ title }}",
     "delivery": "Delivery",
     "delivery_free": "Free",
-    "saved_kit": "You save {{ amount }}, counting the free kit."
+    "saved_kit": "You save {{ amount }}, counting the free kit.",
+    "part": "{{ free }} free, {{ paid }} at {{ price }}"
   },
   "reserve": {
     "title": "Reserve your pair",
@@ -95,7 +97,8 @@
     "thanks": "Thanks. We’ll write back soon.",
     "e_name": "Your name, so we know who it’s for.",
     "e_email": "An email we can write back to, like name@example.com.",
-    "e_message": "Tell us what you need."
+    "e_message": "Tell us what you need.",
+    "direct_html": "Or email us at {{ email }}."
   },
   "collection": {
     "sort": "Sort",
@@ -114,7 +117,7 @@
     "results": "Results for “{{ terms }}”",
     "hint": "White, suede, care…",
     "enter": "Nothing here by that name. This is everything we make, or press Enter to search the whole shop.",
-    "help": "Find your size|#fit|size sizes sizing fit fits chart uk eu us big small wide feet foot;Delivery|#help|delivery deliver shipping ship arrive courier days free;Returns and refunds|#help|return returns refund exchange back money policy;Pay by UPI, card or Apple Pay|#help|pay payment upi card razorpay apple cash on delivery cod;Where is my order?|#help|order track tracking status where;Write to us|pages/contact|contact help email write talk support message phone call"
+    "help": "Find your size|#fit|size sizes sizing fit fits chart uk eu us big small wide feet foot;Delivery|#help|delivery deliver shipping ship arrive courier days free;Returns and exchanges|#help|return returns refund exchange back money policy;Pay by UPI, card or Apple Pay, not cash|#help|pay payment upi card razorpay apple cash on delivery cod;Where is my order?|#help|order track tracking status where;Write to us|pages/contact|contact help email write talk support message phone call"
   },
   "not_found": {
     "title": "Page not found",
@@ -146,7 +149,8 @@
     "from": "from {{ count }} reviews",
     "all": "Read all {{ count }} reviews",
     "all_topics": "All",
-    "stars_row": "{{ stars }} stars: {{ count }}"
+    "stars_row": "{{ stars }} stars: {{ count }}",
+    "about": "These are reviews of the men’s {{ name }}."
   },
   "offer": {
     "gift": "Free with your pair. Worth {{ price }}.",
@@ -195,5 +199,10 @@
     "e_state": "Choose your state.",
     "steps_html": "Your order is confirmed by email.|You get a tracking number by email when it ships.|It reaches you by <b data-by=\"{{ days }}\">{{ days }} days from now</b>, most likely.|Film the unboxing and keep the seal on, in case you send it back.|Then you have {{ back }} days to send it back. We collect it.",
     "e_match": "That PIN code is in {{ state }}. Check both, or continue if they’re right."
+  },
+  "meta": {
+    "collection": "Every Zeppelin sneaker, for men and women, and the kit that keeps them clean. Free delivery across India.",
+    "cart": "Your Zeppelin bag. Free delivery across India, and 7-day returns and exchanges.",
+    "contact": "Write to Zeppelin about an order, a size, a return or an exchange."
   }
 }

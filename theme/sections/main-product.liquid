@@ -28,7 +28,7 @@
 {%- capture deal -%}{% render 'offer-on' %}{%- endcapture -%}
 <article class="pdp{% if slot == 0 %} plain{% endif %}" data-product>
   {%- if slot > 0 -%}
-  <div class="pdp-stage"><div class="stage" data-stage="{% render 'shoe-data', i: slot %}">{% render 'shoe-image', i: slot, sizes: '(max-width: 820px) 88vw, 56vw', class: 'flat', alt: product.title, eager: true %}</div><div class="hero-tools" data-tools><span class="hint">{{ 'shoe.turn' | t }}</span><button type="button" class="closer" data-closer aria-pressed="false">{{ 'shoe.closer' | t }}</button>{% render 'lights' %}</div></div>
+  <div class="pdp-stage"><div class="stage" data-stage="{% render 'shoe-data', i: slot %}">{% render 'shoe-image', i: slot, sizes: '(max-width: 820px) 88vw, 56vw', class: 'flat', alt: product.title, eager: true %}</div><div class="hero-tools" data-tools><span class="hint"><span>{{ 'shoe.turn' | t }}</span><a href="#photos">{{ 'shoe.every_side' | t }}</a></span><button type="button" class="closer" data-closer aria-pressed="false">{{ 'shoe.closer' | t }}</button>{% render 'lights' %}</div></div>
   {%- else -%}
   <div class="pics" data-pics>
     {%- comment -%} Photos after a colour's own photo belong to that colour, until the next colour's. {%- endcomment -%}
@@ -122,7 +122,7 @@
   {%- endform -%}
   </div>
   {%- if slot > 0 and product.media.size > 1 -%}
-  <section class="shots" data-shots aria-label="{{ 'product.more_photos' | t: title: product.title }}">
+  <section class="shots" id="photos" data-shots aria-label="{{ 'product.more_photos' | t: title: product.title }}">
     {%- for media in product.media -%}{%- if media.media_type == 'image' -%}<button type="button" class="shot" data-shot aria-label="{{ 'product.bigger' | t: title: media.alt | escape }}">{{ media | image_url: width: 1800 | image_tag: widths: '360, 600, 800, 1100, 1400, 1800', sizes: '(max-width: 820px) 88vw, 32vw', loading: 'lazy' }}</button>{%- endif -%}{%- endfor -%}
   </section>
   <dialog id="look" class="look" aria-label="{{ 'product.more_photos' | t: title: product.title }}"><div class="look-row" data-row></div><div class="look-bar"><button type="button" data-turn="-1">{{ 'product.photo_back' | t }}</button><span data-at></span><button type="button" data-turn="1">{{ 'product.photo_next' | t }}</button><button type="button" data-close>{{ 'general.close' | t }}</button></div></dialog>

@@ -42,7 +42,7 @@ export async function buildGeometry(img, pause) {
   const mean = (v) => { let n = 0; for (const e of v) n += e; return n / v.length; };
   const sTop = pass(pass(pass(top, 3, (v) => Math.max(...v)), 3, mean), 3, mean).map((v) => v + 1.5);
   // The sole's edge is a long, even curve on a real shoe. Any ripple comes from the cut-out, so smooth it hard, but not at the tips where it turns up.
-  const near = pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), long = pass(pass(near, 44, mean), 30, mean);
+  const near = pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), edge = near.map((v) => v - 15), long = pass(pass(near, 44, mean), 30, mean);
   const sBot = near.map((v, i) => { const f = Math.min(1, Math.max(0, (Math.min(i - x0, x1 - i) - 60) / 90)); return v + (long[i] - v) * f - 1.5; });
   x0 += 2; x1 -= 2;
   const at = (arr, p) => { const i = Math.floor(p), f = p - i; return arr[i] * (1 - f) + arr[Math.min(x1, i + 1)] * f; };
@@ -58,7 +58,7 @@ export async function buildGeometry(img, pause) {
       const inn = Math.min(x1 - 10, Math.max(x0 + 10, px)), t0 = at(sTop, inn), b0 = at(sBot, inn), w = footprint(u);
       const q = Math.sqrt(Math.max(0, 1 - ((px - inn) / 10.5) ** 2)), m = (t0 + b0) / 2, t = m + (t0 - m) * q, b = m + (b0 - m) * q;
       // Where the sole sticks out past the upper, its top has to be joined across too.
-      const lid = 1 - THREE.MathUtils.smoothstep((base - t) * k, soleH + 0.05, soleH + 0.4);
+      const lid = 1 - THREE.MathUtils.smoothstep((base - t) * k, soleH + 0.05, soleH + 0.4), out = Math.max(0, b0 - at(edge, inn)) * q;
       const h = Math.max(0.05, (base - t) * k - soleH);
       for (let j = 0; j <= NY; j++) {
         const s = 0.5 - 0.5 * Math.cos(Math.PI * (j / NY)), py = b + (t - b) * s, y = (base - py) * k;
@@ -68,7 +68,7 @@ export async function buildGeometry(img, pause) {
         // The photo shows the sole arching a little. On the ground it lies flat, but for the toe.
         const lift = (base - b0) * k * (0.92 - 0.45 * THREE.MathUtils.smoothstep(u, 0.84, 1)), flat = y - lift * Math.max(0, 1 - y / soleH);
         pos.push((px - mid) * k, flat, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(py))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
-        uv.push(solid / W, 1 - py / H);
+        uv.push(solid / W, 1 - (py - out * Math.min(1, Math.max(0, 1 - (b - py) * k / soleH))) / H); // the skin stays inside the photo where the smoothed edge steps outside it
       }
     }
     for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
@@ -150,7 +150,7 @@ export async function buildNap(geo, canvas, pause, thread, count = 46000) {
     const x = U.getX(ids[0]) * 1999 | 0, y = (1 - U.getY(ids[0])) * 959 | 0, q = (y * 2000 + x) * 4, hi = Math.max(px[q], px[q + 1], px[q + 2]), lo = Math.min(px[q], px[q + 1], px[q + 2]);
     if (sewn?.[q + 1] > 90 || px[q + 3] < 200 || (hi - lo) / (hi || 1) < 0.24 || hi < 26) continue;
     n.fromBufferAttribute(N, ids[0]);
-    const len = 0.004 + Math.random() ** 3 * 0.013, lean = 0.75;
+    const len = 0.003 + Math.random() ** 3 * 0.007, lean = 0.75;
     const t = p.clone().addScaledVector(n, len).add(new THREE.Vector3((Math.random() - 0.65) * lean * len, (Math.random() - 0.7) * lean * len, (Math.random() - 0.5) * lean * len));
     c.setRGB(px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, THREE.SRGBColorSpace).multiplyScalar(0.92 + Math.random() * 0.3);
     pos.push(p.x, p.y, p.z, t.x, t.y, t.z); for (let k = 0; k < 2; k++) { nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); tip.push(k); }

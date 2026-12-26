@@ -9,6 +9,7 @@
 <section class="reviews" id="reviews" data-reviews>
   <div class="score">
     <h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
+    {%- if product and p != blank and p.id != product.id -%}<p class="tip">{{ 'rating.about' | t: name: p.title }}</p>{%- endif -%}
     {%- if n > 0 -%}
     <p class="score-n" data-reveal>{%- assign big = r | append: '' -%}{% render 'lettering', text: big %}<span><span class="stars" aria-hidden="true" style="--r:{{ r }}"></span>{{ 'rating.from' | t: count: n }}</span></p>
     {%- endif -%}
@@ -21,12 +22,12 @@
   </div>
   <div class="quotes" tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}">
     {%- for block in section.blocks -%}
-    <figure data-topics="{{ block.settings.topics | escape }}" {{ block.shopify_attributes }}><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: block.settings.stars }}" style="--r:{{ block.settings.stars }}"></span><blockquote>{{ block.settings.text }}</blockquote><figcaption>{{ block.settings.name }}</figcaption></figure>
+    <figure data-topics="{{ block.settings.topics | escape }}" {{ block.shopify_attributes }}><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: block.settings.stars }}" style="--r:{{ block.settings.stars }}"></span><blockquote>{{ block.settings.text }}</blockquote><figcaption>{{ block.settings.name }}{% if block.settings.date != blank %}, <span>{{ block.settings.date }}</span>{% endif %}</figcaption></figure>
     {%- endfor -%}
   </div>
 </section>
 {%- endif -%}
 {%- if product and p != blank and p.id == product.id -%}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","@id":"{{ shop.url }}{{ product.url }}#product","name":{{ product.title | json }},"review":[{%- for block in section.blocks -%}{"@type":"Review","author":{"@type":"Person","name":{{ block.settings.name | json }}},"reviewRating":{"@type":"Rating","ratingValue":{{ block.settings.stars }}},"reviewBody":{{ block.settings.text | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}</script>{%- endif -%}
 {% schema %}
-{"name":"Reviews","settings":[{"type":"text","id":"heading","label":"Heading","default":"What Voyager buyers say"},{"type":"product","id":"product","label":"Take the rating from","info":"Your reviews app fills this in through Shopify’s review metafields."},{"type":"text","id":"topics","label":"Topics to choose from","info":"With commas between: Comfort, Leather"},{"type":"url","id":"all_url","label":"Link to every review","info":"Leave empty to link to the product."}],"blocks":[{"type":"review","name":"Review","settings":[{"type":"textarea","id":"text","label":"What they wrote","info":"Real reviews only, in the buyer’s own words."},{"type":"text","id":"name","label":"Name"},{"type":"text","id":"topics","label":"What it talks about","info":"Match the topics above, with commas between."},{"type":"range","id":"stars","label":"Stars","min":1,"max":5,"step":1,"default":5}]}],"presets":[{"name":"Reviews","blocks":[{"type":"review"}]}],"limit":1}
+{"name":"Reviews","settings":[{"type":"text","id":"heading","label":"Heading","default":"What Voyager buyers say"},{"type":"product","id":"product","label":"Take the rating from","info":"Your reviews app fills this in through Shopify’s review metafields."},{"type":"text","id":"topics","label":"Topics to choose from","info":"With commas between: Comfort, Leather"},{"type":"url","id":"all_url","label":"Link to every review","info":"Leave empty to link to the product."}],"blocks":[{"type":"review","name":"Review","settings":[{"type":"textarea","id":"text","label":"What they wrote","info":"Real reviews only, in the buyer’s own words."},{"type":"text","id":"name","label":"Name"},{"type":"text","id":"date","label":"Month and year","info":"As the reviews app shows it."},{"type":"text","id":"topics","label":"What it talks about","info":"Match the topics above, with commas between."},{"type":"range","id":"stars","label":"Stars","min":1,"max":5,"step":1,"default":5}]}],"presets":[{"name":"Reviews","blocks":[{"type":"review"}]}],"limit":1}
 {% endschema %}

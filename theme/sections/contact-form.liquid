@@ -6,8 +6,9 @@
   <label>{{ 'contact.email' | t }}<input data-need="{{ 'contact.e_email' | t }}" type="email" name="contact[email]" autocomplete="email" required></label>
   <label>{{ 'contact.message' | t }}<textarea data-need="{{ 'contact.e_message' | t }}" name="contact[body]" rows="6" required></textarea></label>
   <button class="btn">{{ 'contact.send' | t }}</button>
+  {%- if section.settings.email != blank -%}{%- capture mail -%}<a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>{%- endcapture -%}<p class="tip">{{ 'contact.direct_html' | t: email: mail }}</p>{%- endif -%}
 {%- endform -%}
 </section>
 {% schema %}
-{"name":"Contact form","settings":[],"presets":[{"name":"Contact form"}]}
+{"name":"Contact form","settings":[{"type":"text","id":"email","label":"Email address to show"}],"presets":[{"name":"Contact form"}]}
 {% endschema %}

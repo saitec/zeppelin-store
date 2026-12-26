@@ -21,7 +21,7 @@
         {%- else -%}<a class="btn" href="{{ p.url }}"><span>{{ 'shoe.choose' | t }}&nbsp; {% render 'deal-price', product: p %}</span></a>{%- endif -%}
       </div>{%- endif -%}
     {%- endfor -%}
-    <div class="hero-tools" data-tools><span class="hint">{{ 'shoe.turn' | t }}</span><button type="button" class="closer" data-closer aria-pressed="false">{{ 'shoe.closer' | t }}</button>{% render 'lights' %}</div>
+    <div class="hero-tools" data-tools><span class="hint"><span>{{ 'shoe.turn' | t }}</span><a href="#photos">{{ 'shoe.every_side' | t }}</a></span><button type="button" class="closer" data-closer aria-pressed="false">{{ 'shoe.closer' | t }}</button>{% render 'lights' %}</div>
   </div>
 </section>
 {% schema %}

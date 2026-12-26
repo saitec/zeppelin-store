@@ -16,7 +16,7 @@ const cart = () => {
   const gift = S.offer_gift, on = running(); let free = on ? lines.reduce((n, l) => n + (find(l.id).product.id === gift.id ? 0 : l.quantity), 0) : 0;
   const items = lines.map((l) => {
     const { product, variant } = find(l.id), t = variant.price * l.quantity, n = product.id === gift.id ? Math.min(free, l.quantity) : 0, off = n * variant.price; free -= n;
-    return { key: key(l), product, variant, product_id: product.id, title: `${product.title}, ${variant.title}`, url: product.url, image: variant.featured_media || product.featured_media, quantity: l.quantity, properties: l.properties || {}, original_line_price: t, final_line_price: t - off, line_level_discount_allocations: off ? [{ amount: off, discount_application: { title: 'Free with your pair' } }] : [] };
+    return { key: key(l), product, variant, product_id: product.id, title: `${product.title}, ${variant.title}`, url: product.url, image: variant.featured_media || product.featured_media, quantity: l.quantity, properties: l.properties || {}, original_price: variant.price, original_line_price: t, final_line_price: t - off, line_level_discount_allocations: off ? [{ amount: off, discount_application: { title: 'Free with your pair' } }] : [] };
   });
   const sum = items.reduce((n, i) => n + i.final_line_price, 0), whole = items.reduce((n, i) => n + i.original_line_price, 0), cut = on && code === S.offer_code ? Math.round((sum * S.offer_percent) / 100) : 0;
   return { items, item_count: items.reduce((n, i) => n + i.quantity, 0), original_total_price: whole, total_price: sum - cut, total_discount: whole - sum + cut, currency: { iso_code: 'INR' }, cart_level_discount_applications: cut ? [{ title: code, value_type: 'percentage', value: S.offer_percent, total_allocated_amount: cut }] : [] };
@@ -45,7 +45,6 @@ const bagLink = (q = new URLSearchParams()) => {
   return [`https://thezeppelin.in/cart/${lines.map((l) => `${l.id}:${l.quantity}`).join(',')}`, q];
 };
 document.addEventListener('checkout:go', (e) => { window.zeppelinPay = bagLink(e.detail)[0]; });
-document.querySelectorAll('.bagbtn').forEach((a) => a.removeAttribute('href'));
 document.addEventListener('submit', (e) => {
   const kind = e.target.querySelector('[name=form_type]')?.value;
   if (e.submitter?.name === 'checkout') { e.preventDefault(); const [u, q] = bagLink(); location.href = `${u}?${q}`; }

@@ -3,7 +3,18 @@
   if product and product.featured_media
     assign share = product.featured_media.preview_image | default: product.featured_media
   endif
-  assign d = page_description | default: shop.description | replace: '<', ' <' | strip_html | strip_newlines | replace: '  ', ' ' | replace: '  ', ' ' | strip
+  assign own = ''
+  if request.page_type == 'collection' or request.page_type == 'list-collections'
+    assign own = 'meta.collection' | t
+  elsif request.page_type == 'cart'
+    assign own = 'meta.cart' | t
+  elsif template == 'page.contact'
+    assign own = 'meta.contact' | t
+  endif
+  if own == ''
+    assign own = shop.description
+  endif
+  assign d = page_description | default: own | replace: '<', ' <' | strip_html | strip_newlines | replace: '  ', ' ' | replace: '  ', ' ' | strip
   if d.size > 158
     assign whole = ''
     assign parts = d | split: '. '

@@ -40,7 +40,7 @@
         "promises": {
           "type": "promises",
           "settings": {
-            "lines": "Free delivery, across India\n7-day returns, collected from your door\nFilm the unboxing and keep the seal on: a return needs both",
+            "lines": "Free delivery, across India\n7-day returns and exchanges, collected from your door\nFilm the unboxing and keep the seal on: a return needs both",
             "reserve_lines": ""
           }
         },
@@ -114,7 +114,8 @@
             "text": "For the last six months, I have been using Zeppelin’s white sneakers regularly for work, where my day involves a fair amount of walking and standing. The shoes feel lightweight and have remained comfortable even after long hours, with no noticeable discomfort. What really stands out is how Zeppelin strikes a rare balance between good looking sneakers and the comfort of walking footwear. I would definitely recommend them for daily wear.",
             "name": "Jith V",
             "topics": "Comfort, Looks, Work",
-            "stars": 5
+            "stars": 5,
+            "date": "February 2026"
           }
         },
         "b2": {
@@ -123,7 +124,8 @@
             "text": "I recently picked up a pair of Zeppelin shoes, and they have quickly become my daily drivers. The design is elegantly simple with minimal branding, making them versatile enough to transition from a casual outing to the office without missing a beat. What impressed me most is the build quality the interior leather feels premium, and the weaving is incredibly solid. Plus, the rubber sole is sturdy enough to handle the wear and tear of Indian roads. Most importantly, they are comfortable enough for all-day wear. I highly recommend giving pure leather sneakers from Zeppelin a try; I’m already looking forward to their future designs!",
             "name": "Omkar Pawar",
             "topics": "Comfort, Looks, Quality, Work",
-            "stars": 5
+            "stars": 5,
+            "date": "February 2026"
           }
         },
         "b3": {
@@ -132,7 +134,8 @@
             "text": "Perfect fit, exactly as displayed, timely delivery, lovely staff. 11/10 would recommend.",
             "name": "Kayzad",
             "topics": "Fit",
-            "stars": 5
+            "stars": 5,
+            "date": "December 2026"
           }
         },
         "b4": {
@@ -141,7 +144,8 @@
             "text": "I never liked the chunky white sneakers look but these look perfect on feet with slim profile. They are light weight too. Recommended! Price is decent",
             "name": "Karan",
             "topics": "Looks",
-            "stars": 5
+            "stars": 5,
+            "date": "June 2026"
           }
         },
         "b5": {
@@ -150,7 +154,8 @@
             "text": "Amazing quality of leather in the shoes, very premium feel. Can wear for long time and gives good comfort. Definitely worth the hype and also the build quality can be felt while wearing the sneakers .",
             "name": "Ruban M",
             "topics": "Quality, Comfort",
-            "stars": 5
+            "stars": 5,
+            "date": "February 2026"
           }
         },
         "b6": {
@@ -159,7 +164,8 @@
             "text": "Zeppelin Shoes have become my go-to for every special occasion. They’re incredibly comfortable and effortlessly stylish. Every time I wear them, I get compliments; they're perfect with any outfit and make any outfit stand out!",
             "name": "Omar Hamdan",
             "topics": "Comfort, Looks",
-            "stars": 5
+            "stars": 5,
+            "date": "February 2026"
           }
         },
         "b7": {
@@ -168,7 +174,8 @@
             "text": "The quality and overall look are impressive, but what truly stands out is how incredibly lightweight and comfortable they are. You can wear them all day long with ease, making them the perfect choice for every occasion.",
             "name": "Sumukhsharma",
             "topics": "Comfort, Quality, Looks",
-            "stars": 5
+            "stars": 5,
+            "date": "July 2026"
           }
         },
         "b8": {
@@ -177,7 +184,8 @@
             "text": "These Zeppelin shoes are a perfect blend of simplicity and confidence. From the moment I put them on, I felt both comfort and style walking side by side. The clean design speaks without trying too hard, and the quality gives you that quiet assurance with every step. Sometimes, it’s the simplest things that brings you comfort. I wore them all day on a few occasions and they were comfortable and light without causing fatigue.",
             "name": "Sajid Ali",
             "topics": "Comfort, Looks, Quality",
-            "stars": 5
+            "stars": 5,
+            "date": "April 2026"
           }
         },
         "b9": {
@@ -186,7 +194,8 @@
             "text": "Sleek and light weight. Feels premium and are comfortable too. I wear them to the office. Good purchase decision.",
             "name": "Anonymous",
             "topics": "Comfort, Work, Quality",
-            "stars": 5
+            "stars": 5,
+            "date": "June 2026"
           }
         }
       },
@@ -236,8 +245,8 @@
         "b3": {
           "type": "item",
           "settings": {
-            "question": "Can I return them?",
-            "answer": "<p>Yes, within 7 days of delivery. Keep them unworn, with the seal intact and everything in the box. Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. Our courier collects from your door, and refunds take 2 to 3 working days.</p>",
+            "question": "Can I return or exchange them?",
+            "answer": "<p>Yes, both, within 7 days of delivery. If the size is wrong, ask for an exchange. Keep them unworn, with the seal intact and everything in the box. Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with your order ID, the reason and your unboxing video. You don’t ship anything yourself: our courier collects from your door. Refunds take 2 to 3 working days.</p>",
             "open": false
           }
         },

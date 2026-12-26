@@ -2,7 +2,7 @@
 
 The website for [Zeppelin](https://thezeppelin.in), sneakers finished by hand in India. It is a real Shopify theme: products, prices, stock and checkout come from Shopify. On top sit a 3D shoe that turns and changes light as you scroll, the shop’s own reviews, a size finder, and a bag that puts the current offer on by itself.
 
-There are three shoes: the **Voyager** in white leather, on sale now, and the **Altitude** (mustard and rust suede) and **Sage** (two green suedes), which take reservations.
+There are three shoes: the **Voyager** in white leather, on sale now for men and women, and the **Altitude** (mustard and rust suede) and **Sage** (two green suedes), which take reservations.
 
 **See it live: [saitec.github.io/zeppelin-store](https://saitec.github.io/zeppelin-store/)**
 
@@ -154,7 +154,7 @@ Find the commit on GitHub, press **Revert**, and merge.
 
 ## Why it's fast
 
-- The home page needs about 160 KB on a sharp phone screen before anything else happens, and only 8 KB of that is script.
+- The home page needs about 170 KB on a sharp phone screen before anything else happens, and only 8 KB of that is script.
 - Shopify sends the finished page: words, prices, sizes and the shoe photo are there before any script runs.
 - The 3D arrives after the page is ready and takes over from the photo in the same spot. On data saver, or without 3D support, it is never downloaded.
 - The 3D shoe draws smaller while it moves and sharpens when it stops.
@@ -198,7 +198,7 @@ People start with [CONTRIBUTING.md](CONTRIBUTING.md), agents with [AGENTS.md](AG
 ## What's still not perfect
 
 - The theme passes Shopify's checker, but still has to be tried inside a real Shopify shop.
-- The 3D shoe is made from one side photo. Turned right round, it shows the same side mirrored.
+- The 3D shoe is made from one side photo. So it turns towards the toe or heel, not right round.
 - The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. The Altitude and Sage were made from one side view, so check the laces, tongue, toe, heel and lining against a real pair before you sell from them.
 - The story pictures, with loose panels and a needle, are too. They don't show the real pattern pieces.
 - Real phones: not tested yet.
