@@ -26,7 +26,7 @@
   <h2>{% render 'lettering', text: section.settings.heading %}</h2>
   <div class="walk-in">
     <div class="walk-stage"><div class="walk-view" data-walk-view>{%- unless i == 'women' -%}{% render 'shoe-image', i: i, sizes: '(max-width: 820px) 100vw, 64vw', class: 'flat', alt: '' %}{%- endunless -%}</div>
-      {%- for block in section.blocks -%}{%- if block.settings.full -%}<div class="full" data-full="{{ forloop.index0 }}">{% render 'scene-image', b: block.settings, product: product, sizes: '(max-width: 820px) 100vw, 64vw' %}</div>{%- endif -%}{%- endfor -%}<span class="pin" data-pin aria-hidden="true" hidden></span>
+      {%- for block in section.blocks -%}{%- if block.settings.full -%}<div class="full" data-full="{{ forloop.index0 }}">{% render 'scene-image', b: block.settings, product: product, sizes: '(max-width: 820px) 88vw, 64vw' %}</div>{%- endif -%}{%- endfor -%}<span class="pin" data-pin aria-hidden="true" hidden></span>
       <div class="walk-dots">{%- for block in section.blocks -%}<button type="button" data-go>{{ block.settings.label | default: block.settings.title }}</button>{%- endfor -%}</div></div>
     <ol class="steps">
     {%- for block in section.blocks -%}{%- assign b = block.settings -%}

@@ -25,7 +25,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault(); const bad = Object.keys(RULES).map(f).filter((el) => !test(el)); if (bad.length) return bad[0].focus();
   // A PIN from one state and an address in another: ask once, then take their word for it.
   const s = stateOf(f('zip').value.replace(/\s/g, '')), p = document.getElementById('co-province-e');
-  if (s && s !== f('province').value && form.dataset.sure !== f('zip').value + f('province').value) { form.dataset.sure = f('zip').value + f('province').value; p.dataset.was ??= p.textContent; p.textContent = p.dataset.match.replace('[state]', s); p.hidden = false; return f('province').focus(); }
+  if (s && s !== f('province').value && form.dataset.sure !== f('zip').value + f('province').value) { form.dataset.sure = f('zip').value + f('province').value; p.dataset.was ??= p.textContent; p.textContent = p.dataset.match.replace('[state]', s); p.hidden = false; f('province').closest('label').classList.remove('good'); return f('province').focus(); }
   const q = new URLSearchParams(), v = (n) => f(n).value.trim(); q.set('checkout[email]', v('email'));
   for (const k of ['first_name', 'last_name', 'address1', 'address2', 'city', 'province', 'zip', 'phone']) if (v(k)) q.set(`checkout[shipping_address][${k}]`, k === 'zip' ? v(k).replace(/\s/g, '') : k === 'phone' ? '+91' + v(k).replace(/\D/g, '').slice(-10) : v(k));
   q.set('checkout[shipping_address][country]', 'India');

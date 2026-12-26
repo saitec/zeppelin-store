@@ -10,9 +10,9 @@ export const reveal = (root) => root.querySelectorAll('[data-reveal]:not(.in)').
 export function letters(area) {
   if (calm) return;
   const set = (f) => area.querySelectorAll('.word:not([hidden]) path').forEach((p) => { const b = p.getBoundingClientRect(); p.style.setProperty('--lift', f(b.left + b.width / 2).toFixed(1)); });
-  area.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) set((x) => 7 * Math.exp(-(((x - e.clientX) / (innerWidth * 0.11)) ** 2))); });
+  area.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) set((x) => 3 * Math.exp(-(((x - e.clientX) / (innerWidth * 0.11)) ** 2))); });
   area.addEventListener('pointerleave', () => set(() => 0));
-  area.addEventListener('land', () => { set((x) => 6 * (1 - Math.abs(x / innerWidth - 0.5))); setTimeout(() => set(() => 0), 130); });
+  area.addEventListener('land', () => { set((x) => 3 * (1 - Math.abs(x / innerWidth - 0.5))); setTimeout(() => set(() => 0), 130); });
 }
 
 // A copy of the shoe arcs from where you tapped into the bag button.

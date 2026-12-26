@@ -75,7 +75,10 @@ dealJob('women', async () => { // the women's page shows one colour at a time, a
   const p = await open('/products/voyager-women/', {}, RUNNING), shown = () => p.$$eval('.pic', (l) => l.filter((e) => !e.hidden).map((e) => e.dataset.group)); const before = await shown();
   await p.click('.options label:has([value="White"])'); const after = await shown(); want(before.length > 3 && after.length > 3 && new Set(before).size === 1 && new Set(after).size === 1 && before[0] !== after[0], 'choosing a colour shows only that colour', `the photos mix colours (${before} then ${after})`);
   await p.click('.options label:has([value="UK 5"])'); await p.click('[data-submit]'); await p.waitForSelector('#bag[open] li'); await p.click('#bag [aria-label^="One more Zeppelin Voyager"]'); await p.waitForFunction(() => document.querySelector('#bag [data-kit]')?.dataset.many === '2', null, { timeout: 5000 }).catch(() => {});
-  want((await p.getAttribute('#bag [data-kit]', 'data-many')) === '2' && /White/.test(await p.textContent('#bag li')), 'two pairs bring two free kits', 'a second pair did not bring its free kit'); await done(p);
+  want((await p.getAttribute('#bag [data-kit]', 'data-many')) === '2' && /White/.test(await p.textContent('#bag li')), 'two pairs bring two free kits', 'a second pair did not bring its free kit');
+  // An extra kit is paid for. Take a pair out with the space bar, and its free kit goes too: the extra one stays at one.
+  await p.locator('#bag [data-kit] [data-line]').last().click(); await p.waitForFunction(() => document.querySelector('#bag [data-kit]').dataset.many === '3'); await p.locator('#bag li:not([data-kit]) [data-line]').first().focus(); await p.keyboard.press('Space');
+  want(await p.waitForFunction(() => document.querySelector('#bag [data-kit]').dataset.many === '2', null, { timeout: 4000 }).then(() => true, () => false) && /1 free, 1 at/.test(await p.textContent('#bag [data-kit]')), 'a pair takes its free kit along, and an extra kit stays the only paid one', 'taking a pair out turned a free kit into a paid one'); await done(p);
 });
 job('scrolling scene', async () => {
   for (const [path, last] of [['/', 'Night'], ['/products/voyager/', 'Noon'], ['/products/altitude/', 'Noon'], ['/products/sage/', 'Noon']]) {
@@ -90,8 +93,9 @@ job('photos', async () => {
 job('search', async () => {
   const p = await open('/'); await p.click('[data-search]'); await p.fill('#find', 'suede'); const n = await p.locator('#search [data-find]:visible').count(); await p.fill('#find', 'zzz');
   want(n === 2 && await p.locator('#search [data-none]').isVisible(), 'searching “suede” finds the Altitude and the Sage', `searching “suede” found ${n}`);
-  const WANT = { mustard: 'Altitude', green: 'Sage', womens: 'Women', voyger: 'Voyager', shoelace: 'Kit', size: 'size', return: 'Returns', delivry: 'Delivery', 'leather shoes': 'Voyager' }, missed = [];
+  const WANT = { mustard: 'Altitude', green: 'Sage', womens: 'Women', voyger: 'Voyager', shoelace: 'Kit', size: 'size', return: 'Returns', delivry: 'Delivery', 'leather shoes': 'Voyager', 'shoes for women': 'Women', 'size 9': 'size', 'cash on delivery': 'not cash' }, missed = [];
   for (const [q, a] of Object.entries(WANT)) { await p.fill('#find', q); const got = await p.locator('#search [data-find]:visible, #search [data-help]:visible').allTextContents(); if (!got.length || !got.some((t) => t.includes(a)) || got.length > 2) missed.push(q); }
+  for (const [q, n] of [['shoes for men', 3], ['running shoes under 5000', 4]]) { await p.fill('#find', q); if (await p.locator('#search [data-find]:visible').count() !== n || await p.locator('#search [data-none]').isVisible()) missed.push(q); }
   want(!missed.length, 'search understands colours, slips and questions', `search went wrong on: ${missed.join(', ')}`); await done(p);
 });
 job('review topics', async () => {

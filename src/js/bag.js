@@ -42,12 +42,14 @@ document.addEventListener('click', async (e) => {
   box.ariaBusy = 'true';
   // One free kit per pair: a new pair brings one, a pair that goes takes its own along.
   const rows = [...box.querySelectorAll('li[data-many]')], many = (r) => +r.dataset.many, kit = rows.find((r) => r.dataset.kit), row = b.closest('li'), pairs = rows.filter((r) => r !== kit).reduce((n, r) => n + many(r), 0), left = pairs - many(row) + +b.dataset.to;
-  const drop = kit && row !== kit && offerOn() && (many(kit) === pairs || (many(kit) < pairs && many(kit) > left));
-  try { await send(CONFIG.change, { line: +b.dataset.line, quantity: +b.dataset.to }); if (drop) await send(CONFIG.change, { id: kit.dataset.kit, quantity: left }); if (page) return location.reload(); }
+  const drop = kit && row !== kit && offerOn() && (left > pairs ? many(kit) === pairs : many(kit) > left);
+  try { await send(CONFIG.change, { line: +b.dataset.line, quantity: +b.dataset.to }); if (drop) await send(CONFIG.change, { id: kit.dataset.kit, quantity: Math.max(left, many(kit) - pairs + left) }); if (page) return location.reload(); }
   catch (err) { oops(drawer(), err); box.ariaBusy = 'false'; return; }
   const next = [...drawer().querySelectorAll('[data-line]')].find((x) => x.getAttribute('aria-label') === at);
   (next || drawer().querySelector('[data-close]')).focus();
 });
+
+document.addEventListener('keydown', (e) => { if (e.key === ' ' && e.target.matches('[data-line]')) { e.preventDefault(); e.target.click(); } });
 
 // Another size, without leaving the bag: the new pair goes in first, then the old one comes out.
 document.addEventListener('change', async (e) => {

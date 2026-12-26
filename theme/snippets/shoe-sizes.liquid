@@ -11,7 +11,7 @@
   {%- for v in product.variants -%}{%- assign z = v.title | remove: 'UK ' | remove: 'UK' -%}
     <button type="button" data-add="{{ v.id }}" data-pair aria-label="{{ 'shoe.add_size' | t: size: z }}"{% unless v.available %} disabled{% endunless %}>{{ z }}</button>
   {%- endfor -%}
-  </div><span class="tap">{{ 'shoe.quick_add' | t }}</span>
+  </div><span class="tap">{% if settings.size_note != blank %}{{ settings.size_note }} {% endif %}{{ 'shoe.quick_add' | t }}</span>
 {%- else -%}
   <a class="btn" href="{{ product.url }}">{{ 'shoe.see' | t }}</a>
 {%- endif -%}

@@ -63,12 +63,13 @@ export async function buildGeometry(img, pause) {
       for (let j = 0; j <= NY; j++) {
         const s = 0.5 - 0.5 * Math.cos(Math.PI * (j / NY)), py = b + (t - b) * s, y = (base - py) * k;
         const r = Math.min(1, Math.max(0, (y - soleH) / h));
-        const z = w * (1 - 0.05 * THREE.MathUtils.smoothstep(y, soleH - 0.12, soleH + 0.12)) * Math.sqrt(1 - (1 - Math.min(1, s * 12)) ** 2)
+        const z = w * (1 - 0.05 * THREE.MathUtils.smoothstep(y, soleH - 0.12, soleH + 0.12)) * Math.sqrt(1 - (1 - Math.min(1, ((b - py) * k) / 0.045)) ** 2)
           * Math.pow(1 - Math.pow(r, 2.3), 1 / 2.1) * (1 - lid * (1 - Math.sqrt(1 - (1 - Math.min(1, (1 - s) * 10)) ** 2)));
         // The photo shows the sole arching a little. On the ground it lies flat, but for the toe.
         const lift = (base - b0) * k * (0.92 - 0.45 * THREE.MathUtils.smoothstep(u, 0.84, 1)), flat = y - lift * Math.max(0, 1 - y / soleH);
-        pos.push((px - mid) * k, flat, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(py))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
-        uv.push(solid / W, 1 - (py - out * Math.min(1, Math.max(0, 1 - (b - py) * k / soleH))) / H); // the skin stays inside the photo where the smoothed edge steps outside it
+        const look = py - out * Math.min(1, Math.max(0, 1 - (b - py) * k / soleH)); // the skin stays inside the photo where the smoothed edge steps outside it
+        pos.push((px - mid) * k, flat, z * side); const row = Math.min(H - 1, Math.max(0, Math.round(look))), solid = rowL[row] < 0 ? inn : Math.min(rowR[row] - 8, Math.max(rowL[row] + 8, inn));
+        uv.push(solid / W, 1 - look / H);
       }
     }
     for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
@@ -80,6 +81,13 @@ export async function buildGeometry(img, pause) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   await pause(); g.setIndex(idx); g.computeVertexNormals(); g.userData = { NX, NY };
+  // Leather bridges the steps in the outline. Even the light out along the shoe, or each step throws a stripe down the side.
+  await pause(); const N = g.attributes.normal.array, was = N.slice(), R = 14;
+  for (let s = 0; s < 2; s++) for (let i = 4; i <= NX - 4; i++) for (let j = 0; j <= NY; j++) {
+    const up = pos[((s * (NX + 1) + i) * (NY + 1) + j) * 3 + 1], keep = 1 - THREE.MathUtils.smoothstep(up, soleH, soleH + 0.1) * (1 - THREE.MathUtils.smoothstep(j / NY, 0.86, 1)), r = Math.min(R, i - 1, NX - i - 1), o = ((s * (NX + 1) + i) * (NY + 1) + j) * 3, v = [0, 0, 0]; if (keep > 0.99) continue;
+    for (let d = -r; d <= r; d++) { const w = 1 + Math.cos((Math.PI * d) / (r + 1)), p = o + d * (NY + 1) * 3; for (let c = 0; c < 3; c++) v[c] += was[p + c] * w; }
+    const l = Math.hypot(...v) || 1; for (let c = 0; c < 3; c++) N[o + c] = was[o + c] * keep + (v[c] / l) * (1 - keep);
+  }
   return g;
 }
 

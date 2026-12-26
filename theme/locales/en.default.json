@@ -78,7 +78,8 @@
     "delivery": "Delivery",
     "delivery_free": "Free",
     "saved_kit": "You save {{ amount }}, counting the free kit.",
-    "part": "{{ free }} free, {{ paid }} at {{ price }}"
+    "part": "{{ free }} free, {{ paid }} at {{ price }}",
+    "suits": "Suits a usual UK {{ size }}"
   },
   "reserve": {
     "title": "Reserve your pair",
@@ -185,7 +186,7 @@
     "state": "State",
     "choose": "Choose",
     "go": "Continue to payment, {{ price }}",
-    "private": "These details go to Shopify’s secure payment page, already filled in.",
+    "private": "These details go to the secure payment page, already filled in.",
     "back": "Back to your bag",
     "next": "What happens next",
     "empty": "Your bag is empty.",

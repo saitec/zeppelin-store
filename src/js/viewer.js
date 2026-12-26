@@ -19,7 +19,7 @@ const V = THREE.Vector3, C = (s) => new THREE.Color(s);
 
 // key: a big soft lamp (size 1 = 1.3 by 0.9 shoe lengths). sky / floor: light from above, and bounced off the page.
 export const LIGHTS = {
-  Noon: { key: 2.7, keyC: '#fff3de', pos: [-3.2, 6, 5], size: 0.85, sky: '#eef3ff', amb: 0.72, floor: 0.7, rim: 0.6, rimC: '#ffffff', shade: 1.15, expo: 1.08 },
+  Noon: { key: 2.8, keyC: '#fff3de', pos: [-3.2, 6, 5], size: 0.85, sky: '#eef3ff', amb: 0.6, floor: 0.7, rim: 0.6, rimC: '#ffffff', shade: 1.15, expo: 1.04 },
   Dusk: { key: 3.1, keyC: '#ffb482', pos: [-6.6, 2.3, 3.4], size: 0.5, sky: '#c9c2e6', amb: 0.78, floor: 0.7, rim: 1.8, rimC: '#8fb2ff', shade: 1.15, expo: 1.3 },
   Night: { key: 2.5, keyC: '#dfe8ff', pos: [3.8, 6, 2.6], size: 0.34, sky: '#8ea2da', amb: 0.44, floor: 0.4, rim: 3.4, rimC: '#ffb765', shade: 0.8, expo: 1.12 },
 };
@@ -237,7 +237,7 @@ export class Viewer {
       const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy());
       const mat = new THREE.MeshPhysicalMaterial({
-        side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, map, bumpMap: relief, bumpScale: leather ? 1.2 : 3,
+        side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, map, bumpMap: relief, bumpScale: leather ? 1.9 : 3,
         roughness: leather ? 0.46 : 0.9, envMapIntensity: leather ? 0.6 : 0.4,
       });
       await pause(); const sewn = threads(shoe.image); dress(mat, leather, this.page, soleLine(leather), sewn, this.lit4, this.lamp);

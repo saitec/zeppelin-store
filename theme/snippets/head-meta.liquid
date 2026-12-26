@@ -8,7 +8,7 @@
     assign own = 'meta.collection' | t
   elsif request.page_type == 'cart'
     assign own = 'meta.cart' | t
-  elsif template == 'page.contact'
+  elsif template.suffix == 'contact'
     assign own = 'meta.contact' | t
   endif
   if own == ''
@@ -52,7 +52,8 @@
 {%- endif %}
 <meta name="twitter:card" content="summary_large_image">
 {%- if request.page_type == 'product' and product.price > 0 %}
-<meta property="product:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
+{%- capture on -%}{% render 'offer-on' %}{%- endcapture -%}{%- assign cost = product.price -%}{%- if on == 'yes' and settings.offer_percent > 0 -%}{%- assign left = 100 | minus: settings.offer_percent -%}{%- assign cost = cost | times: left | divided_by: 100 -%}{%- endif %}
+<meta property="product:price:amount" content="{{ cost | money_without_currency | strip_html }}">
 <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
 {%- endif %}
 {%- if settings.favicon != blank %}

@@ -24,7 +24,7 @@ npm run dev
 
 Open http://localhost:4173. Save a file and the site builds again; refresh to see it.
 
-No Shopify login needed. You see the theme with a copy of the shop's products.
+No Shopify login needed.
 
 ## Two things come out of one source
 
@@ -33,7 +33,7 @@ No Shopify login needed. You see the theme with a copy of the shop's products.
 | **The theme** | Everything in `theme/`, plus the scripts and styles built from `src/` | Shopify, through the `shopify-theme` branch |
 | **The preview** | The same theme turned into plain pages | The live address above, through the `gh-pages` branch |
 
-The preview has a pretend bag, because there is no Shopify behind it. Its sums match the real shop's. **Continue to payment** opens the real shop's payment page with the bag, the code and the address already in it, so don't pay unless you want the shoes. Search engines are asked to ignore the preview.
+The preview has a pretend bag, because there is no Shopify behind it. **Continue to payment** opens the real shop's payment page with the bag, the code and the address already in it, so don't pay unless you want the shoes. Search engines are asked to ignore the preview.
 
 ## What's in each folder
 
@@ -160,8 +160,6 @@ Find the commit on GitHub, press **Revert**, and merge.
 - The 3D shoe draws smaller while it moves and sharpens when it stops.
 - Adding to the bag is one request. Shopify's answer already contains the new bag.
 
-Every Shopify app can add its own script.
-
 ## What the checks protect
 
 `npm run check` fails with one plain sentence when:
@@ -176,13 +174,13 @@ Every Shopify app can add its own script.
 - a shoe without reviews claims stars, or a sales figure shows with no number behind it
 - the offer stays up after its last day, anywhere
 - the page gets too heavy, or jumps while loading
-- the stitches don't light up close
+- the stitches don't light up close, or the shoe breaks when turned all the way
 - the shoe disappears when 3D or scripts are off
 - Shopify's theme checker finds an error
 
 ## People and agents
 
-People start with [CONTRIBUTING.md](CONTRIBUTING.md), agents with [AGENTS.md](AGENTS.md). Third-party work is in [THIRD-PARTY.md](THIRD-PARTY.md).
+People: [CONTRIBUTING.md](CONTRIBUTING.md). Agents: [AGENTS.md](AGENTS.md). Others' work: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Once a month
 
@@ -197,10 +195,11 @@ People start with [CONTRIBUTING.md](CONTRIBUTING.md), agents with [AGENTS.md](AG
 
 ## What's still not perfect
 
-- The theme passes Shopify's checker, but still has to be tried inside a real Shopify shop.
+- The theme passes Shopify's checker, but hasn't run inside a real shop yet.
 - The 3D shoe is made from one side photo. So it turns towards the toe or heel, not right round.
 - The studio photos in `shop/photos` were made with an image model from Zeppelin's own pictures. The Altitude and Sage were made from one side view, so check the laces, tongue, toe, heel and lining against a real pair before you sell from them.
-- The story pictures, with loose panels and a needle, are too. They don't show the real pattern pieces.
+- The story pictures are too. They don't show the real pattern pieces.
+- The care kit's text says black bristles, its photos show tan ones. Both come from the shop.
 - Real phones: not tested yet.
 - The search page and filters only work in Shopify. The search panel works everywhere.
 - Cash on delivery isn't offered at the shop's checkout, though the shop's own pages mention it. This site doesn't promise it.
