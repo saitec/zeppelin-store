@@ -71,6 +71,13 @@ dealJob('buy it now', async () => {
   const p = await open('/products/voyager/', {}, RUNNING); await p.click('label:has([data-option][value="UK 7"])'); await p.click('summary:has-text("gift")'); await p.check('[name="properties[Gift wrap]"]'); await p.fill('[name="properties[Gift note]"]', 'Happy birthday'); await p.click('[data-now]'); await p.waitForURL('**/pages/checkout/'); await p.waitForSelector('.checkout aside li');
   want(/Happy birthday/.test(await p.textContent('.checkout aside')), '“Buy it now” goes straight to checkout, gift note and all', 'the gift note got lost on the way to checkout'); await done(p);
 });
+dealJob('widths', async () => { // the widths where a bar or a hint once pushed the page sideways
+  const wide = []; for (const [w, u] of [[390, '/'], [393, '/products/voyager/'], [390, '/products/altitude/'], [821, '/products/altitude/'], [1024, '/products/voyager/']]) {
+    const p = await open(u, { viewport: { width: w, height: 800 } }); await p.evaluate(() => document.querySelectorAll('.jump').forEach((e) => e.classList.add('past')));
+    if (await p.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.hero-foot, .jump .bagbtn')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().right))) > w) wide.push(`${u} at ${w}`); await done(p);
+  }
+  want(!wide.length, 'nothing sticks out at 390, 393, 821 or 1024 pixels', `too wide: ${wide.join(', ')}`);
+});
 dealJob('women', async () => { // the women's page shows one colour at a time, and every pair brings its own free kit
   const p = await open('/products/voyager-women/', {}, RUNNING), shown = () => p.$$eval('.pic', (l) => l.filter((e) => !e.hidden).map((e) => e.dataset.group)); const before = await shown();
   await p.click('.options label:has([value="White"])'); const after = await shown(); want(before.length > 3 && after.length > 3 && new Set(before).size === 1 && new Set(after).size === 1 && before[0] !== after[0], 'choosing a colour shows only that colour', `the photos mix colours (${before} then ${after})`);

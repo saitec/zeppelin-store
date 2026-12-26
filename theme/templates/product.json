@@ -585,9 +585,9 @@
         "b3": {
           "type": "step",
           "settings": {
-            "title": "Gold on black",
-            "label": "Heel",
-            "text": "<p>The black and white pair has a black heel patch and tongue top, each with the name in gold. The white pair is white all over.</p>",
+            "title": "Two colours",
+            "label": "Colours",
+            "text": "<p>Black and white has a black heel and tongue top. White is white leather all over. Both carry the name in gold.</p>",
             "part": "whole",
             "light": "Noon",
             "photo": 6,

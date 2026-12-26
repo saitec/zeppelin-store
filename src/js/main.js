@@ -63,7 +63,7 @@ function sizeHelp(root, pick) {
 
 function product(root) {
   // A buying column taller than the screen scrolls to its end before it stops.
-  const col = root.querySelector('.buy'); if (col) new ResizeObserver(() => col.style.setProperty('--fit', `${innerHeight - col.offsetHeight}px`)).observe(col);
+  const col = root.querySelector('.buy'); if (col) new ResizeObserver(() => { const at = col.querySelector('.price')?.getBoundingClientRect().top - col.getBoundingClientRect().top || 0; col.style.setProperty('--fit', `${Math.max(innerHeight - col.offsetHeight, at ? 8 - at : -9e3)}px`); }).observe(col); // a tall panel stops with the price at the top
   // On a phone, a small bar takes over once the real button has scrolled away.
   const stick = root.querySelector('[data-stick]'), real = root.querySelector('.buy-buttons .btn'), bars = document.querySelectorAll('[data-stick-buy]');
   if (stick && real) new IntersectionObserver(([e]) => { stick.hidden = e.isIntersecting; }).observe(real);
@@ -138,6 +138,7 @@ start(document);
 // On a phone the menu row tucks away once you scroll, and the bag stays in reach.
 const head = document.createElement('i'); head.style.cssText = 'position:absolute;top:0;height:140px;width:1px'; document.body.prepend(head);
 new IntersectionObserver(([e]) => document.documentElement.classList.toggle('scrolled', !e.isIntersecting)).observe(head);
+let y = 0; addEventListener('scroll', () => { const d = scrollY - y; if (Math.abs(d) > 9) { y = scrollY; document.documentElement.classList.toggle('up', d < 0); } }, { passive: true }); // on a phone the menu comes back as you scroll up
 const paying = () => { if (document.querySelector('form[data-checkout]')) import(CONFIG.checkoutJs); dates(document); };
 paying(); document.addEventListener('preview:ready', paying);
 

@@ -13,3 +13,4 @@ document.addEventListener('input', (e) => {
   const none = !hit.length && !link.length;
   rows.forEach((r) => { r.hidden = !none && !hit.includes(r); }); helps.forEach((h) => { h.hidden = !none && !link.includes(h); }); d.querySelector('[data-none]').hidden = !none;
 });
+const early = document.querySelector('#search input'); if (early?.value) early.dispatchEvent(new Event('input', { bubbles: true })); // typed before this file arrived

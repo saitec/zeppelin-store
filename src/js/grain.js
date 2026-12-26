@@ -56,7 +56,7 @@ const SUEDE = `
   g = grain(kitBlast,2.6,.34*skinM); slope += g.xyz; tint *= 1.+.30*skinM*(g.w-.5); rough += .10*skinM*(g.w-.5);
   g = grain(kitBlast,.43,.10*skinM); tint *= 1.+.22*skinM*(g.w-.5);`; // broad, brushed patches
 const LEATHER = `
-  g = grain(kitSkin,3.1,.13*skinM); slope += g.xyz; float valley = (1.-smoothstep(.12,.55,g.w))*skinM; rough += .14*valley; tint *= 1.-.07*valley;
+  g = grain(kitSkin,3.1,.17*skinM); slope += g.xyz; float valley = (1.-smoothstep(.12,.55,g.w))*skinM; rough += .14*valley; tint *= 1.-.07*valley;
   g = grain(kitSkin,9.7,.05*skinM); slope += g.xyz; rough += .10*skinM*(.5-g.w);`;
 const RUBBER = `
   g = grain(kitBlast,3.6,.24*soleM); slope += g.xyz; rough += soleM*(.16*(g.w-.5)-.30); tint *= 1.+.10*soleM*(g.w-.5);`;
@@ -92,7 +92,7 @@ export function dress(mat, leather, page, sole, thread, lit, lamp) {
         // Close to the ground, little light gets under the sole.
         float under = clamp(-transformDirectionByInverseViewMatrix(normal,viewMatrix).y*1.4,0.,1.);
         irradiance *= mix(.6,1.,smoothstep(0.,.16,vWorldP.y))*mix(1.,smoothstep(.0,.9,vWorldP.y),under);
-        float below = 1.-smoothstep(.15,.6,-normalize(vRestN).y); reflectedLight.directDiffuse *= below; reflectedLight.directSpecular *= below; // the lamps never reach the underside radiance = mix(radiance, kitPage*mix(.12,1.,smoothstep(0.,2.2,reach)), .85*smoothstep(cone*.5+.02,-cone*.5-.02,R.y));
+        float below = 1.-smoothstep(.15,.6,-normalize(vRestN).y); reflectedLight.directDiffuse *= below; reflectedLight.directSpecular *= below; radiance *= .15+.85*below; // the lamps never reach the underside radiance = mix(radiance, kitPage*mix(.12,1.,smoothstep(0.,2.2,reach)), .85*smoothstep(cone*.5+.02,-cone*.5-.02,R.y));
         ${leather ? '' : '// Suede drinks light: a room reflected in it reads as a pale haze that slides as it turns.\n        radiance *= .08+.92*soleM; reflectedLight.directSpecular *= .2+.8*soleM;'} }`);
     s.fragmentShader = f;
   };

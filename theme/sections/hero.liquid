@@ -8,6 +8,7 @@
     {%- endif -%}
   {%- endfor -%}
   <div class="stage" data-stage="{% render 'shoe-data', i: first %}">{% render 'shoe-image', i: first, sizes: '(max-width: 820px) 88vw, 56vw', class: 'flat', eager: true %}</div>
+  {%- capture deal -%}{% render 'offer-on' %}{%- endcapture -%}
   <div class="hero-foot">
     <div class="pick" role="group" aria-label="{{ 'shoe.choose_shoe' | t }}">
     {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}{%- assign kc = k | append: 'colour' -%}
@@ -15,7 +16,7 @@
     {%- endfor -%}</div>
     {%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kn = k | append: 'name' -%}{%- assign kc = k | append: 'colour' -%}{%- assign kb = k | append: 'blurb' -%}{%- assign kp = k | append: 'product' -%}
       {%- if settings[kn] != blank -%}{%- assign p = settings[kp] -%}{%- assign label = settings[kn] | capitalize | append: ', ' | append: settings[kc] -%}
-      <div class="hero-buy" data-for="{{ i }}"{% unless i == first %} hidden{% endunless %}><p>{% render 'rating', product: p, link: '#reviews' %}<b>{{ settings[kc] }}</b>{{ settings[kb] }}</p>
+      <div class="hero-buy" data-for="{{ i }}"{% unless i == first %} hidden{% endunless %}><p>{% render 'rating', product: p, link: '#reviews' %}<b>{{ settings[kc] }}</b>{{ settings[kb] }}{%- if deal == 'yes' and settings.offer_percent > 0 and p.price > 0 -%}{%- unless p.tags contains 'reserve' -%}{{ ' ' }}<span data-offer class="told">{{ 'offer.with' | t: code: settings.offer_code }}.</span>{%- endunless -%}{%- endif -%}</p>
         {%- if p == blank -%}<button type="button" class="btn" data-reserve="{{ label | escape }}">{{ 'shoe.reserve' | t }}</button>
         {%- elsif p.price == 0 or p.tags contains 'reserve' -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.reserve' | t }}</a>
         {%- else -%}<a class="btn" href="{{ p.url }}"><span>{{ 'shoe.choose' | t }}&nbsp; {% render 'deal-price', product: p %}</span></a>{%- endif -%}

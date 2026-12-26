@@ -11,7 +11,7 @@ import { Pace } from './pace.js';
 // Once the shoe is still, a few more pictures, each moved by a fraction of a pixel, sharpen the
 // edges. Nothing about the light changes then. After that it stops drawing altogether.
 // It turns further towards the toe. Past MAX_YAW the heel shows, and the name on it can't be read off one side photo.
-const MIN_YAW = -0.66, MIN_SUEDE = -0.52, MAX_YAW = 0.26, MAX_PITCH = 0.22, STILL = 16;
+const MIN_YAW = -0.52, MAX_YAW = 0.26, MAX_PITCH = 0.22, STILL = 16;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Lets the browser draw and answer taps between two heavy steps.
 const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
@@ -119,7 +119,7 @@ export class Viewer {
       }
       p.d = Math.max(p.d, Math.hypot(e.clientX - p.x, e.clientY - p.y)); if (p.d > 4) this.touched = true;
       const was = this.tYaw, gap = Math.max(1, e.timeStamp - p.t); p.t = e.timeStamp;
-      this.tYaw = THREE.MathUtils.clamp(p.yaw + (e.clientX - p.x) * 0.005, this.left, MAX_YAW);
+      this.tYaw = THREE.MathUtils.clamp(p.yaw + (e.clientX - p.x) * 0.005, MIN_YAW, MAX_YAW);
       if (Math.abs(p.yaw + (e.clientX - p.x) * 0.005 - this.tYaw) > 0.12) this.more();
       this.spin = THREE.MathUtils.lerp(this.spin, ((this.tYaw - was) / gap) * 1000, 0.5);
       this.tPitch = THREE.MathUtils.clamp(p.pitch + (e.clientY - p.y) * 0.003, 0.02, MAX_PITCH);
@@ -133,11 +133,9 @@ export class Viewer {
       if (this.near) { const m = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.3], ArrowDown: [0, -0.3] }[e.key]; if (m) { e.preventDefault(); this.roam(this.at[0] + m[0], this.at[1] + m[1]); } if (e.key === 'Escape') this.closer(false); return; }
       const d = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (!d) return;
       e.preventDefault(); this.touched = true;
-      this.tYaw = THREE.MathUtils.clamp(this.tYaw + d, this.left, MAX_YAW); this.kick();
+      this.tYaw = THREE.MathUtils.clamp(this.tYaw + d, MIN_YAW, MAX_YAW); this.kick();
     });
   }
-
-  get left() { return this.shoe?.material === 'suede' ? MIN_SUEDE : MIN_YAW; }
 
   // One photo can't show the back. Pull past the end and the hint leads to the photos that do.
   more() {
@@ -265,7 +263,7 @@ export class Viewer {
     const swap = !calm && !first && this.el.classList.contains('live'); // else the new shoe's photo is already up
     if (this.mesh) { if (!swap) this.scene.remove(this.mesh); else this.leaving.push(this.mesh); }
     this.leaving = this.leaving.filter((m) => m !== mesh);
-    this.mesh = mesh; this.shoe = shoe; this.tYaw = Math.max(this.tYaw, this.left); this.el.dataset.shoe = shoe.id; this.vy = 0; mesh.scale.set(1, 1, 1);
+    this.mesh = mesh; this.el.dataset.shoe = shoe.id; this.vy = 0; mesh.scale.set(1, 1, 1);
     // The first shoe takes over from its own photo and turns towards you. Later ones drop in.
     if (!swap) { mesh.position.y = 0; this.air = false; } else { mesh.position.y = 3.3; this.air = true; this.vy = -2; }
     this.scene.add(mesh); this.ready = swap; this.shown = 0;
@@ -285,7 +283,7 @@ export class Viewer {
     const k = calm ? 1 : 1 - Math.exp(-dt * (this.held || this.spin ? 16 : 7)), y0 = this.yaw, p0 = this.pitch, s0 = this.sway;
     this.yaw += (this.tYaw - this.yaw) * k; this.pitch += (this.tPitch - this.pitch) * k; this.sway += (this.tSway - this.sway) * k;
     if (this.spin && !this.held) { // let go mid-turn and it carries on, fading in about 0.3 s
-      this.tYaw = THREE.MathUtils.clamp(this.tYaw + this.spin * dt, this.left, MAX_YAW); this.spin *= Math.exp(-dt / 0.12); if (Math.abs(this.spin) < 0.02) this.spin = 0;
+      this.tYaw = THREE.MathUtils.clamp(this.tYaw + this.spin * dt, MIN_YAW, MAX_YAW); this.spin *= Math.exp(-dt / 0.12); if (Math.abs(this.spin) < 0.02) this.spin = 0;
     }
     // The body leans a touch late into a turn, which is what gives it weight.
     const l0 = this.lean; if (!calm) this.lean += (THREE.MathUtils.clamp((this.yaw - y0) / dt, -3, 3) * 0.022 - this.lean) * (1 - Math.exp(-dt * 6));
@@ -339,7 +337,7 @@ export class Viewer {
     // Small steps, but as many as the clock asks for, so a slow device skips ahead instead of
     // playing everything in slow motion.
     let left = Math.min(0.6, Math.max(0.001, (gap || 16) / 1000)), moving = false;
-    while (left > 1e-4) { const dt = Math.min(0.034, left); moving = this.step(dt); left -= dt; }
+    while (left > 1e-4) { const dt = Math.min(0.034, left); if (this.step(dt)) moving = true; left -= dt; } // a jump that ends within one frame still counts, or the old view stays in the picture
     this.moving = moving;
     if (moving) {
       if (this.still !== 0 && this.pace.begin()) this.move = this.moveRig();

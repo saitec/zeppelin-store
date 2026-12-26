@@ -7,7 +7,7 @@ const mode = process.argv[2] || 'all', { url, close } = await serve(), out = new
 const start = (gl) => chromium.launch({ ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost' } } : {}) });
 const plain = await start(false), gl = await start(true);
 const to = (sel) => async (p) => { await p.locator(sel).first().evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 60)); }, click = (...s) => async (p) => { for (const x of s) { await p.click(x); await p.waitForTimeout(700); } };
-const step = (n) => async (p) => { await p.locator('[data-step]').nth(n).evaluate((e) => e.scrollIntoView({ block: innerWidth < 821 ? 'start' : 'center' })); await p.waitForSelector('[data-walk-view] .viewer.live', { timeout: 40000 }); };
+const step = (n) => async (p) => { await p.locator('[data-step]').nth(n).evaluate((e) => e.scrollIntoView({ block: innerWidth < 821 ? 'start' : 'center' })); if (await p.locator('[data-walk]').first().getAttribute('data-walk')) await p.waitForSelector('[data-walk-view] .viewer.live', { timeout: 40000 }); };
 const SHOTS = [
   ['home', '/'], ['home-altitude', '/', click('[data-pick="2"]')], ['home-sage', '/', click('[data-pick="3"]')], ['home-night', '/', click('[data-pick="3"]', '[data-light=Night]')],
   ['shoes', '/', to('.promises')], ['for-women', '/', to('#women')], ['week', '/', step(0)], ['week-night', '/', step(3)], ['reviews', '/', to('.reviews')], ['story', '/', to('.say')], ['materials', '/', to('.layers')], ['size', '/', to('.fit')], ['questions', '/', to('.help')],
@@ -19,7 +19,7 @@ async function shot(n, path, act, d, o) {
   const live = IN3D.test(n), c = await (live ? gl : plain).newContext({ ...o, deviceScaleFactor: d === 'phone' ? 2 : 1, reducedMotion: 'reduce' }), p = await c.newPage();
   if (!live) await p.route('**/viewer.js', (r) => r.abort());
   await p.goto(url + path); if (live) await p.waitForSelector('.viewer.live', { timeout: 40000 });
-  if (act) await act(p); await p.waitForTimeout(live ? 4500 : 1200);
+  if (act) await act(p); if (path === '/' && /^home/.test(n)) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(live ? 4500 : 1200);
   await p.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 9000)), Promise.all([...document.images].filter((i) => { const r = i.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && i.checkVisibility(); }).map((i) => i.decode().catch(() => {})))]));
   await p.screenshot({ path: `${out}${n}-${d}.jpg`, type: 'jpeg', quality: 84, timeout: 60000 }); await c.close();
 }

@@ -15,7 +15,7 @@ const LINES = [
   'Full-grain leather', 'Soft leather', 'Custom EVA', 'Natural rubber',
   'Your bag', 'Reserve your pair', 'All shoes', 'Shoes', 'Products', 'More from Zeppelin', 'Clean Sneaker Cleaning Kit',
   'How a Voyager is made', 'Cut from full-grain leather', 'Stitched by hand', 'Leather inside, too', 'One pair, all week', 'Mustard, rust and one line of thread', 'Cut in curves', 'Edged in pale thread', 'Set on gum', 'Be first in it', 'Two greens and one line of thread', 'Forest and olive', 'Stamped with the Z',
-  'Made for women', 'Gold on black', 'Four easy steps', 'Take a closer look', 'Follow the thread', 'Padded collar', 'Flat cotton laces', 'A heel that holds', 'Two tones of suede', 'Curved panels', 'Leather tag', 'Gum sole', 'Café run', 'Board meeting', 'The long way back', 'Festive evening', 'Keep them white', 'Check out', 'Your size',
+  'Made for women', 'Two colours', 'Four easy steps', 'Take a closer look', 'Follow the thread', 'Padded collar', 'Flat cotton laces', 'A heel that holds', 'Two tones of suede', 'Curved panels', 'Leather tag', 'Gum sole', 'Café run', 'Board meeting', 'The long way back', 'Festive evening', 'Keep them white', 'Check out', 'Your size',
   'Search', 'Page not found', 'Nothing here', 'News', 'Contact us', 'About us', 'Our story', 'Opening soon', 'Gift card',
   'Shipping policy', 'Refund policy', 'Privacy policy', 'Terms of service', 'Men Women Sneakers Collections',
 ];

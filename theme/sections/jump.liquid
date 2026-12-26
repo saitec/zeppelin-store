@@ -1,6 +1,6 @@
 {%- comment -%} Links to each part of a product page. The buy button joins them once the real one has scrolled away. {%- endcomment -%}
 {%- assign reserve = false -%}{%- if product.price == 0 or product.tags contains 'reserve' -%}{%- assign reserve = true -%}{%- endif -%}
-<nav class="jump" data-jump aria-label="{{ 'product.on_page' | t }}"><div>{%- for block in section.blocks -%}<a href="#{{ block.settings.to }}" {{ block.shopify_attributes }}>{{ block.settings.name }}</a>{%- endfor -%}</div>
+<nav class="jump" data-jump aria-label="{{ 'product.on_page' | t }}"><a class="home" href="{{ routes.root_url }}" aria-label="{{ 'general.home' | t }}">{% render 'logo' %}</a><div>{%- for block in section.blocks -%}<a href="#{{ block.settings.to }}" {{ block.shopify_attributes }}>{{ block.settings.name }}</a>{%- endfor -%}</div>
   <p><b>{{ product.title | remove: 'Zeppelin ' }}</b> <span>{% render 'deal-price', product: product %}</span>
   {%- if reserve -%}<button type="button" class="btn" data-reserve="{{ product.title | remove: 'Zeppelin ' | escape }}">{{ 'shoe.reserve' | t }}</button>{%- else -%}<button type="button" class="btn" data-stick-buy>{{ 'product.pick' | t }}</button>{%- endif -%}<button type="button" class="seek" data-search>{{ 'search.title' | t }}</button><a class="bagbtn" href="{{ routes.cart_url }}" data-bag>{{ 'bag.label' | t }} <span data-count>{{ cart.item_count }}</span></a></p></nav>
 {% schema %}
