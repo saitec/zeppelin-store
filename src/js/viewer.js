@@ -229,7 +229,7 @@ export class Viewer {
     if (this.cache.has(shoe.id)) return this.cache.get(shoe.id);
     const pause = async () => { await breathe(); while (early && this.want !== shoe.id && (this.moving || performance.now() - this.scrolled < 300)) await new Promise((ok) => setTimeout(ok, 120)); };
     const job = (async () => {
-      const img = new Image(); img.crossOrigin = 'anonymous'; img.src = shoe.image; await img.decode();
+      const img = new Image(); img.crossOrigin = 'anonymous'; img.src = innerWidth > 820 ? shoe.image : shoe.image.replace(/-2000\.webp/, '-1400.webp').replace(/width=2000/, 'width=1400'); /* a phone already has that one */ await img.decode();
       await pause(); const leather = shoe.material !== 'suede', cv = skin(img); await pause();
       const relief = await reliefTexture(img, leather, pause); await pause(); await warmGrain(leather, pause);
       const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;

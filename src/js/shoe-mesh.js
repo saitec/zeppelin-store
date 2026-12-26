@@ -44,6 +44,8 @@ export async function buildGeometry(img, pause) {
   // The sole's edge is a long, even curve on a real shoe. Any ripple comes from the cut-out, so smooth it hard, but not at the tips where it turns up.
   const near = pass(pass(bot, 3, (v) => Math.min(...v)), 3, mean), edge = near.map((v) => v - 15), long = pass(pass(near, 44, mean), 30, mean);
   const sBot = near.map((v, i) => { const f = Math.min(1, Math.max(0, (Math.min(i - x0, x1 - i) - 60) / 90)); return v + (long[i] - v) * f - 1.5; });
+  // The outline has a small notch where the toe meets the sole. Turned towards you it would be a dent, so bridge it.
+  for (let i = x1 - 170; i < x1 - 4;) { let to = i + 1, best = 1e9; for (let j = i + 1; j <= x1 - 4; j++) { const m = (sTop[j] - sTop[i]) / (j - i); if (m <= best) { best = m; to = j; } } for (let j = i + 1; j < to; j++) sTop[j] += (sTop[i] + best * (j - i) - sTop[j]) * 0.85; i = to; }
   x0 += 2; x1 -= 2;
   const at = (arr, p) => { const i = Math.floor(p), f = p - i; return arr[i] * (1 - f) + arr[Math.min(x1, i + 1)] * f; };
   const NX = 260, NY = 110, k = L / (x1 - x0), mid = (x0 + x1) / 2;
