@@ -3,7 +3,7 @@
   <dl data-reveal>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{% render 'lettering', text: block.settings.material %}</dt><dd>{{ block.settings.origin }}</dd></div>{%- endfor -%}</dl>
   <div class="layers-foot"><div>{{ section.settings.text }}</div>
   {%- assign p = section.settings.product -%}
-  {%- if p != blank -%}{%- assign cost = p.price | money_without_trailing_zeros -%}<a class="btn" href="{{ p.url }}">{{ 'shoe.choose_size' | t: price: cost }}</a>{%- endif -%}</div>
+  {%- if p != blank -%}<a class="btn" href="{{ p.url }}"><span>{{ 'shoe.choose' | t }}&nbsp; {% render 'deal-price', product: p %}</span></a>{%- endif -%}</div>
 </section>
 {% schema %}
 {"name":"Materials","settings":[{"type":"text","id":"heading","label":"Heading","default":"What’s in a Voyager"},{"type":"richtext","id":"text","label":"Text"},{"type":"product","id":"product","label":"Product to link to"}],"blocks":[{"type":"layer","name":"Part","settings":[{"type":"text","id":"material","label":"Material"},{"type":"text","id":"origin","label":"What it’s for, and where it’s from"}]}],"presets":[{"name":"Materials","blocks":[{"type":"layer"}]}]}

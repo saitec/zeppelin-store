@@ -1,0 +1,10 @@
+{%- comment -%} The free gift, offered while the offer runs and the bag has a pair but no gift yet. Accepts: cart {%- endcomment -%}
+{%- capture on -%}{% render 'offer-on' %}{%- endcapture -%}
+{%- assign gift = settings.offer_gift -%}
+{%- if on == 'yes' and gift != blank and gift.available -%}
+  {%- assign kits = 0 -%}{%- assign pairs = 0 -%}
+  {%- for item in cart.items -%}{%- if item.product_id == gift.id -%}{%- assign kits = kits | plus: item.quantity -%}{%- else -%}{%- assign pairs = pairs | plus: item.quantity -%}{%- endif -%}{%- endfor -%}
+  {%- if pairs > kits -%}
+  <div class="gift" data-offer>{%- if gift.featured_media -%}{{ gift.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}<p><b>{{ gift.title | remove: 'Zeppelin ' }}</b><span>{% assign worth = gift.price | money_without_trailing_zeros %}{{ 'offer.gift' | t: price: worth }}</span></p><button type="button" class="btn line" data-gift-add="{{ gift.variants.first.id }}">{{ 'offer.add_gift' | t }}</button></div>
+  {%- endif -%}
+{%- endif -%}

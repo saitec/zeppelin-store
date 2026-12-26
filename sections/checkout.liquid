@@ -1,0 +1,40 @@
+{%- comment -%}
+  Our own page before payment. It keeps nothing: the details go to Shopify's checkout, filled in,
+  and Shopify takes the payment. Optional: see Checkout in theme settings.
+{%- endcomment -%}
+{%- assign cost = cart.total_price | money_without_trailing_zeros -%}
+<section class="checkout" data-again="checkout">
+{%- if cart.item_count > 0 -%}
+  <form data-checkout novalidate>
+    <h1>{%- assign h = 'checkout.title' | t -%}{% render 'lettering', text: h %}</h1>
+    <a class="back" href="{{ routes.cart_url }}">{{ 'checkout.back' | t }}</a>
+    <fieldset><legend>{{ 'checkout.contact' | t }}</legend>
+      <label class=""><span>{{ 'checkout.email' | t }}</span><input id="co-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="co-email-e"><small id="co-email-e" class="err" role="alert" hidden>{{ 'checkout.e_email' | t }}</small></label>
+      <label class=""><span>{{ 'checkout.phone' | t }}</span><input id="co-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required aria-describedby="co-phone-e"><small id="co-phone-e" class="err" role="alert" hidden>{{ 'checkout.e_phone' | t }}</small></label>
+    </fieldset>
+    <fieldset><legend>{{ 'checkout.where' | t }}</legend>
+      <label class="half"><span>{{ 'checkout.first' | t }}</span><input id="co-first_name" name="first_name" type="text" autocomplete="given-name" required aria-describedby="co-first_name-e"><small id="co-first_name-e" class="err" role="alert" hidden>{{ 'checkout.e_first' | t }}</small></label>
+      <label class="half"><span>{{ 'checkout.last' | t }}</span><input id="co-last_name" name="last_name" type="text" autocomplete="family-name" required aria-describedby="co-last_name-e"><small id="co-last_name-e" class="err" role="alert" hidden>{{ 'checkout.e_last' | t }}</small></label>
+      <label class=""><span>{{ 'checkout.address' | t }}</span><input id="co-address1" name="address1" type="text" autocomplete="address-line1" required aria-describedby="co-address1-e"><small id="co-address1-e" class="err" role="alert" hidden>{{ 'checkout.e_address' | t }}</small></label>
+      <label><span>{{ 'checkout.more' | t }}</span><input name="address2" autocomplete="address-line2"></label>
+      <label class="third"><span>{{ 'checkout.zip' | t }}</span><input id="co-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="7" required aria-describedby="co-zip-e"><small id="co-zip-e" class="err" role="alert" hidden>{{ 'checkout.e_zip' | t }}</small></label>
+      <label class="third"><span>{{ 'checkout.city' | t }}</span><input id="co-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="co-city-e"><small id="co-city-e" class="err" role="alert" hidden>{{ 'checkout.e_city' | t }}</small></label>
+      <label class="third"><span>{{ 'checkout.state' | t }}</span><select id="co-province" name="province" autocomplete="address-level1" required aria-describedby="co-province-e"><option value="">{{ 'checkout.choose' | t }}</option>{%- assign states = 'Andaman and Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chandigarh,Chhattisgarh,Dadra and Nagar Haveli,Daman and Diu,Delhi,Goa,Gujarat,Haryana,Himachal Pradesh,Jammu and Kashmir,Jharkhand,Karnataka,Kerala,Ladakh,Lakshadweep,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Puducherry,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal' | split: ',' -%}{%- for s in states -%}<option>{{ s }}</option>{%- endfor -%}</select><small id="co-province-e" class="err" data-match="{{ 'checkout.e_match' | t: state: '[state]' }}" role="alert" hidden>{{ 'checkout.e_state' | t }}</small></label>
+    </fieldset>
+    {%- capture steps -%}{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>{%- else -%}{%- assign lines = 'checkout.steps_html' | t: days: settings.delivery_days, back: settings.return_days | split: '|' -%}{%- for line in lines -%}<li>{{ line }}</li>{%- endfor -%}{%- endfor -%}{%- endcapture -%}
+    <button class="btn">{{ 'checkout.go' | t: price: cost }}</button>
+    <p class="tip">{{ 'checkout.private' | t }} {{ settings.pay_note }}</p>
+    <div class="after"><h2 class="small">{{ 'checkout.next' | t }}</h2><ol class="next">{{ steps }}</ol></div>
+  </form>
+  <aside class="bag-in" data-cart-page data-items="{{ cart.item_count }}" data-codes="{{ cart.cart_level_discount_applications | map: 'title' | join: ',' | escape }}">
+    <button type="button" class="fold" data-fold aria-expanded="false"><span>{{ 'checkout.order' | t }}</span><b>{{ cost }}</b></button>
+    {% render 'cart-lines', cart: cart %}{% render 'bag-gift', cart: cart %}
+    <footer>{% render 'bag-totals', cart: cart %}</footer>
+    <h2 class="small">{{ 'checkout.next' | t }}</h2>
+    <ol class="next">{{ steps }}</ol>
+  </aside>
+{%- else -%}<div class="page"><h1>{%- assign h = 'checkout.title' | t -%}{% render 'lettering', text: h %}</h1><p>{{ 'checkout.empty' | t }}</p><p><a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'bag.browse' | t }}</a></p></div>{%- endif -%}
+</section>
+{% schema %}
+{"name":"Checkout","settings":[],"blocks":[{"type":"step","name":"What happens next","settings":[{"type":"inline_richtext","id":"text","label":"Text"}]}],"enabled_on":{"templates":["page"]}}
+{% endschema %}

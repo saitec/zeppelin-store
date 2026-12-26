@@ -1,0 +1,2 @@
+{%- comment -%} Prints "yes" while the offer in theme settings is running. {%- endcomment -%}
+{%- if settings.offer_code != blank and settings.offer_ends != blank -%}{%- assign now = 'now' | date: '%Y%m%d' | plus: 0 -%}{%- assign end = settings.offer_ends | date: '%Y%m%d' | plus: 0 -%}{%- if now <= end -%}yes{%- endif -%}{%- endif -%}

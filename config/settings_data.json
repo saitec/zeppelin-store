@@ -38,7 +38,22 @@
       "show_3d": true,
       "reserve_sizes": "6,7,8,9,10,11,12",
       "reserve_note": "Reserving is free. You pay nothing until launch.",
-      "pairs_sold": ""
+      "pairs_sold": "",
+      "offer_code": "NEWYEAR10",
+      "offer_percent": 10,
+      "offer_ends": "2027-01-07",
+      "offer_gift": "zeppelin-clean-sneaker-cleaning-kit",
+      "delivery_days": 7,
+      "delivery_max": 12,
+      "return_days": 7,
+      "pay_note": "Pay by UPI, card or Apple Pay, through Razorpay.",
+      "size_chart": "6,40,7,7\n7,41,8,8\n8,42,9,9\n9,43,10,10\n10,44,11,11\n11,45,12,12\n12,46,13,13",
+      "size_note": "The men’s Voyager fits roomy. Order one size down.",
+      "size_help": "Between sizes? Write to <a href=\"mailto:operations@thezeppelin.in\">operations@thezeppelin.in</a> with the size you usually wear.",
+      "women_product": "voyager-women",
+      "women_note": "True to size. Order your usual UK size.",
+      "women_field": "#e8b39c",
+      "women_ink": "#33140d"
     }
   }
 }

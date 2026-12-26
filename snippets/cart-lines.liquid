@@ -3,6 +3,24 @@
 {%- for item in cart.items -%}
   {%- liquid
     assign tint = ''
+    assign name = item.title
+    if item.product.has_only_default_variant
+      assign name = item.product.title
+    endif
+    assign cost = item.final_line_price
+    assign codes = ''
+    for d in cart.cart_level_discount_applications
+      if d.value_type == 'percentage'
+        assign left = 100 | minus: d.value
+        assign cost = cost | times: left | divided_by: 100.0 | round
+        assign codes = codes | append: d.title | append: ' '
+      endif
+    endfor
+    assign at_size = item.product.options.size | minus: 1
+    assign other = ''
+    if at_size == 1
+      assign other = item.variant.options[0]
+    endif
     assign slot = 0
     for i in (1..4)
       assign k = 'shoe_' | append: i | append: '_'
@@ -15,17 +33,18 @@
       endif
     endfor
   -%}
-  <li style="{{ tint | default: '--field:#f1eee7;--ink:#14241a' }}">
+  <li data-many="{{ item.quantity }}"{% if settings.offer_gift != blank and item.product_id == settings.offer_gift.id %} data-kit="{{ item.key }}"{% endif %} style="{{ tint | default: '--field:#f1eee7;--ink:#14241a' }}">
     {%- if slot > 0 -%}{% render 'shoe-image', i: slot, sizes: '104px', alt: '' %}
     {%- elsif item.image -%}{{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
-    <div><a href="{{ item.url }}"><b>{{ item.product.title }}</b></a>
-      {%- unless item.product.has_only_default_variant -%}<span>{{ item.variant.title }}</span>{%- endunless -%}
+    <div><a href="{{ item.url }}"><b>{{ item.product.title | remove: 'Zeppelin ' }}</b></a>
+      {%- if at_size < 2 and item.product.variants.size > 1 and item.selling_plan_allocation == blank -%}{%- if other != '' -%}<span>{{ other }}</span>{%- endif -%}<label class="swap"><span class="sr">{{ 'bag.size' | t: title: item.product.title }}</span><select data-swap="{{ item.key }}" data-many="{{ item.quantity }}" data-props="{{ item.properties | json | escape }}">{%- for v in item.product.variants -%}{%- if other != '' and v.options[0] != other -%}{%- continue -%}{%- endif -%}{%- if v.available or v.id == item.variant.id -%}<option value="{{ v.id }}"{% if v.id == item.variant.id %} selected{% endif %}>{{ v.options[at_size] }}</option>{%- endif -%}{%- endfor -%}</select></label>{%- if slot > 0 and other == '' and settings.size_chart != blank -%}{%- assign mine = item.variant.title | remove: 'UK' | strip -%}{%- assign rows = settings.size_chart | newline_to_br | strip_newlines | split: '<br />' -%}{%- for row in rows -%}{%- assign c = row | split: ',' -%}{%- if c[0] == mine and c[3] != blank and c[3] != mine -%}<span>{{ 'bag.suits' | t: size: c[3] }}</span>{%- endif -%}{%- endfor -%}{%- endif -%}
+      {%- elsif item.product.has_only_default_variant == false -%}<span>{{ item.variant.title }}</span>{%- endif -%}
       {%- for p in item.properties -%}{%- assign first = p.first | slice: 0 -%}{%- unless p.last == blank or first == '_' -%}<span>{{ p.first }}: {{ p.last }}</span>{%- endunless -%}{%- endfor -%}
       {%- if item.selling_plan_allocation -%}<span>{{ item.selling_plan_allocation.selling_plan.name }}</span>{%- endif -%}
-      <span>{% if item.original_line_price != item.final_line_price %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s> {% endif %}{{ item.final_line_price | money_without_trailing_zeros }}</span>
-      {%- for d in item.line_level_discount_allocations -%}<span>{{ d.discount_application.title }}</span>{%- endfor -%}
+      <span>{% if item.original_line_price > cost %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s> {% endif %}{% if cost == 0 %}{{ 'bag.free' | t }}{% else %}{{ cost | money_without_trailing_zeros }}{% endif %}</span>{%- if codes != '' and cost > 0 -%}<span>{{ codes | strip }}</span>{%- endif -%}
+      {%- for d in item.line_level_discount_allocations -%}{%- if d.amount > 0 -%}{%- assign free = 0 -%}{%- if item.original_price > 0 -%}{%- assign free = d.amount | divided_by: item.original_price -%}{%- endif -%}{%- if free > 0 and free < item.quantity -%}{%- assign paid = item.quantity | minus: free -%}{%- assign each = cost | divided_by: paid | money_without_trailing_zeros -%}<span>{{ 'bag.part' | t: free: free, paid: paid, price: each }}</span>{%- else -%}<span>{{ d.discount_application.title }}</span>{%- endif -%}{%- endif -%}{%- endfor -%}
     </div>
-    <div class="qty"><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | minus: 1 }}" aria-label="{{ 'bag.fewer' | t: title: item.title }}">−</a><span>{{ item.quantity }}</span><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | plus: 1 }}" aria-label="{{ 'bag.more' | t: title: item.title }}">+</a></div>
+    <div class="qty"><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | minus: 1 }}" aria-label="{% if item.quantity == 1 %}{{ 'bag.remove' | t: title: name }}{% else %}{{ 'bag.fewer' | t: title: name }}{% endif %}">{% if item.quantity == 1 %}×{% else %}−{% endif %}</a><span>{{ item.quantity }}</span><a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" role="button" data-line="{{ forloop.index }}" data-to="{{ item.quantity | plus: 1 }}" aria-label="{{ 'bag.more' | t: title: name }}">+</a></div>
   </li>
 {%- endfor -%}
 </ul>

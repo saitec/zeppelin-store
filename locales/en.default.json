@@ -1,6 +1,6 @@
 {
   "general": {
-    "skip": "Skip to the shoes",
+    "skip": "Skip to content",
     "menu": "Main",
     "search": "Search",
     "account": "Account",
@@ -14,7 +14,6 @@
     "at_launch": "Price at launch",
     "sold_out": "Sold out",
     "from": "From {{ price }}",
-    "choose_size": "Choose your size, {{ price }}",
     "reserve": "Reserve your size",
     "turn": "Drag to turn",
     "light": "Lighting",
@@ -27,7 +26,12 @@
     "add_size": "Add UK {{ size }} to bag",
     "reserve_size": "Reserve UK {{ size }}",
     "add_size_html": "Add UK {{ size }} to bag",
-    "see": "See it"
+    "see": "See it",
+    "see_name": "See the {{ name }}",
+    "choose": "Choose your size",
+    "closer": "Closer",
+    "men": "Men’s",
+    "every_side": "See every side"
   },
   "product": {
     "add": "Add to bag",
@@ -38,7 +42,21 @@
     "details": "Details",
     "more_photos": "Photos of {{ title }}",
     "sale": "Was {{ price }}",
-    "tax": "Taxes included"
+    "tax": "Taxes included",
+    "now": "Buy it now",
+    "gift_wrap": "Make it a gift",
+    "wrap": "Gift wrap it, at no extra cost",
+    "note": "Your note",
+    "by_html": "Order today, with you by <b data-by=\"{{ days }}\">{{ days }} days from now</b>.",
+    "slow_html": "A few places take until <span data-by=\"{{ days }}\">{{ days }} days from now</span>.",
+    "bigger": "See it bigger: {{ title }}",
+    "photo_next": "Next photo",
+    "photo_back": "Photo before",
+    "also": "The other shoes",
+    "on_page": "On this page",
+    "add_for": "Add for {{ price }}",
+    "women": "Women’s",
+    "pick_first": "Pick a size first."
   },
   "bag": {
     "title": "Your bag",
@@ -46,13 +64,22 @@
     "empty": "Nothing here yet.",
     "browse": "See the shoes",
     "total": "Total",
-    "checkout": "Check out",
-    "note": "Taxes included. Delivery worked out at checkout.",
+    "checkout": "Check out, {{ price }}",
     "fewer": "One fewer {{ title }}",
     "more": "One more {{ title }}",
     "update": "Update bag",
     "error": "That didn’t work. Try again.",
-    "discount": "Discount"
+    "discount": "Discount",
+    "by_html": "With you by <b data-by=\"{{ days }}\">{{ days }} days from now</b>, most likely.",
+    "free": "free",
+    "saved": "You save {{ amount }}.",
+    "size": "Size of {{ title }}",
+    "remove": "Take out {{ title }}",
+    "delivery": "Delivery",
+    "delivery_free": "Free",
+    "saved_kit": "You save {{ amount }}, counting the free kit.",
+    "part": "{{ free }} free, {{ paid }} at {{ price }}",
+    "suits": "Suits a usual UK {{ size }}"
   },
   "reserve": {
     "title": "Reserve your pair",
@@ -68,7 +95,11 @@
     "email": "Your email",
     "message": "Message",
     "send": "Send",
-    "thanks": "Thanks. We’ll write back soon."
+    "thanks": "Thanks. We’ll write back soon.",
+    "e_name": "Your name, so we know who it’s for.",
+    "e_email": "An email we can write back to, like name@example.com.",
+    "e_message": "Tell us what you need.",
+    "direct_html": "Or email us at {{ email }}."
   },
   "collection": {
     "sort": "Sort",
@@ -84,7 +115,10 @@
     "label": "What are you looking for?",
     "go": "Search",
     "none": "Nothing found for “{{ terms }}”.",
-    "results": "Results for “{{ terms }}”"
+    "results": "Results for “{{ terms }}”",
+    "hint": "White, suede, care…",
+    "enter": "Nothing here by that name. This is everything we make, or press Enter to search the whole shop.",
+    "help": "Find your size|#fit|size sizes sizing fit fits chart uk eu us big small wide feet foot;Delivery|#help|delivery deliver shipping ship arrive courier days free;Returns and exchanges|#help|return returns refund exchange back money policy;Pay by UPI, card or Apple Pay, not cash|#help|pay payment upi card razorpay apple cash on delivery cod;Where is my order?|#help|order track tracking status where;Write to us|pages/contact|contact help email write talk support message phone call"
   },
   "not_found": {
     "title": "Page not found",
@@ -114,6 +148,62 @@
     "label": "{{ rating }} out of 5 stars",
     "sold": "{{ count }} pairs sold",
     "from": "from {{ count }} reviews",
-    "all": "Read all {{ count }} reviews"
+    "all": "Read all {{ count }} reviews",
+    "all_topics": "All",
+    "stars_row": "{{ stars }} stars: {{ count }}",
+    "about": "These are reviews of the men’s {{ name }}."
+  },
+  "offer": {
+    "gift": "Free with your pair. Worth {{ price }}.",
+    "add_gift": "Add free",
+    "with": "{{ code }} is applied for you",
+    "every": "Free with every pair, till {{ date }}."
+  },
+  "size": {
+    "title": "Your size",
+    "usually": "The UK size you usually wear",
+    "out": "Order UK {{ uk }}. That’s EU {{ eu }}, US {{ us }}.",
+    "use": "Choose UK {{ uk }}",
+    "zeppelin": "Zeppelin",
+    "wear": "If you usually wear",
+    "find": "Find my size",
+    "hint": "Picked from the size you told us you wear.",
+    "women": "See the women’s UK {{ uk }}"
+  },
+  "checkout": {
+    "order": "Your order",
+    "title": "Check out",
+    "contact": "How we reach you",
+    "where": "Where it’s going",
+    "email": "Email",
+    "phone": "Mobile number",
+    "zip": "PIN code",
+    "first": "First name",
+    "last": "Last name",
+    "address": "House, street and area",
+    "more": "Landmark (optional)",
+    "city": "City",
+    "state": "State",
+    "choose": "Choose",
+    "go": "Continue to payment, {{ price }}",
+    "private": "These details go to the secure payment page, already filled in.",
+    "back": "Back to your bag",
+    "next": "What happens next",
+    "empty": "Your bag is empty.",
+    "e_email": "Check the email, so your order confirmation arrives.",
+    "e_phone": "Ten digits, for the courier.",
+    "e_zip": "Six digits.",
+    "e_first": "Your first name, for the label.",
+    "e_last": "Your last name, for the label.",
+    "e_address": "The house and street, so the courier finds you.",
+    "e_city": "Your town or city.",
+    "e_state": "Choose your state.",
+    "steps_html": "Your order is confirmed by email.|You get a tracking number by email when it ships.|It reaches you by <b data-by=\"{{ days }}\">{{ days }} days from now</b>, most likely.|Film the unboxing and keep the seal on, in case you send it back.|Then you have {{ back }} days to send it back. We collect it.",
+    "e_match": "That PIN code is in {{ state }}. Check both, or continue if they’re right."
+  },
+  "meta": {
+    "collection": "Every Zeppelin sneaker, for men and women, and the kit that keeps them clean. Free delivery across India.",
+    "cart": "Your Zeppelin bag. Free delivery across India, and 7-day returns and exchanges.",
+    "contact": "Write to Zeppelin about an order, a size, a return or an exchange."
   }
 }

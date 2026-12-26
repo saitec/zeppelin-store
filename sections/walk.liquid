@@ -1,0 +1,47 @@
+{%- comment -%}
+  A scene that moves with scrolling. The shoe stays on screen while the words go past, and each
+  one can bring the camera to a part of the shoe or change the light. On a product page it shows
+  only for the shoe chosen here, so one template can hold a scene for each.
+{%- endcomment -%}
+{%- liquid
+  assign i = section.settings.shoe
+  assign k = 'shoe_' | append: i | append: '_'
+  assign kp = k | append: 'product'
+  assign kf = k | append: 'field'
+  assign kx = k | append: 'ink'
+  assign show = true
+  if request.page_type == 'product'
+    assign show = false
+    if settings[kp] != blank and settings[kp].id == product.id
+      assign show = true
+    endif
+    if i == 'women' and settings.women_product != blank and settings.women_product.id == product.id
+      assign show = true
+    endif
+  endif
+-%}
+{%- if i == 'women' -%}{%- assign day = settings.women_field -%}{%- assign day_ink = settings.women_ink -%}{%- else -%}{%- assign day = settings[kf] -%}{%- assign day_ink = settings[kx] -%}{%- endif -%}
+{%- if show or request.design_mode -%}
+<section class="walk" id="{{ section.settings.anchor | default: 'closer' }}" data-walk="{% unless i == 'women' %}{% render 'shoe-data', i: i %}{% endunless %}" style="--day:{{ day }};--day-ink:{{ day_ink }}">
+  <h2>{% render 'lettering', text: section.settings.heading %}</h2>
+  <div class="walk-in">
+    <div class="walk-stage"><div class="walk-view" data-walk-view>{%- unless i == 'women' -%}{% render 'shoe-image', i: i, sizes: '(max-width: 820px) 100vw, 64vw', class: 'flat', alt: '' %}{%- endunless -%}</div>
+      {%- for block in section.blocks -%}{%- if block.settings.full -%}<div class="full" data-full="{{ forloop.index0 }}">{% render 'scene-image', b: block.settings, product: product, sizes: '(max-width: 820px) 88vw, 64vw' %}</div>{%- endif -%}{%- endfor -%}<span class="pin" data-pin aria-hidden="true" hidden></span>
+      <div class="walk-dots">{%- for block in section.blocks -%}<button type="button" data-go>{{ block.settings.label | default: block.settings.title }}</button>{%- endfor -%}</div></div>
+    <ol class="steps">
+    {%- for block in section.blocks -%}{%- assign b = block.settings -%}
+      <li class="step" data-step data-part="{{ b.part }}" data-light="{{ b.light }}" {{ block.shopify_attributes }}>
+        <div>{%- if b.when != blank -%}<p class="when">{{ b.when }}</p>{%- endif -%}
+        <h3>{% render 'lettering', text: b.title %}</h3>{{ b.text }}
+        {%- if b.quote != blank -%}<figure><blockquote>“{{ b.quote }}”</blockquote><figcaption><span class="stars" role="img" aria-label="{{ 'rating.label' | t: rating: 5 }}" style="--r:5"></span> {{ b.name }}</figcaption></figure>{%- endif -%}
+        {%- capture pic -%}{% render 'scene-image', b: b, product: product, sizes: '(max-width: 820px) 40vw, 22vw' %}{%- endcapture -%}{%- if b.full == false and pic != blank -%}<div class="near">{{ pic }}</div>{%- endif -%}
+        {%- if forloop.last and settings[kp] != blank and request.page_type != 'product' -%}<a class="btn" href="{{ settings[kp].url }}">{{ 'shoe.see_name' | t: name: settings[kp].title }}</a>{%- endif -%}</div>
+      </li>
+    {%- endfor -%}
+    </ol>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{"name":"Scrolling scene","settings":[{"type":"select","id":"shoe","label":"Shoe","options":[{"value":"1","label":"Shoe 1"},{"value":"2","label":"Shoe 2"},{"value":"3","label":"Shoe 3"},{"value":"4","label":"Shoe 4"},{"value":"women","label":"The women’s product (photos only)"}],"default":"1","info":"On a product page, the scene shows only for this shoe."},{"type":"text","id":"heading","label":"Heading","default":"Take a closer look"},{"type":"text","id":"anchor","label":"Link name","default":"closer"}],"blocks":[{"type":"step","name":"Step","settings":[{"type":"text","id":"title","label":"Title"},{"type":"text","id":"label","label":"Short name for the buttons"},{"type":"text","id":"when","label":"Time of day"},{"type":"richtext","id":"text","label":"Text"},{"type":"textarea","id":"quote","label":"From a review","info":"Real words only."},{"type":"text","id":"name","label":"Who said it"},{"type":"select","id":"part","label":"Look at","options":[{"value":"whole","label":"The whole shoe"},{"value":"stitches","label":"Stitches, lit up"},{"value":"upper","label":"Side"},{"value":"toe","label":"Toe"},{"value":"collar","label":"Collar"},{"value":"laces","label":"Laces"},{"value":"heel","label":"Heel"},{"value":"sole","label":"Sole"},{"value":"tag","label":"Tongue"}],"default":"whole"},{"type":"select","id":"light","label":"Light","options":[{"value":"Noon","label":"Noon"},{"value":"Dusk","label":"Dusk"},{"value":"Night","label":"Night"}],"default":"Noon"},{"type":"image_picker","id":"image","label":"Photo"},{"type":"text","id":"builtin","label":"Built-in photo","info":"Used when no photo is chosen."},{"type":"range","id":"photo","label":"Or a photo of this product, by number","min":0,"max":20,"step":1,"default":0},{"type":"checkbox","id":"full","label":"Fill the scene with the photo, in place of the 3D shoe","default":false}]}],"presets":[{"name":"Scrolling scene","blocks":[{"type":"step"},{"type":"step"}]}]}
+{% endschema %}

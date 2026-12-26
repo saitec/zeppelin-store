@@ -1,0 +1,3 @@
+{%- comment -%} The way to payment. Goes to our own checkout page if one is chosen in theme settings, else to Shopify's. Accepts: cart {%- endcomment -%}
+{%- assign cost = cart.total_price | money_without_trailing_zeros -%}
+{%- if settings.checkout_page != blank -%}<a class="btn" href="{{ settings.checkout_page }}">{{ 'bag.checkout' | t: price: cost }}</a>{%- else -%}<button class="btn" name="checkout">{{ 'bag.checkout' | t: price: cost }}</button>{%- endif -%}

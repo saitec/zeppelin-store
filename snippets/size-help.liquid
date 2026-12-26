@@ -1,0 +1,12 @@
+{%- comment -%} The size chart, and a quick way to the right size. Accepts: product {%- endcomment -%}
+{%- assign rows = settings.size_chart | newline_to_br | strip_newlines | split: '<br />' -%}
+<dialog class="drawer" data-size-help data-down="1" aria-labelledby="size-title"><div class="bag-in">
+  <header><h2 id="size-title">{%- assign h = 'size.title' | t -%}{% render 'lettering', text: h %}</h2><button type="button" class="x" data-close>{{ 'general.close' | t }}</button></header>
+  <fieldset><legend>{{ 'size.usually' | t }}</legend><div class="sizes">{%- for n in (7..13) -%}<label><input type="radio" name="usually" value="{{ n }}"><span>{{ n }}</span></label>{%- endfor -%}</div></fieldset>
+  <p class="size-out" role="status" data-size-out data-text="{{ 'size.out' | t: uk: '[uk]', eu: '[eu]', us: '[us]' }}">{{ settings.size_note }}</p>
+  <button type="button" class="btn" data-size-use data-text="{{ 'size.use' | t: uk: '[uk]' }}" hidden></button>
+  <table class="chart"><thead><tr><th scope="col">{{ 'size.zeppelin' | t }}</th><th scope="col">EU</th><th scope="col">US</th><th scope="col">{{ 'size.wear' | t }}</th></tr></thead><tbody>
+  {%- for row in rows -%}{%- assign c = row | split: ',' -%}{%- assign uk = c[0] | strip -%}<tr data-size="UK {{ uk }}"><th scope="row">UK {{ uk }}</th><td>{{ c[1] | strip }}</td><td>{{ c[2] | strip }}</td><td>UK {{ c[3] | strip }}</td></tr>{%- endfor -%}
+  </tbody></table>
+  <p class="tip">{{ settings.size_help }}</p>
+</div></dialog>

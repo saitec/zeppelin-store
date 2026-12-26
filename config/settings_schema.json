@@ -400,6 +400,136 @@
     ]
   },
   {
+    "name": "Offer",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Make the discount in Shopify first. This shows it on the pages and puts the code on for buyers. It takes itself down after the last day."
+      },
+      {
+        "type": "text",
+        "id": "offer_code",
+        "label": "Discount code"
+      },
+      {
+        "type": "range",
+        "id": "offer_percent",
+        "label": "Percent off",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 0
+      },
+      {
+        "type": "text",
+        "id": "offer_ends",
+        "label": "Last day",
+        "info": "Year, month, day: 2027-01-07"
+      },
+      {
+        "type": "product",
+        "id": "offer_gift",
+        "label": "Free gift with a pair",
+        "info": "Needs its own automatic discount in Shopify."
+      }
+    ]
+  },
+  {
+    "name": "Delivery, returns and sizes",
+    "settings": [
+      {
+        "type": "range",
+        "id": "delivery_days",
+        "label": "Most orders arrive within",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "unit": "d",
+        "default": 7
+      },
+      {
+        "type": "range",
+        "id": "delivery_max",
+        "label": "The slowest take",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "unit": "d",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "return_days",
+        "label": "Returns accepted for",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "unit": "d",
+        "default": 7
+      },
+      {
+        "type": "text",
+        "id": "pay_note",
+        "label": "How to pay",
+        "default": "Pay by UPI or card."
+      },
+      {
+        "type": "textarea",
+        "id": "size_chart",
+        "label": "Size chart",
+        "info": "One size per line: UK, EU, US, the UK size it suits."
+      },
+      {
+        "type": "text",
+        "id": "size_note",
+        "label": "How they fit"
+      },
+      {
+        "type": "inline_richtext",
+        "id": "size_help",
+        "label": "Still unsure"
+      },
+      {
+        "type": "header",
+        "content": "Women’s Voyager"
+      },
+      {
+        "type": "product",
+        "id": "women_product",
+        "label": "Product"
+      },
+      {
+        "type": "text",
+        "id": "women_note",
+        "label": "How it fits"
+      },
+      {
+        "type": "color",
+        "id": "women_field",
+        "label": "Page colour",
+        "default": "#e8b39c"
+      },
+      {
+        "type": "color",
+        "id": "women_ink",
+        "label": "Text colour",
+        "default": "#33140d"
+      }
+    ]
+  },
+  {
+    "name": "Checkout",
+    "settings": [
+      {
+        "type": "url",
+        "id": "checkout_page",
+        "label": "Our own checkout page",
+        "info": "Optional. Make a page with the checkout template and choose it here. Leave empty to go straight to Shopify’s checkout, which is one step shorter."
+      }
+    ]
+  },
+  {
     "name": "Reserving",
     "settings": [
       {

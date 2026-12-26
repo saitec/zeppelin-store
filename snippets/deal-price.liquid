@@ -1,0 +1,10 @@
+{%- comment -%}
+  The price with the running offer taken off, then the usual price. Without an offer, or once it
+  has ended, just the price. Accepts: product, price (optional, defaults to the product's)
+{%- endcomment -%}
+{%- capture on -%}{% render 'offer-on' %}{%- endcapture -%}
+{%- assign cost = price | default: product.price -%}
+{%- if on == 'yes' and cost > 0 and settings.offer_percent > 0 -%}
+  {%- assign left = 100 | minus: settings.offer_percent -%}{%- assign deal = cost | times: left | divided_by: 100 -%}
+  <span data-offer><span data-deal>{{ deal | money_without_trailing_zeros }}</span> <s><span class="sr">{{ 'product.sale' | t: price: '' }}</span>{{ cost | money_without_trailing_zeros }}</s></span><span data-no-offer>{{ cost | money_without_trailing_zeros }}</span>
+{%- else -%}{%- if price -%}{{ price | money_without_trailing_zeros }}{%- else -%}{% render 'shoe-price', product: product %}{%- endif -%}{%- endif -%}

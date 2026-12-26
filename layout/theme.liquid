@@ -4,6 +4,9 @@
   if request.page_type == 'index'
     assign field = settings.shoe_1_field
     assign ink = settings.shoe_1_ink
+  elsif request.page_type == 'product' and settings.women_product != blank and settings.women_product.id == product.id
+    assign field = settings.women_field
+    assign ink = settings.women_ink
   elsif request.page_type == 'product'
     for i in (1..4)
       assign k = 'shoe_' | append: i | append: '_'
@@ -22,7 +25,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ page_title }}{% if current_tags %} – {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 and current_page %} – {{ current_page }}{% endif %}{% unless page_title contains shop.name %} | {{ shop.name }}{% endunless %}</title>
+{%- comment -%} A product with no title of its own for search engines gets its colour and material added. {%- endcomment -%}
+{%- assign head_title = page_title -%}{%- if product and page_title == product.title -%}{%- for i in (1..4) -%}{%- assign k = 'shoe_' | append: i | append: '_' -%}{%- assign kp = k | append: 'product' -%}{%- assign kc = k | append: 'colour' -%}{%- assign km = k | append: 'material' -%}{%- if settings[kp] != blank and settings[kp].id == product.id -%}{%- assign who = '' -%}{%- if settings.women_product != blank and settings.women_product.title contains product.title -%}{%- assign who = 'shoe.men' | t | downcase | append: ' ' -%}{%- endif -%}{%- assign head_title = settings[kc] | downcase -%}{%- assign head_title = product.title | append: ', ' | append: who | append: head_title | append: ' ' | append: settings[km] | append: ' sneakers' -%}{%- endif -%}{%- endfor -%}{%- if settings.women_product != blank and settings.women_product.id == product.id -%}{%- assign head_title = product.title | append: ', leather sneakers' -%}{%- endif -%}{%- endif -%}
+<title>{{ head_title }}{% if current_tags %} – {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 and current_page %} – {{ current_page }}{% endif %}{% unless page_title contains shop.name %} | {{ shop.name }}{% endunless %}</title>
 <link rel="canonical" href="{{ canonical_url }}">
 {%- comment -%} The page colours belong to the shoe: ask browsers and dark-mode add-ons not to repaint them. {%- endcomment -%}
 <meta name="color-scheme" content="only light"><meta name="darkreader-lock">
@@ -34,17 +39,20 @@
 @font-face{font-family:"Instrument Sans Variable";font-weight:400 700;font-display:swap;src:url({{ 'instrument-sans-ext.woff2' | asset_url }}) format("woff2");unicode-range:U+100-130,U+132-151,U+154-17E,U+218-21B,U+1E80-1E85,U+1E9E,U+1EF2-1EF3}
 @font-face{font-family:"Instrument Sans Variable";font-weight:400 700;font-display:swap;src:url({{ 'instrument-sans.woff2' | asset_url }}) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
 </style>
-<script>document.documentElement.classList.add('js')</script>
-<script type="application/json" id="zeppelin">{"root":{{ routes.root_url | json }},"add":{{ routes.cart_add_url | json }},"change":{{ routes.cart_change_url | json }},"viewer":{{ 'viewer.js' | asset_url | json }},"show3d":{{ settings.show_3d | json }},"error":{{ 'bag.error' | t | json }}}</script>
+{%- capture on -%}{% render 'offer-on' %}{%- endcapture -%}
+{%- comment -%} Pages can be kept for a while, so an offer that has ended is taken down here too. Days end in India. {%- endcomment -%}
+<script>(function(c){c.add('js');{% if on == 'yes' %}if(Date.now()>Date.parse('{{ settings.offer_ends }}T23:59:59+05:30'))c.add('offer-over'){% endif %}})(document.documentElement.classList)</script>
+<script type="application/json" id="zeppelin">{"root":{{ routes.root_url | json }},"add":{{ routes.cart_add_url | json }},"change":{{ routes.cart_change_url | json }},"update":{{ routes.cart_update_url | json }},"checkout":{% if settings.checkout_page != blank %}{{ settings.checkout_page | json }}{% else %}{{ routes.root_url | append: '/checkout' | replace: '//', '/' | json }}{% endif %},"searchJs":{{ 'search.js' | asset_url | json }},"checkoutJs":{{ 'checkout.js' | asset_url | json }},{% if on == 'yes' %}"offer":{"code":{{ settings.offer_code | json }},"ends":{{ settings.offer_ends | json }}{% if settings.offer_gift != blank and settings.offer_gift.available %},"gift":{{ settings.offer_gift.variants.first.id }}{% endif %}},{% endif %}"viewer":{{ 'viewer.js' | asset_url | json }},"show3d":{{ settings.show_3d | json }},"pick":{{ 'product.pick_first' | t | json }},"error":{{ 'bag.error' | t | json }}}</script>
 <script src="{{ 'zeppelin.js' | asset_url }}" type="module"></script>
 {{ content_for_header }}
 </head>
-<body class="t-{{ request.page_type | handleize }}">
+<body class="t-{{ request.page_type | handleize }}{% if template.suffix == 'checkout' %} paying{% endif %}">
 <a class="skip" href="#view">{{ 'general.skip' | t }}</a>
 {% sections 'header-group' %}
 <main id="view" tabindex="-1">{{ content_for_layout }}</main>
 {% sections 'footer-group' %}
 <dialog id="bag" class="drawer" aria-label="{{ 'bag.title' | t }}">{% section 'cart-drawer' %}</dialog>
-{% unless template.suffix == 'contact' %}{% render 'reserve-dialog' %}{% endunless %}
+{% unless template.suffix == 'contact' or template.suffix == 'checkout' %}{% render 'reserve-dialog' %}{% endunless %}
+{% unless template.suffix == 'checkout' %}{% render 'search-dialog' %}{% endunless %}
 </body>
 </html>

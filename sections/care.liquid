@@ -1,0 +1,13 @@
+{%- assign p = section.settings.product -%}{%- capture on -%}{% render 'offer-on' %}{%- endcapture -%}{%- assign own = false -%}{%- if product and p != blank and product.id == p.id -%}{%- assign own = true -%}{%- endif -%}
+{%- unless section.settings.own_only and own == false -%}
+<section class="care" id="care">
+  {%- if p != blank and p.featured_media -%}<div class="care-pic">{%- assign pic = p.featured_media -%}{%- if own and p.media[1].media_type == 'image' -%}{%- assign pic = p.media[1] -%}{%- endif -%}{{ pic | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(max-width: 820px) 100vw, 45vw', loading: 'lazy' }}</div>{%- endif -%}
+  <div class="care-in"><h2 data-reveal>{% render 'lettering', text: section.settings.heading %}</h2>
+    <ol>{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><b>{{ block.settings.title }}</b><span>{{ block.settings.text }}</span></li>{%- endfor -%}</ol>
+    {%- if p != blank and own == false -%}<div class="care-kit"><p><b>{{ p.title | remove: 'Zeppelin ' }}</b><span>{{ section.settings.kit }}</span>{%- if on == 'yes' and p.id == settings.offer_gift.id -%}{%- assign till = settings.offer_ends | date: '%-d %B' -%}<span data-offer><b>{{ 'offer.every' | t: date: till }}</b></span>{%- endif -%}</p>{%- assign cost = p.price | money_without_trailing_zeros -%}<button type="button" class="btn"{% if on == 'yes' and p.id == settings.offer_gift.id %} data-no-offer{% endif %} data-add="{{ p.variants.first.id }}">{{ 'product.add_for' | t: price: cost }}</button></div>{%- endif -%}
+  </div>
+</section>
+{%- endunless -%}
+{% schema %}
+{"name":"Care","settings":[{"type":"checkbox","id":"own_only","label":"Show only on the care kit’s own page","default":false},{"type":"text","id":"heading","label":"Heading","default":"Keep them white"},{"type":"product","id":"product","label":"Care kit"},{"type":"text","id":"kit","label":"What’s in the kit"}],"blocks":[{"type":"tip","name":"Step","settings":[{"type":"text","id":"title","label":"Do this"},{"type":"text","id":"text","label":"In a few more words"}]}],"presets":[{"name":"Care","blocks":[{"type":"tip"}]}]}
+{% endschema %}

@@ -4,6 +4,7 @@
   {%- if search.results_count == 0 -%}<p role="status">{{ 'search.none' | t: terms: search.terms }}</p>
   {%- else -%}<p role="status">{{ 'search.results' | t: terms: search.terms }}</p>
   {%- paginate search.results by 24 -%}<div class="cards">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'product-card', product: r %}{%- else -%}<article class="card"><a href="{{ r.url }}"><h3>{{ r.title }}</h3></a><p>{{ r.content | strip_html | truncatewords: 24 }}</p></article>{%- endif -%}{%- endfor -%}</div>{% render 'pagination', paginate: paginate %}{%- endpaginate -%}{%- endif -%}
+{%- else -%}<div class="cards">{%- for p in collections.all.products limit: 12 -%}{% render 'product-card', product: p %}{%- endfor -%}</div>
 {%- endif -%}</section>
 {% schema %}
 {"name":"Search","settings":[],"enabled_on":{"templates":["search"]}}
