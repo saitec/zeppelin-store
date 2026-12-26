@@ -4,7 +4,7 @@ How good is the shop, area by area? A separate AI reviewer opened the pages at l
 
 Shopify publishes no official scoring list, so this one is ours, put together from what good sneaker shops get right. The scores are one careful opinion. Only real shoppers can tell you how well the shop sells.
 
-**Average: 9.45 out of 10.** It started at 8.8.
+**Average: 9.46 out of 10.** It started at 8.8.
 
 | Area | Score | Why |
 |---|---|---|
@@ -22,7 +22,7 @@ Shopify publishes no official scoring list, so this one is ours, put together fr
 | Everyone can use it | 9.5 | Works by keyboard, with readable contrast and less motion if asked |
 | Words | 9.5 | Short, plain and true |
 | Found by search engines | 9.5 | Titles, descriptions and product data are in place |
-| Speed | 9.4 | Under 200 KB before the 3D on the home page. The suede pages are a little heavier than the white one |
+| Speed | 9.5 | Shoe pages send under 500 KB to a phone before scrolling, 3D included, and nothing jumps |
 | Reviews | 9.3 | Nine real reviews, but the reviews app marks only one as verified |
 | Delivery and returns | 9.0 | Returns need the "original seal", and the shop never says what that is |
 
